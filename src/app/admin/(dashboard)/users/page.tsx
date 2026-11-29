@@ -53,6 +53,7 @@ export default async function AdminUsersPage() {
                 <th className="py-3 px-6">Role</th>
                 <th className="py-3 px-6">Status</th>
                 <th className="py-3 px-6 text-right">Registered</th>
+                <th className="py-3 px-6 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-black/5 text-[#242824]">
@@ -85,6 +86,56 @@ export default async function AdminUsersPage() {
                   </td>
                   <td className="py-4 px-6 text-right text-[#6F7770]">
                     {new Date(u.createdAt).toLocaleDateString()}
+                  </td>
+                  <td className="py-4 px-6 text-right">
+                    {u.id === currentAdmin.id ? (
+                      <span className="text-[10px] font-semibold text-[#6F7770] uppercase tracking-wider">
+                        (You)
+                      </span>
+                    ) : (
+                      <form
+                        action={async (formData: FormData) => {
+                          "use server";
+                          const admin = await getCurrentAdmin();
+                          if (!admin || admin.role !== "SUPER_ADMIN") return;
+                          const targetId = formData.get("userId") as string;
+                          if (!targetId || targetId === admin.id) return;
+
+                          const target = await prisma.adminUser.findUnique({
+                            where: { id: targetId },
+                            select: { email: true },
+                          });
+                          if (!target) return;
+
+                          await prisma.adminUser.delete({
+                            where: { id: targetId },
+                          });
+
+                          await prisma.auditLog.create({
+                            data: {
+                              adminUserId: admin.id,
+                              adminName: admin.name,
+                              entityType: "ADMIN_USER",
+                              entityId: targetId,
+                              action: "DELETE",
+                              summary: `Deleted admin user (${target.email})`,
+                            },
+                          });
+
+                          revalidatePath("/admin/users");
+                        }}
+                      >
+                        <input type="hidden" name="userId" value={u.id} />
+                        <button
+                          type="submit"
+                          title="Delete admin"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-red-600 hover:bg-red-50 font-semibold text-[11px] transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          Delete
+                        </button>
+                      </form>
+                    )}
                   </td>
                 </tr>
               ))}
