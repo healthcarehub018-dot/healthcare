@@ -25,6 +25,7 @@ import {
   Menu,
   X,
   ExternalLink,
+  Bot,
 } from "lucide-react";
 
 interface AdminSidebarProps {
@@ -68,6 +69,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
       items: [
         { label: "SEO & Meta", href: "/admin/seo", icon: Search },
         { label: "Legal Pages", href: "/admin/legal", icon: Scale },
+        { label: "Chatbot Assistant", href: "/admin/chatbot", icon: Bot },
         { label: "Site Settings", href: "/admin/settings", icon: Settings },
         { label: "Admin Staff", href: "/admin/users", icon: UserCheck, role: "SUPER_ADMIN" },
         { label: "Audit Logs", href: "/admin/audit", icon: History },

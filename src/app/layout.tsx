@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
+import { ChatbotMount } from "@/components/chatbot/ChatbotMount";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -36,6 +37,7 @@ export default function RootLayout({
     <html lang="en">
       <body className="antialiased min-h-screen bg-[#F8F9F6] text-[#242824]">
         <SmoothScrollProvider>{children}</SmoothScrollProvider>
+        <ChatbotMount />
       </body>
     </html>
   );
