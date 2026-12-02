@@ -301,3 +301,20 @@ body {
     transition-duration: 1ms !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Netlify "Powered by Netlify" badge
+   ---------------------------------------------------------------------------
+   Netlify injects `/.netlify/scripts/hud?variant=public` at the edge; that
+   script mounts the badge inside an iframe (#nl-badge-frame) carrying inline
+   `position: fixed` styles. The iframe lives in our document, so a targeted
+   `!important` rule collapses it without touching anything else on the page.
+
+   Preferred fix when the plan allows it: Netlify dashboard → Project
+   configuration → General → Powered by Netlify badge → off (no deploy needed).
+   This rule is the fallback for plans where that setting is locked.
+--------------------------------------------------------------------------- */
+#nl-badge-frame,
+iframe[title="Powered by Netlify"] {
+  display: none !important;
+}
