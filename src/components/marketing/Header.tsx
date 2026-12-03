@@ -113,7 +113,7 @@ export function Header({
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center space-x-1 lg:space-x-2">
+          <nav className="hidden lg:flex items-center space-x-1 lg:space-x-2">
             {navItems.map((item) => {
               const isActive = pathname === item.href;
               return (
@@ -137,7 +137,7 @@ export function Header({
           </nav>
 
           {/* Right Action CTA */}
-          <div className="hidden md:flex items-center space-x-4">
+          <div className="hidden lg:flex items-center space-x-4">
             {trailing}
             <Link
               href={ctaHref}
@@ -156,7 +156,7 @@ export function Header({
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className={`md:hidden p-2 rounded-xl transition-colors ${
+            className={`lg:hidden p-2 rounded-xl transition-colors ${
               isLightText || isScrolled
                 ? "text-white hover:bg-white/10"
                 : "text-[#242824] hover:bg-gray-100"
@@ -170,7 +170,7 @@ export function Header({
 
       {/* Mobile Drawer Navigation */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 md:hidden bg-black/60 backdrop-blur-sm transition-opacity">
+        <div className="fixed inset-0 z-50 lg:hidden bg-black/60 backdrop-blur-sm transition-opacity">
           <div className="fixed inset-y-0 right-0 max-w-xs w-full bg-[#104D38] text-white p-6 shadow-2xl flex flex-col justify-between overflow-y-auto">
             <div>
               <div className="flex items-center justify-between pb-6 border-b border-white/10">
