@@ -128,11 +128,18 @@ export async function getCartView(cartId: string): Promise<CartView> {
   let sellableSubtotalPaise = 0;
   let itemCount = 0;
 
-  for (const row of cart.items) {
-    const resolved = await resolveLineItem(row.itemType as LineItemType, row.itemId);
+  // Resolve all line items in parallel instead of serially — eliminates N
+  // sequential database round-trips and is the primary cart performance fix.
+  const resolved = await Promise.all(
+    cart.items.map((row) => resolveLineItem(row.itemType as LineItemType, row.itemId))
+  );
+
+  for (let i = 0; i < cart.items.length; i++) {
+    const row = cart.items[i];
+    const resolved_item = resolved[i];
     let quantity = Math.min(Math.max(row.quantity, 0), MAX_LINE_QUANTITY);
 
-    if (!resolved) {
+    if (!resolved_item) {
       items.push({
         id: row.id,
         itemType: row.itemType as LineItemType,
@@ -154,12 +161,12 @@ export async function getCartView(cartId: string): Promise<CartView> {
     }
 
     // Clamp to available stock when stock is managed.
-    if (resolved.stockLimited && resolved.stock !== null && quantity > resolved.stock) {
-      quantity = Math.max(resolved.stock, 0);
+    if (resolved_item.stockLimited && resolved_item.stock !== null && quantity > resolved_item.stock) {
+      quantity = Math.max(resolved_item.stock, 0);
     }
 
-    const lineTotalPaise = resolved.pricePaise * quantity;
-    const sellable = resolved.available && quantity > 0;
+    const lineTotalPaise = resolved_item.pricePaise * quantity;
+    const sellable = resolved_item.available && quantity > 0;
 
     subtotalPaise += lineTotalPaise;
     if (sellable) sellableSubtotalPaise += lineTotalPaise;
@@ -169,18 +176,18 @@ export async function getCartView(cartId: string): Promise<CartView> {
       id: row.id,
       itemType: row.itemType as LineItemType,
       itemId: row.itemId,
-      name: resolved.name,
-      slug: resolved.slug,
-      image: resolved.image,
-      unitPricePaise: resolved.pricePaise,
+      name: resolved_item.name,
+      slug: resolved_item.slug,
+      image: resolved_item.image,
+      unitPricePaise: resolved_item.pricePaise,
       quantity,
       lineTotalPaise,
-      unavailable: !resolved.available,
-      unavailableReason: resolved.available ? undefined : resolved.unavailableReason ?? undefined,
-      stock: resolved.stock,
-      stockLimited: resolved.stockLimited,
-      rxRequired: resolved.rxRequired,
-      restricted: resolved.restricted,
+      unavailable: !resolved_item.available,
+      unavailableReason: resolved_item.available ? undefined : resolved_item.unavailableReason ?? undefined,
+      stock: resolved_item.stock,
+      stockLimited: resolved_item.stockLimited,
+      rxRequired: resolved_item.rxRequired,
+      restricted: resolved_item.restricted,
     });
   }
 

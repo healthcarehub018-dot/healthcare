@@ -76,46 +76,61 @@ function buildOrderWhatsAppUrl(params: {
   if (!number) return undefined;
 
   const lines: string[] = [
-    "Hello Suzzmed! I have placed an order on your website.",
+    "Hello Suzzmed Team!",
     "",
-    `Order: ${params.orderNumber}`,
+    "I would like to place an order.",
     "",
-    "Items:",
+    `Order Reference: ${params.orderNumber}`,
+    "",
+    "Customer Details:",
+    `Name: ${params.address.fullName}`,
+    `Phone: ${params.address.phone}`,
+    `Email: ${params.address.email}`,
+    "",
+    "Delivery Address:",
+    `${params.address.line1}${params.address.line2 ? `, ${params.address.line2}` : ""}`,
+    `${params.address.city}, ${params.address.state}`,
+    `PIN Code: ${params.address.pincode}`,
+    ...(params.address.landmark ? [`Landmark: ${params.address.landmark}`] : []),
+    "",
+    "Order Items:",
     ...params.items.map(
-      (item) => `• ${item.name} x ${item.quantity} — ${formatINR(item.lineTotalPaise)}`
+      (item, idx) =>
+        `${idx + 1}. ${item.name} \u00d7 ${item.quantity} \u2014 ${formatINR(item.lineTotalPaise)}`
     ),
     "",
     `Subtotal: ${formatINR(params.subtotalPaise)}`,
   ];
+
   if (params.discountPaise > 0) {
     lines.push(
       `Discount${params.discountCode ? ` (${params.discountCode})` : ""}: -${formatINR(params.discountPaise)}`
     );
   }
+
   lines.push(
-    ...[
-      `Delivery: ${formatINR(params.deliveryFeePaise)}`,
-      `Total: ${formatINR(params.totalPaise)}`,
-      `Payment method: ${(params.paymentMethod ?? "Not specified").replace(/_/g, " ")}`,
-      "",
-      "Deliver to:",
-      `${params.address.fullName}, ${params.address.line1}${params.address.line2 ? `, ${params.address.line2}` : ""}`,
-      `${params.address.city}, ${params.address.state} - ${params.address.pincode}`,
-      params.address.landmark ? `Landmark: ${params.address.landmark}` : "",
-      `Phone: ${params.address.phone}`,
-      `Email: ${params.address.email}`,
-      "",
-      params.prescriptionRequired
-        ? "Prescription: uploaded — please share the pharmacist review status."
-        : "Prescription: not required for this order.",
-    ].filter((line) => line !== "")
+    `Delivery: ${formatINR(params.deliveryFeePaise)}`,
+    `Total: ${formatINR(params.totalPaise)}`,
   );
 
+  if (params.paymentMethod) {
+    lines.push(`Payment Method: ${params.paymentMethod.replace(/_/g, " ")}`);
+  }
+
   if (params.upiId || params.bankDetails) {
-    lines.push("", "Payment details:");
+    lines.push("", "Payment Details:");
     if (params.upiId) lines.push(`UPI ID: ${params.upiId}`);
     if (params.bankDetails) lines.push(params.bankDetails);
   }
+
+  lines.push(
+    "",
+    params.prescriptionRequired
+      ? "Note: Prescription has been uploaded \u2014 please review before dispatch."
+      : "Please confirm product availability and the order.",
+    "",
+    "Thank you!"
+  );
 
   return `https://wa.me/${number}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
@@ -263,7 +278,7 @@ export async function createOrderFromCart(
         discountPaise: totals.discountPaise,
         totalPaise: totals.totalPaise,
         discountCode: totals.discountCode,
-        status: "payment_pending",
+        status: input.paymentMethod === "WHATSAPP" ? "pending_confirmation" : "payment_pending",
         paymentMethod: input.paymentMethod,
         paymentStatus: "PENDING",
         items: {

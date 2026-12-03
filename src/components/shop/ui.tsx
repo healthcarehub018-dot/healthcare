@@ -329,6 +329,7 @@ const STATUS_TONES: Record<string, string> = {
 
 const STATUS_LABELS: Record<string, string> = {
   pending: "Pending",
+  pending_confirmation: "Pending confirmation",
   payment_pending: "Awaiting payment",
   payment_verification: "Payment verification",
   prescription_pending: "Prescription review",
@@ -358,6 +359,7 @@ const STATUS_LABELS: Record<string, string> = {
 
 const STATUS_TONE_BY_KEY: Record<string, keyof typeof STATUS_TONES> = {
   payment_pending: "pending",
+  pending_confirmation: "pending",
   payment_verification: "progress",
   prescription_pending: "progress",
   prescription_approved: "progress",

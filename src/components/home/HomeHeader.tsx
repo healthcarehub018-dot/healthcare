@@ -25,6 +25,7 @@ const DEFAULT_MENU: NavItem[] = [
   { label: "Peptides & Longevity", href: "/services/peptides-longevity" },
   { label: "Hair Regrowth", href: "/services/hair-wellness" },
   { label: "Skincare", href: "/services/skincare-aesthetics" },
+  { label: "Shop", href: "/shop" },
   { label: "Care Coaching", href: "/how-it-works" },
   { label: "Our Doctors", href: "/about" },
   { label: "Testimonials", href: "/reviews" },

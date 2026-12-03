@@ -8,6 +8,7 @@ export const revalidate = 0;
 
 const STATUS_FILTERS = [
   { value: "", label: "All" },
+  { value: "pending_confirmation", label: "Pending (WhatsApp)" },
   { value: "payment_pending", label: "Awaiting payment" },
   { value: "payment_verification", label: "Payment check" },
   { value: "prescription_pending", label: "Rx review" },
