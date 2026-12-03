@@ -16,6 +16,10 @@ interface HeaderProps {
     link: string;
   };
   transparentOnHero?: boolean;
+  /** Optional nodes rendered after the desktop nav (e.g. search/account/cart). */
+  trailing?: React.ReactNode;
+  /** Optional nodes rendered in the mobile drawer above the CTA. */
+  trailingMobile?: React.ReactNode;
 }
 
 export function Header({
@@ -33,6 +37,8 @@ export function Header({
   ctaHref = "/assessment",
   promoBanner,
   transparentOnHero = true,
+  trailing,
+  trailingMobile,
 }: HeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -132,6 +138,7 @@ export function Header({
 
           {/* Right Action CTA */}
           <div className="hidden md:flex items-center space-x-4">
+            {trailing}
             <Link
               href={ctaHref}
               className={`px-6 py-2.5 rounded-full text-sm font-semibold transition-all shadow-sm flex items-center gap-2 ${
@@ -202,6 +209,11 @@ export function Header({
             </div>
 
             <div className="pt-6 border-t border-white/10 space-y-3">
+              {trailingMobile && (
+                <div className="flex items-center justify-center gap-3 pb-1">
+                  {trailingMobile}
+                </div>
+              )}
               <Link
                 href={ctaHref}
                 onClick={() => setMobileMenuOpen(false)}

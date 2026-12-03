@@ -28,6 +28,7 @@ export function Footer({
   ];
 
   const quickLinks = [
+    { label: "Shop Meals & Pharmacy", href: "/shop" },
     { label: "About Our Practice", href: "/about" },
     { label: "How It Works", href: "/how-it-works" },
     { label: "Patient Reviews", href: "/reviews" },

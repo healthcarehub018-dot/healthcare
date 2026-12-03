@@ -26,6 +26,12 @@ import {
   X,
   ExternalLink,
   Bot,
+  ShoppingBag,
+  CreditCard,
+  UtensilsCrossed,
+  Pill,
+  Truck,
+  Store,
 } from "lucide-react";
 
 interface AdminSidebarProps {
@@ -62,6 +68,18 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
         { label: "FAQs Manager", href: "/admin/faqs", icon: HelpCircle },
         { label: "Media Library", href: "/admin/media", icon: ImageIcon },
         { label: "Navigation Menus", href: "/admin/navigation", icon: Compass },
+      ],
+    },
+    {
+      title: "SHOP & ORDERS",
+      items: [
+        { label: "Orders", href: "/admin/shop/orders", icon: ShoppingBag },
+        { label: "Prescriptions", href: "/admin/shop/prescriptions", icon: FileText },
+        { label: "Payments", href: "/admin/shop/payments", icon: CreditCard },
+        { label: "Meals", href: "/admin/shop/meals", icon: UtensilsCrossed },
+        { label: "Products", href: "/admin/shop/products", icon: Pill },
+        { label: "Delivery & Discounts", href: "/admin/shop/delivery", icon: Truck },
+        { label: "Store Settings", href: "/admin/shop/settings", icon: Store },
       ],
     },
     {

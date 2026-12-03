@@ -17,6 +17,7 @@ const LEGAL_LINKS = [
 ];
 
 const MOBILE_LINKS = [
+  { label: "Shop Meals & Pharmacy", href: "/shop" },
   { label: "Weight Care", href: "/weight-loss" },
   { label: "Women's Health", href: "/services/womens-wellness" },
   { label: "Metabolic Nutrition", href: "/services/nutrition-lifestyle" },

@@ -1,0 +1,187 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/db";
+import {
+  registerCustomer,
+  loginCustomer,
+  logoutCustomer,
+  getCurrentCustomer,
+  CustomerAuthError,
+} from "@/lib/shop/customers";
+import {
+  customerRegisterSchema,
+  customerLoginSchema,
+  addressSaveSchema,
+  supportRequestSchema,
+} from "@/lib/shop/schemas";
+
+export interface CustomerActionResult {
+  success: boolean;
+  error?: string;
+}
+
+function firstIssue(error: {
+  issues: ReadonlyArray<{ path: ReadonlyArray<PropertyKey>; message: string }>;
+}): string {
+  const issue = error.issues[0];
+  if (!issue) return "Please check the form and try again.";
+  const path = issue.path.map(String).join(". ");
+  return `${path || "form"}: ${issue.message}`;
+}
+
+export async function registerAction(
+  formData: FormData
+): Promise<CustomerActionResult> {
+  const parsed = customerRegisterSchema.safeParse({
+    name: formData.get("name"),
+    email: formData.get("email"),
+    phone: formData.get("phone") ?? "",
+    password: formData.get("password"),
+  });
+  if (!parsed.success) return { success: false, error: firstIssue(parsed.error) };
+
+  try {
+    await registerCustomer(parsed.data);
+  } catch (error) {
+    if (error instanceof CustomerAuthError) {
+      return { success: false, error: error.message };
+    }
+    console.error("register error:", error);
+    return { success: false, error: "Could not create your account. Please try again." };
+  }
+
+  revalidatePath("/", "layout");
+  return { success: true };
+}
+
+export async function loginAction(formData: FormData): Promise<CustomerActionResult> {
+  const parsed = customerLoginSchema.safeParse({
+    email: formData.get("email"),
+    password: formData.get("password"),
+  });
+  if (!parsed.success) return { success: false, error: firstIssue(parsed.error) };
+
+  try {
+    await loginCustomer(parsed.data.email, parsed.data.password);
+  } catch (error) {
+    if (error instanceof CustomerAuthError) {
+      return { success: false, error: error.message };
+    }
+    console.error("login error:", error);
+    return { success: false, error: "Could not sign you in. Please try again." };
+  }
+
+  revalidatePath("/", "layout");
+  return { success: true };
+}
+
+export async function logoutAction(): Promise<void> {
+  await logoutCustomer();
+  revalidatePath("/", "layout");
+  redirect("/account");
+}
+
+export async function saveAddressAction(
+  formData: FormData
+): Promise<CustomerActionResult> {
+  const customer = await getCurrentCustomer();
+  if (!customer) return { success: false, error: "Please sign in first." };
+
+  const parsed = addressSaveSchema.safeParse({
+    fullName: formData.get("fullName"),
+    phone: formData.get("phone"),
+    email: formData.get("email") ?? customer.email,
+    line1: formData.get("line1"),
+    line2: formData.get("line2") ?? "",
+    city: formData.get("city"),
+    state: formData.get("state"),
+    pincode: formData.get("pincode"),
+    landmark: formData.get("landmark") ?? "",
+    isDefault: formData.get("isDefault") === "true",
+  });
+  if (!parsed.success) return { success: false, error: firstIssue(parsed.error) };
+
+  const existingCount = await prisma.deliveryAddress.count({
+    where: { customerId: customer.id },
+  });
+  const isDefault = parsed.data.isDefault || existingCount === 0;
+
+  try {
+    if (isDefault) {
+      await prisma.deliveryAddress.updateMany({
+        where: { customerId: customer.id },
+        data: { isDefault: false },
+      });
+    }
+    await prisma.deliveryAddress.create({
+      data: {
+        customerId: customer.id,
+        fullName: parsed.data.fullName,
+        phone: parsed.data.phone,
+        email: parsed.data.email,
+        line1: parsed.data.line1,
+        line2: parsed.data.line2 || null,
+        city: parsed.data.city,
+        state: parsed.data.state,
+        pincode: parsed.data.pincode,
+        landmark: parsed.data.landmark || null,
+        isDefault,
+      },
+    });
+  } catch (error) {
+    console.error("save address error:", error);
+    return { success: false, error: "Could not save the address." };
+  }
+
+  revalidatePath("/account/addresses");
+  return { success: true };
+}
+
+export async function deleteAddressAction(
+  addressId: string
+): Promise<CustomerActionResult> {
+  const customer = await getCurrentCustomer();
+  if (!customer) return { success: false, error: "Please sign in first." };
+
+  try {
+    await prisma.deliveryAddress.deleteMany({
+      where: { id: addressId, customerId: customer.id },
+    });
+  } catch (error) {
+    console.error("delete address error:", error);
+    return { success: false, error: "Could not delete the address." };
+  }
+  revalidatePath("/account/addresses");
+  return { success: true };
+}
+
+export async function submitSupportRequest(
+  formData: FormData
+): Promise<CustomerActionResult> {
+  const customer = await getCurrentCustomer();
+  const parsed = supportRequestSchema.safeParse({
+    subject: formData.get("subject"),
+    message: formData.get("message"),
+    orderId: formData.get("orderId") ?? "",
+  });
+  if (!parsed.success) return { success: false, error: firstIssue(parsed.error) };
+
+  try {
+    await prisma.supportRequest.create({
+      data: {
+        customerId: customer?.id ?? null,
+        orderId: parsed.data.orderId || null,
+        subject: parsed.data.subject,
+        message: parsed.data.message,
+        status: "OPEN",
+      },
+    });
+  } catch (error) {
+    console.error("support request error:", error);
+    return { success: false, error: "Could not submit your request." };
+  }
+  revalidatePath("/account/support");
+  return { success: true };
+}

@@ -263,3 +263,422 @@ model VerifiedMetric {
   sortOrder Int      @default(0)
   updatedAt DateTime @updatedAt
 }
+
+// ===========================================================================
+// SUZZMED SHOP — Meals & Pharmacy e-commerce
+// ---------------------------------------------------------------------------
+// Conventions (deliberately matching the existing schema):
+//   * No Prisma enums. Status/role fields are String with allowed values in a
+//     comment, exactly like AdminUser.role, Lead.status, Program.availability.
+//   * Money is ALWAYS an Int of paise (INR: Rs.1 = 100 paise). No Float, no
+//     Decimal arithmetic in JS. All totals are computed server-side.
+//   * cuid() ids, createdAt/updatedAt, explicit @@index.
+//   * Polymorphic line items (OrderItem/CartItem) carry itemType + itemId plus
+//     a denormalised snapshot (name/price/image) so historical orders never
+//     change when the catalogue changes.
+//   * This block is purely additive: no existing model is modified except the
+//     Customer back-references below.
+// ===========================================================================
+
+model Customer {
+  id               String            @id @default(cuid())
+  name             String
+  email            String            @unique
+  phone            String?
+  passwordHash     String
+  active           Boolean           @default(true)
+  addresses        DeliveryAddress[]
+  orders           Order[]
+  prescriptions    Prescription[]
+  supportRequests  SupportRequest[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([email, active])
+}
+
+// --- Meals ------------------------------------------------------------------
+
+model MealCategory {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String?
+  sortOrder   Int      @default(0)
+  visible     Boolean  @default(true)
+  meals       Meal[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([visible, sortOrder])
+}
+
+model Meal {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  name          String
+  description   String
+  image         String?
+  pricePaise    Int // serving price in paise
+  servingSize   String? // e.g. "1 serving (350 g)"
+  calories      Int? // per serving
+  proteinG      Int?
+  carbsG        Int?
+  fatG          Int?
+  dietaryLabels String   @default("[]") // JSON array: ["Vegetarian","High Protein"]
+  ingredients   String   @default("[]") // JSON array of strings
+  allergens     String   @default("[]") // JSON array of strings
+  storageInfo   String?
+  heatingInfo   String?
+  availability  String   @default("AVAILABLE") // AVAILABLE, SOLD_OUT, DRAFT
+  featured      Boolean  @default(false)
+  active        Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  categoryId    String?
+  category      MealCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  menuItems     WeeklyMenuItem[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([active, availability, sortOrder])
+  @@index([categoryId])
+  @@index([featured])
+}
+
+model MealPlan {
+  id                 String   @id @default(cuid())
+  slug               String   @unique
+  name               String
+  description        String?
+  mealsCount         Int      @default(1)
+  pricePaise         Int
+  schedule           String   @default("ONE_TIME") // ONE_TIME, WEEKLY — subscription stays off until payment auth exists
+  subscriptionEnabled Boolean  @default(false) // must remain false until a proper recurring-payment flow exists
+  availability       String   @default("AVAILABLE") // AVAILABLE, SOLD_OUT, DRAFT
+  featured           Boolean  @default(false)
+  active             Boolean  @default(true)
+  sortOrder          Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([active, availability, sortOrder])
+}
+
+model WeeklyMenu {
+  id             String            @id @default(cuid())
+  slug           String            @unique // e.g. "2026-w49"
+  title          String
+  weekStart      DateTime
+  weekEnd        DateTime
+  orderCutoffAt  DateTime?
+  deliveryFrom   DateTime?
+  deliveryTo     DateTime?
+  status         String            @default("DRAFT") // DRAFT, PUBLISHED, ARCHIVED
+  items          WeeklyMenuItem[]
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([status, weekStart])
+}
+
+model WeeklyMenuItem {
+  id        String     @id @default(cuid())
+  menuId    String
+  menu      WeeklyMenu @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  mealId    String
+  meal      Meal       @relation(fields: [mealId], references: [id], onDelete: Cascade)
+  day       String? // MON..SUN
+  sortOrder Int        @default(0)
+
+  @@unique([menuId, mealId])
+  @@index([mealId])
+}
+
+// --- Medicines & healthcare products ----------------------------------------
+
+model ProductCategory {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  description String?
+  sortOrder   Int       @default(0)
+  visible     Boolean   @default(true)
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([visible, sortOrder])
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  name          String
+  brand         String?
+  genericName   String? // generic / salt name where applicable
+  strength      String? // e.g. "500 mg"
+  dosageForm    String? // Tablet, Capsule, Syrup...
+  packSize      String? // e.g. "Strip of 10"
+  manufacturer  String?
+  composition   String? // only when verified by the business
+  description   String
+  image         String?
+  pricePaise    Int
+  mrpPaise      Int? // optional printed price
+  rxRequired    Boolean   @default(false) // prescription-required products
+  restricted    Boolean   @default(false) // never eligible for online sale
+  manageStock   Boolean   @default(true)
+  stock         Int       @default(0)
+  storageInfo   String?
+  safetyInfo    String?
+  availability  String   @default("IN_STOCK") // IN_STOCK, OUT_OF_STOCK, DRAFT
+  featured      Boolean   @default(false)
+  active        Boolean   @default(true)
+  sortOrder     Int       @default(0)
+  categoryId    String?
+  category      ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([active, availability, sortOrder])
+  @@index([categoryId])
+  @@index([rxRequired])
+}
+
+// --- Cart -------------------------------------------------------------------
+// Guest carts persist through an httpOnly cookie holding the cart token.
+// Prices/stock are NEVER stored on the cart — they are derived from the
+// catalogue on every read so client-side manipulation cannot affect totals.
+
+model Cart {
+  id         String     @id @default(cuid())
+  customerId String? // null = guest cart
+  guestToken String?    @unique // random token issued to guests
+  items      CartItem[]
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@index([customerId])
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  itemType  String // MEAL, PRODUCT
+  itemId    String // Meal.id or Product.id (no relation: polymorphic)
+  quantity  Int      @default(1)
+  addedAt   DateTime @default(now())
+
+  @@unique([cartId, itemType, itemId])
+  @@index([cartId])
+}
+
+// --- Orders -----------------------------------------------------------------
+
+model Order {
+  id                String         @id @default(cuid())
+  orderNumber       String         @unique // e.g. "SZ-2026-000123"
+  customerId        String?
+  customer          Customer?      @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  // Contact snapshot (guest checkout allowed)
+  contactName       String
+  contactEmail      String
+  contactPhone      String
+  // Address snapshot (denormalised so later edits never rewrite history)
+  addressId         String?
+  addressLine1      String
+  addressLine2      String?
+  city              String
+  state             String
+  pincode           String
+  landmark          String?
+  // Money (all server-computed, integer paise)
+  subtotalPaise     Int
+  deliveryFeePaise  Int            @default(0)
+  discountPaise     Int            @default(0)
+  totalPaise        Int
+  discountCode      String?
+  // Status machine (only applicable transitions allowed per order type)
+  status            String         @default("payment_pending")
+  // pending, payment_pending, payment_verification, prescription_pending,
+  // prescription_approved, prescription_rejected, confirmed, preparing,
+  // packed, shipped, out_for_delivery, delivered, cancelled,
+  // refund_pending, refunded
+  paymentMethod     String? // UPI_QR, UPI_ID, BANK_TRANSFER, WHATSAPP
+  paymentStatus     String         @default("PENDING") // PENDING, SUBMITTED, VERIFIED, REJECTED
+  internalNotes     String?
+  cancelReason      String?
+  confirmedAt       DateTime?
+  deliveredAt       DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  items             OrderItem[]
+  payment           Payment?
+  prescriptions     Prescription[]
+
+  @@index([status, createdAt])
+  @@index([customerId])
+  @@index([paymentStatus])
+}
+
+model OrderItem {
+  id             String  @id @default(cuid())
+  orderId        String
+  order          Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  itemType       String // MEAL, PRODUCT
+  itemId         String // original catalogue id (snapshot semantics: no relation)
+  name           String // snapshot at purchase time
+  slug           String?
+  image          String?
+  unitPricePaise Int // snapshot at purchase time
+  quantity       Int
+  lineTotalPaise Int
+  rxRequired     Boolean @default(false)
+
+  @@index([orderId])
+}
+
+// --- Manual payments --------------------------------------------------------
+
+model Payment {
+  id                 String    @id @default(cuid())
+  orderId            String    @unique
+  order              Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  method             String // UPI_QR, UPI_ID, BANK_TRANSFER, WHATSAPP
+  amountPaise        Int
+  utr                String?   @unique // unique = duplicate-UTR prevention
+  proofFilename      String?
+  proofMimeType      String?
+  proofData          String? // base64 payment proof (private, never public)
+  status             String    @default("PENDING") // PENDING, SUBMITTED_FOR_VERIFICATION, VERIFIED, REJECTED
+  rejectionReason    String?
+  submittedAt        DateTime?
+  verifiedAt         DateTime?
+  verifiedByAdminId  String?
+  verifiedByName     String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([status, createdAt])
+}
+
+// --- Prescriptions ----------------------------------------------------------
+// Files are stored privately as base64 in Postgres (no object-storage
+// credentials exist in this project) and are served ONLY through an
+// authenticated route that verifies owner-or-admin. Never public.
+
+model Prescription {
+  id                String    @id @default(cuid())
+  customerId        String?
+  customer          Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  orderId           String?
+  order             Order?    @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  filename          String
+  mimeType          String
+  sizeBytes         Int
+  data              String // base64 payload (private storage)
+  status            String    @default("PENDING") // PENDING, APPROVED, REJECTED, REUPLOAD_REQUESTED
+  reviewNotes       String?
+  reviewedAt        DateTime?
+  reviewedByAdminId String?
+  reviewedByName    String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([orderId])
+}
+
+// --- Delivery ---------------------------------------------------------------
+
+model DeliveryAddress {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  fullName   String
+  phone      String
+  email      String?
+  line1      String
+  line2      String?
+  city       String
+  state      String
+  pincode    String
+  landmark   String?
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([customerId])
+  @@index([pincode])
+}
+
+model DeliveryZone {
+  id                          String   @id @default(cuid())
+  pincode                     String   @unique // 6-digit PIN
+  area                        String?
+  deliveryFeePaise            Int      @default(0)
+  freeDeliveryThresholdPaise  Int?
+  minOrderPaise               Int      @default(0)
+  etaDays                     Int      @default(2)
+  mealsEnabled                Boolean  @default(true)
+  medicinesEnabled            Boolean  @default(true)
+  active                      Boolean  @default(true)
+  createdAt                   DateTime @default(now())
+  updatedAt                   DateTime @updatedAt
+
+  @@index([active])
+}
+
+// --- Discounts --------------------------------------------------------------
+
+model Discount {
+  id              String    @id @default(cuid())
+  code            String    @unique
+  description     String?
+  type            String    @default("PERCENT") // PERCENT, FLAT
+  value           Int // percent (1-100) or flat paise
+  minOrderPaise   Int       @default(0)
+  maxUses         Int?
+  usedCount       Int       @default(0)
+  startsAt        DateTime?
+  endsAt          DateTime?
+  active          Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([active])
+}
+
+// --- Support & notifications ------------------------------------------------
+
+model SupportRequest {
+  id         String    @id @default(cuid())
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  orderId    String?
+  subject    String
+  message    String
+  status     String    @default("OPEN") // OPEN, IN_PROGRESS, RESOLVED, CLOSED
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([status, createdAt])
+}
+
+// Notification intent log. status = SKIPPED_NO_PROVIDER whenever email/WhatsApp
+// is not configured, so the UI never claims a message was sent.
+model Notification {
+  id        String   @id @default(cuid())
+  channel   String // EMAIL, WHATSAPP, IN_APP
+  event     String // ORDER_SUBMITTED, PAYMENT_VERIFIED, PRESCRIPTION_APPROVED...
+  recipient String
+  subject   String?
+  body      String
+  status    String   @default("PENDING") // PENDING, SENT, SKIPPED_NO_PROVIDER, FAILED
+  orderId   String?
+  createdAt DateTime @default(now())
+
+  @@index([status, createdAt])
+  @@index([orderId])
+}
