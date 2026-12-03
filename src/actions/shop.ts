@@ -523,6 +523,7 @@ export async function saveStoreSettings(formData: FormData): Promise<ActionResul
     store_payment_account: String(formData.get("paymentAccount") ?? "").slice(0, 40),
     store_payment_ifsc: String(formData.get("paymentIfsc") ?? "").slice(0, 20),
     store_support_phone: String(formData.get("supportPhone") ?? "").slice(0, 20),
+    store_whatsapp_number: String(formData.get("whatsappNumber") ?? "").slice(0, 20),
   };
 
   try {

@@ -710,6 +710,7 @@ const storeSettings: Array<{ key: string; value: string }> = [
   { key: "store_payment_account", value: "000000000000 (replace in Admin)" },
   { key: "store_payment_ifsc", value: "DEMO0000123 (replace in Admin)" },
   { key: "store_support_phone", value: "" },
+  { key: "store_whatsapp_number", value: "916386520232" },
 ];
 
 async function seedMealCategories() {

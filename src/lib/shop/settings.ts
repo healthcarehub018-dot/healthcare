@@ -18,6 +18,11 @@ export interface StoreSettings {
   paymentAccount: string;
   paymentIfsc: string;
   supportPhone: string;
+  /**
+   * WhatsApp number orders are handed to after checkout, digits only with
+   * country code (wa.me format). Default is the store's order line.
+   */
+  whatsappNumber: string;
 }
 
 const DEFAULTS: StoreSettings = {
@@ -32,6 +37,7 @@ const DEFAULTS: StoreSettings = {
   paymentAccount: "",
   paymentIfsc: "",
   supportPhone: "",
+  whatsappNumber: "916386520232",
 };
 
 const PREFIX = "store_";
@@ -40,6 +46,20 @@ function parseIntSafe(value: string | null | undefined, fallback: number): numbe
   if (!value) return fallback;
   const parsed = Number.parseInt(value, 10);
   return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+/**
+ * Normalise a phone number into wa.me format: digits only, country code
+ * prefixed (Indian numbers may be written as 91…, +91…, 091… or 10 digits).
+ * Returns "" when nothing usable remains so callers can skip the redirect.
+ */
+export function normalizeWhatsAppNumber(raw: string): string {
+  let digits = (raw || "").replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.length === 10) digits = `91${digits}`;
+  else if (digits.length === 12 && digits.startsWith("0")) digits = digits.slice(1);
+  else if (digits.length === 13 && digits.startsWith("0")) digits = digits.slice(1);
+  return digits.length >= 10 ? digits : "";
 }
 
 /** Reads all store_* settings with defaults. Never throws. */
@@ -62,6 +82,9 @@ export async function getStoreSettings(): Promise<StoreSettings> {
       paymentAccount: map.get("store_payment_account") ?? "",
       paymentIfsc: map.get("store_payment_ifsc") ?? "",
       supportPhone: map.get("store_support_phone") ?? "",
+      whatsappNumber: normalizeWhatsAppNumber(
+        map.get("store_whatsapp_number") ?? DEFAULTS.whatsappNumber
+      ),
     };
   } catch {
     return { ...DEFAULTS };

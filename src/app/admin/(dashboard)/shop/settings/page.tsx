@@ -143,6 +143,21 @@ export default async function AdminStoreSettingsPage() {
             </div>
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-[#242824] mb-2">
+                WhatsApp order number
+              </label>
+              <input
+                name="whatsappNumber"
+                defaultValue={settings.whatsappNumber}
+                placeholder="916386520232"
+                className={inputClass}
+              />
+              <p className="text-[11px] text-[#6F7770] mt-1.5">
+                After checkout customers are redirected here with their full order
+                pre-filled. Digits with country code (e.g. 91XXXXXXXXXX).
+              </p>
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#242824] mb-2">
                 Bank name
               </label>
               <input

@@ -2,13 +2,16 @@
 
 /**
  * Add-to-cart control with quantity support.
- * Optimistic UI: local "Added" confirmation only after the server confirms
- * (the server response carries the authoritative cart).
+ *
+ * Instant feedback: the button flips to "Added" the moment it is clicked and
+ * the cart badge bumps optimistically. The request still runs in the
+ * background; if the server rejects it the button reverts and the error is
+ * shown, so the server stays authoritative for the actual cart.
  */
 import React, { useState } from "react";
 import { Check, Plus, ShoppingCart } from "lucide-react";
 import { useCart } from "./CartProvider";
-import { ShopButton, Spinner } from "./ui";
+import { ShopButton } from "./ui";
 import type { LineItemType } from "@/lib/shop/types";
 
 export function AddToCartButton({
@@ -37,16 +40,17 @@ export function AddToCartButton({
   const [error, setError] = useState<string | null>(null);
 
   async function handleClick() {
-    if (state === "adding" || disabled) return;
-    setState("adding");
+    if (state !== "idle" || disabled) return;
+    // Instant acknowledgement — no spinner, no waiting for the round trip.
+    setState("added");
     setError(null);
     const failure = await addItem(itemType, itemId, quantity);
     if (failure) {
+      // Server rejected it: roll the button back and surface the reason.
       setError(failure);
       setState("idle");
       return;
     }
-    setState("added");
     window.setTimeout(() => setState("idle"), 1600);
   }
 
@@ -71,13 +75,11 @@ export function AddToCartButton({
       <ShopButton
         size={size}
         onClick={handleClick}
-        disabled={state === "adding"}
+        disabled={state !== "idle"}
         className="w-full"
         aria-live="polite"
       >
-        {state === "adding" ? (
-          <Spinner />
-        ) : state === "added" ? (
+        {state === "added" ? (
           <>
             <Check className="w-4 h-4" /> Added
           </>

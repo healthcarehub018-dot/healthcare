@@ -14,7 +14,8 @@
 import { prisma } from "@/lib/db";
 import { getCartView, getOrCreateCart, CartError, type AddItemInput } from "./cart";
 import { computeTotals, getDeliveryQuote, validateDiscount } from "./pricing";
-import { getStoreSettings } from "./settings";
+import { getStoreSettings, normalizeWhatsAppNumber } from "./settings";
+import { formatINR } from "./money";
 import { notify } from "./notifications";
 import type { CheckoutInput, LineItemType } from "./types";
 
@@ -31,6 +32,12 @@ export interface CreatedOrder {
     bankDetails?: string;
     whatsappNumber?: string;
   };
+  /**
+   * Pre-filled wa.me link carrying the whole order, so the browser can hand
+   * the customer straight to WhatsApp with nothing left to type. Undefined
+   * when no WhatsApp number is configured.
+   */
+  whatsappUrl?: string;
 }
 
 async function generateOrderNumber(): Promise<string> {
@@ -42,6 +49,75 @@ async function generateOrderNumber(): Promise<string> {
     if (!existing) return candidate;
   }
   throw new CartError("Could not allocate an order number. Please retry.", 500);
+}
+
+/**
+ * Build the wa.me hand-off link for a placed order. The message is assembled
+ * from the authoritative order rows (never client input) and includes items,
+ * totals, delivery address, contact details and the payment instructions, so
+ * the store can fulfil the order straight from the WhatsApp thread.
+ */
+function buildOrderWhatsAppUrl(params: {
+  whatsappNumber: string;
+  orderNumber: string;
+  items: Array<{ name: string; quantity: number; lineTotalPaise: number }>;
+  subtotalPaise: number;
+  discountPaise: number;
+  discountCode?: string | null;
+  deliveryFeePaise: number;
+  totalPaise: number;
+  paymentMethod?: string | null;
+  address: CheckoutInput["address"];
+  prescriptionRequired: boolean;
+  upiId?: string;
+  bankDetails?: string;
+}): string | undefined {
+  const number = normalizeWhatsAppNumber(params.whatsappNumber);
+  if (!number) return undefined;
+
+  const lines: string[] = [
+    "Hello Suzzmed! I have placed an order on your website.",
+    "",
+    `Order: ${params.orderNumber}`,
+    "",
+    "Items:",
+    ...params.items.map(
+      (item) => `• ${item.name} x ${item.quantity} — ${formatINR(item.lineTotalPaise)}`
+    ),
+    "",
+    `Subtotal: ${formatINR(params.subtotalPaise)}`,
+  ];
+  if (params.discountPaise > 0) {
+    lines.push(
+      `Discount${params.discountCode ? ` (${params.discountCode})` : ""}: -${formatINR(params.discountPaise)}`
+    );
+  }
+  lines.push(
+    ...[
+      `Delivery: ${formatINR(params.deliveryFeePaise)}`,
+      `Total: ${formatINR(params.totalPaise)}`,
+      `Payment method: ${(params.paymentMethod ?? "Not specified").replace(/_/g, " ")}`,
+      "",
+      "Deliver to:",
+      `${params.address.fullName}, ${params.address.line1}${params.address.line2 ? `, ${params.address.line2}` : ""}`,
+      `${params.address.city}, ${params.address.state} - ${params.address.pincode}`,
+      params.address.landmark ? `Landmark: ${params.address.landmark}` : "",
+      `Phone: ${params.address.phone}`,
+      `Email: ${params.address.email}`,
+      "",
+      params.prescriptionRequired
+        ? "Prescription: uploaded — please share the pharmacist review status."
+        : "Prescription: not required for this order.",
+    ].filter((line) => line !== "")
+  );
+
+  if (params.upiId || params.bankDetails) {
+    lines.push("", "Payment details:");
+    if (params.upiId) lines.push(`UPI ID: ${params.upiId}`);
+    if (params.bankDetails) lines.push(params.bankDetails);
+  }
+
+  return `https://wa.me/${number}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 
 export async function createOrderFromCart(
@@ -249,6 +325,37 @@ export async function createOrderFromCart(
     orderId: order.id,
   });
 
+  const upiId = settings.paymentUpiId || undefined;
+  const bankDetails = settings.paymentBankName
+    ? [
+        settings.paymentBankName,
+        settings.paymentAccount ? `A/C: ${settings.paymentAccount}` : null,
+        settings.paymentIfsc ? `IFSC: ${settings.paymentIfsc}` : null,
+      ]
+        .filter(Boolean)
+        .join("\n")
+    : undefined;
+
+  const whatsappUrl = buildOrderWhatsAppUrl({
+    whatsappNumber: settings.whatsappNumber,
+    orderNumber: order.orderNumber,
+    items: sellable.map((item) => ({
+      name: item.name,
+      quantity: item.quantity,
+      lineTotalPaise: item.lineTotalPaise,
+    })),
+    subtotalPaise: order.subtotalPaise,
+    discountPaise: order.discountPaise,
+    discountCode: order.discountCode,
+    deliveryFeePaise: order.deliveryFeePaise,
+    totalPaise: order.totalPaise,
+    paymentMethod: order.paymentMethod,
+    address: input.address,
+    prescriptionRequired: rxItems.length > 0,
+    upiId,
+    bankDetails,
+  });
+
   return {
     id: order.id,
     orderNumber: order.orderNumber,
@@ -259,18 +366,11 @@ export async function createOrderFromCart(
     prescriptionLinked: prescriptionId !== null,
     // Manual payment instructions come from admin-configured store settings.
     paymentInstructions: {
-      upiId: settings.paymentUpiId || undefined,
-      bankDetails: settings.paymentBankName
-        ? [
-            settings.paymentBankName,
-            settings.paymentAccount ? `A/C: ${settings.paymentAccount}` : null,
-            settings.paymentIfsc ? `IFSC: ${settings.paymentIfsc}` : null,
-          ]
-            .filter(Boolean)
-            .join("\n")
-        : undefined,
+      upiId,
+      bankDetails,
       whatsappNumber: settings.supportPhone || undefined,
     },
+    whatsappUrl,
   };
 }
 

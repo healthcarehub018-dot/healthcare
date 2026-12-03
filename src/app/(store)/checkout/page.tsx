@@ -26,6 +26,7 @@ import {
   FileText,
   CreditCard,
   ClipboardCheck,
+  MessageCircle,
 } from "lucide-react";
 
 interface QuoteResult {
@@ -57,6 +58,8 @@ interface CreatedOrder {
     bankDetails?: string;
     whatsappNumber?: string;
   };
+  /** Pre-filled wa.me link carrying the full order (server-built). */
+  whatsappUrl?: string;
 }
 
 const STEPS = [
@@ -212,6 +215,20 @@ export default function CheckoutPage() {
       } else {
         setOrder(data.order);
         await refresh();
+        // Hand the customer to WhatsApp with the full order pre-filled.
+        // Short delay so the confirmation paints first; location.assign is
+        // never popup-blocked, and the confirmation below stays as the
+        // fallback if the navigation is interrupted.
+        const whatsappUrl = (data.order as CreatedOrder | undefined)?.whatsappUrl;
+        if (whatsappUrl) {
+          window.setTimeout(() => {
+            try {
+              window.location.assign(whatsappUrl);
+            } catch {
+              /* fallback button remains on the confirmation screen */
+            }
+          }, 600);
+        }
       }
     } catch {
       setSubmitError("Network error while placing order.");
@@ -263,6 +280,22 @@ export default function CheckoutPage() {
             <span className="text-sm text-[#6F7770]">Total payable</span>
             <Price paise={order.totalPaise} className="text-2xl font-semibold text-[#104D38]" />
           </div>
+
+          {order.whatsappUrl && (
+            <a
+              href={order.whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center justify-center gap-2 w-full py-3.5 rounded-full bg-[#104D38] hover:bg-[#175840] text-white text-sm font-bold shadow-sm transition-colors"
+            >
+              <MessageCircle className="w-4 h-4" />
+              Continue on WhatsApp — order details are pre-filled
+            </a>
+          )}
+          <p className="text-xs text-[#6F7770] text-center -mt-3">
+            We are opening WhatsApp for you with your full order, delivery address and
+            payment details. Send the message to confirm your order with our team.
+          </p>
 
           <div className="space-y-3 text-sm text-[#242824]">
             <h2 className="font-semibold text-[#104D38]">Manual payment instructions</h2>

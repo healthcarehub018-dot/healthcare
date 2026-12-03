@@ -54,6 +54,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartView | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  /**
+   * Optimistic quantity: bumped the instant an add request leaves the
+   * browser so the badge reacts immediately, and released as soon as the
+   * server response (success or failure) lands. Money is never optimistic —
+   * only the item count.
+   */
+  const [pendingAdds, setPendingAdds] = useState(0);
   const mounted = useRef(true);
 
   const refresh = useCallback(async () => {
@@ -80,17 +87,27 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [refresh]);
 
   const run = useCallback(
-    async (payload: unknown): Promise<string | null> => {
-      const result = await postCart(payload);
-      if (result.error) {
-        setError(result.error);
-        return result.error;
+    async (payload: unknown, optimisticAdd = 0): Promise<string | null> => {
+      if (optimisticAdd > 0) setPendingAdds((count) => count + optimisticAdd);
+      try {
+        const result = await postCart(payload);
+        if (result.error) {
+          setError(result.error);
+          return result.error;
+        }
+        if (result.cart) {
+          // Server cart is authoritative; it already includes this add, so
+          // releasing the optimistic bump in the same tick keeps the badge
+          // steady (React batches both updates).
+          setCart(result.cart);
+          setError(null);
+        }
+        return null;
+      } finally {
+        if (optimisticAdd > 0) {
+          setPendingAdds((count) => Math.max(0, count - optimisticAdd));
+        }
       }
-      if (result.cart) {
-        setCart(result.cart);
-        setError(null);
-      }
-      return null;
     },
     []
   );
@@ -100,16 +117,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       cart,
       loading,
       error,
-      count: cart?.totals.itemCount ?? 0,
+      count: (cart?.totals.itemCount ?? 0) + pendingAdds,
       refresh,
       addItem: (itemType, itemId, quantity = 1) =>
-        run({ action: "add", itemType, itemId, quantity }),
+        run({ action: "add", itemType, itemId, quantity }, quantity),
       updateItem: (itemType, itemId, quantity) =>
         run({ action: "update", itemType, itemId, quantity }),
       removeItem: (itemType, itemId) => run({ action: "remove", itemType, itemId }),
       clear: () => run({ action: "clear" }),
     }),
-    [cart, loading, error, refresh, run]
+    [cart, loading, error, pendingAdds, refresh, run]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
