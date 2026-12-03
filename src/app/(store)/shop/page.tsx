@@ -23,21 +23,21 @@ const CATEGORIES = [
     title: "Fresh Meals",
     description: "Chef-prepared, calorie-counted meals delivered on your schedule.",
     icon: UtensilsCrossed,
-    image: "/shop/hero/meals-hero.jpg",
+    image: "/shop/meals/grilled-chicken.jpg",
   },
   {
     href: "/shop/medicines",
     title: "Pharmacy",
     description: "Everyday wellness and prescription items, pharmacist-checked.",
     icon: Pill,
-    image: "/shop/hero/pharmacy-hero.jpg",
+    image: "/shop/products/pharmacy-shelf.jpg",
   },
   {
     href: "/shop/meals?sort=newest",
     title: "Weekly Menu",
     description: "This week's rotating menu — new dishes every Monday.",
     icon: ChefHat,
-    image: "/shop/hero/weekly-hero.jpg",
+    image: "/shop/hero/produce.jpg",
   },
 ];
 
