@@ -8,31 +8,29 @@ import { Badge, EmptyState, Price, ProductImage, SectionHeading } from "@/compon
 
 export default function CartPage() {
   const { cart, loading, error, updateItem, removeItem, clear } = useCart();
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const [clearBusy, setClearBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const handleClear = async () => {
-    setBusyId("__all__");
+    setClearBusy(true);
     setActionError(null);
     const err = await clear();
     if (err) setActionError(err);
-    setBusyId(null);
+    setClearBusy(false);
   };
 
-  const handleQty = async (itemType: "MEAL" | "PRODUCT", itemId: string, nextQty: number) => {
-    setBusyId(itemId);
+  // Optimistic: fire-and-forget. UI updates instantly via CartProvider.
+  const handleQty = (itemType: "MEAL" | "PRODUCT", itemId: string, nextQty: number) => {
     setActionError(null);
-    const err = nextQty <= 0 ? await removeItem(itemType, itemId) : await updateItem(itemType, itemId, nextQty);
-    if (err) setActionError(err);
-    setBusyId(null);
+    void (nextQty <= 0
+      ? removeItem(itemType, itemId)
+      : updateItem(itemType, itemId, nextQty)
+    ).then((err) => { if (err) setActionError(err); });
   };
 
-  const handleRemove = async (itemType: "MEAL" | "PRODUCT", itemId: string) => {
-    setBusyId(itemId);
+  const handleRemove = (itemType: "MEAL" | "PRODUCT", itemId: string) => {
     setActionError(null);
-    const err = await removeItem(itemType, itemId);
-    if (err) setActionError(err);
-    setBusyId(null);
+    void removeItem(itemType, itemId).then((err) => { if (err) setActionError(err); });
   };
 
   if (loading && !cart) {
@@ -61,7 +59,7 @@ export default function CartPage() {
           <button
             type="button"
             onClick={() => handleClear()}
-            disabled={busyId === "__all__"}
+            disabled={clearBusy}
             className="text-xs font-semibold text-[#6F7770] hover:text-red-700 self-start sm:self-auto disabled:opacity-50"
           >
             Clear cart
@@ -104,7 +102,6 @@ export default function CartPage() {
                 item.itemType === "MEAL"
                   ? `/shop/meals/${item.slug ?? ""}`
                   : `/shop/products/${item.slug ?? ""}`;
-              const isBusy = busyId === item.itemId;
               return (
                 <div
                   key={`${item.itemType}-${item.itemId}`}
@@ -141,9 +138,8 @@ export default function CartPage() {
                     <div className="inline-flex items-center rounded-full border border-black/10 bg-[#F8F9F6] p-1">
                       <button
                         type="button"
-                        disabled={isBusy}
                         onClick={() => handleQty(item.itemType, item.itemId, item.quantity - 1)}
-                        className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white disabled:opacity-50"
+                        className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white"
                         aria-label="Decrease quantity"
                       >
                         <Minus className="w-3.5 h-3.5" />
@@ -153,9 +149,8 @@ export default function CartPage() {
                       </span>
                       <button
                         type="button"
-                        disabled={isBusy}
                         onClick={() => handleQty(item.itemType, item.itemId, item.quantity + 1)}
-                        className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white disabled:opacity-50"
+                        className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white"
                         aria-label="Increase quantity"
                       >
                         <Plus className="w-3.5 h-3.5" />
@@ -168,9 +163,8 @@ export default function CartPage() {
 
                     <button
                       type="button"
-                      disabled={isBusy}
                       onClick={() => handleRemove(item.itemType, item.itemId)}
-                      className="p-2 text-[#6F7770] hover:text-red-700 disabled:opacity-50"
+                      className="p-2 text-[#6F7770] hover:text-red-700"
                       aria-label="Remove item"
                     >
                       <Trash2 className="w-4 h-4" />

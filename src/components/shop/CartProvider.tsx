@@ -43,6 +43,12 @@ export interface AddMeta {
   unitPricePaise: number;
 }
 
+/**
+ * Optimistic quantity overrides: keyed by `${itemType}:${itemId}`.
+ * null means "remove this item immediately from display".
+ */
+type OptimisticQty = Map<string, number | null>;
+
 interface CartContextValue {
   /** Server cart merged with in-flight optimistic adds (display view). */
   cart: CartView | null;
@@ -89,6 +95,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [pendingAdds, setPendingAdds] = useState<PendingAdd[]>([]);
+  const [optimisticQty, setOptimisticQty] = useState<OptimisticQty>(new Map());
   const [isCartOpen, setIsCartOpen] = useState(false);
   const mounted = useRef(true);
   /** Request sequence: incremented when a request is sent. */
@@ -104,6 +111,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setCart(next);
     // This response already includes every add sent with a lower sequence.
     setPendingAdds((prev) => dropCoveredAdds(prev, seq));
+    // Server state is authoritative — clear all optimistic qty overrides.
+    setOptimisticQty(new Map());
   }, []);
 
   const refresh = useCallback(async () => {
@@ -166,17 +175,106 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     [applyServerCart]
   );
 
+  /**
+   * Run an update/remove with instant optimistic UI:
+   * - Immediately set the display quantity (null = removed).
+   * - Fire the server request in the background.
+   * - On failure: restore the previous quantity and surface the error.
+   * - On success: server cart replaces optimistic state via applyServerCart.
+   */
+  const runQty = useCallback(
+    async (
+      itemType: LineItemType,
+      itemId: string,
+      optimisticNext: number | null, // null = remove
+      payload: unknown
+    ): Promise<string | null> => {
+      const key = `${itemType}:${itemId}`;
+      // Snapshot current display qty for rollback.
+      const prevQty = cart?.items.find(
+        (i) => i.itemType === itemType && i.itemId === itemId
+      )?.quantity ?? null;
+
+      // Apply optimistic change instantly.
+      setOptimisticQty((prev) => {
+        const next = new Map(prev);
+        next.set(key, optimisticNext);
+        return next;
+      });
+
+      const seq = ++seqRef.current;
+      try {
+        const result = await postCart(payload);
+        if (result.error) {
+          // Rollback: restore previous qty.
+          setOptimisticQty((prev) => {
+            const next = new Map(prev);
+            if (prevQty === null) next.delete(key);
+            else next.set(key, prevQty);
+            return next;
+          });
+          if (mounted.current) setError(result.error);
+          return result.error;
+        }
+        if (result.cart) applyServerCart(result.cart, seq);
+        setError(null);
+        return null;
+      } catch {
+        // Network failure — rollback.
+        setOptimisticQty((prev) => {
+          const next = new Map(prev);
+          if (prevQty === null) next.delete(key);
+          else next.set(key, prevQty);
+          return next;
+        });
+        const message = "Could not reach the server. Check your connection and try again.";
+        if (mounted.current) setError(message);
+        return message;
+      }
+    },
+    [cart, applyServerCart]
+  );
+
   const openCart = useCallback(() => setIsCartOpen(true), []);
   const closeCart = useCallback(() => setIsCartOpen(false), []);
 
   const merged = useMemo(() => mergeCart(cart, pendingAdds), [cart, pendingAdds]);
 
+  /**
+   * Layer optimistic qty overrides on top of the merged cart.
+   * null override = item removed from display immediately.
+   */
+  const display = useMemo<CartView | null>(() => {
+    if (!merged) return merged;
+    if (optimisticQty.size === 0) return merged;
+    const filteredItems = merged.items
+      .map((item) => {
+        const key = `${item.itemType}:${item.itemId}`;
+        if (!optimisticQty.has(key)) return item;
+        const nextQty = optimisticQty.get(key)!;
+        if (nextQty === null) return null; // remove
+        return { ...item, quantity: nextQty, lineTotalPaise: item.unitPricePaise * nextQty };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null);
+    const itemCount = filteredItems
+      .filter((i) => !i.unavailable)
+      .reduce((sum, i) => sum + i.quantity, 0);
+    const sellableSubtotalPaise = filteredItems
+      .filter((i) => !i.unavailable)
+      .reduce((sum, i) => sum + i.lineTotalPaise, 0);
+    return {
+      ...merged,
+      items: filteredItems,
+      totals: { ...merged.totals, itemCount, sellableSubtotalPaise },
+    };
+  }, [merged, optimisticQty]);
+
   const value = useMemo<CartContextValue>(
     () => ({
-      cart: merged,
+      cart: display,
       loading,
       error,
-      count: merged?.totals.itemCount ?? 0,
+      count: display?.totals.itemCount ?? 0,
       refresh,
       addItem: (itemType, itemId, quantity = 1, meta) =>
         run(
@@ -194,14 +292,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             : undefined
         ),
       updateItem: (itemType, itemId, quantity) =>
-        run({ action: "update", itemType, itemId, quantity }),
-      removeItem: (itemType, itemId) => run({ action: "remove", itemType, itemId }),
+        runQty(itemType, itemId, quantity, { action: "update", itemType, itemId, quantity }),
+      removeItem: (itemType, itemId) =>
+        runQty(itemType, itemId, null, { action: "remove", itemType, itemId }),
       clear: () => run({ action: "clear" }),
       isCartOpen,
       openCart,
       closeCart,
     }),
-    [merged, loading, error, refresh, run, isCartOpen, openCart, closeCart]
+    [display, loading, error, refresh, run, runQty, isCartOpen, openCart, closeCart]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

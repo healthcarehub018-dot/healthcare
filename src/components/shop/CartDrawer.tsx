@@ -28,13 +28,9 @@ export function CartDrawer() {
     removeItem,
   } = useCart();
   const [visible, setVisible] = useState(false);
-  const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
-  // Slide-in: render first, then flip the transform on the next frame.
-  // The cleanup restores scroll + focus even if the drawer unmounts on a
-  // route change, so the page never gets stuck with body overflow hidden.
   useEffect(() => {
     if (!isCartOpen) return undefined;
     const trigger = document.activeElement as HTMLElement | null;
@@ -49,7 +45,6 @@ export function CartDrawer() {
     };
   }, [isCartOpen]);
 
-  // ESC closes.
   useEffect(() => {
     if (!isCartOpen) return undefined;
     const onKey = (event: KeyboardEvent) => {
@@ -64,23 +59,16 @@ export function CartDrawer() {
   const items = cart?.items ?? [];
   const isEmpty = !loading && items.length === 0;
 
-  const handleQty = async (itemType: LineItemType, itemId: string, nextQty: number) => {
-    setBusyId(itemId);
-    setActionError(null);
-    const err =
-      nextQty <= 0
-        ? await removeItem(itemType, itemId)
-        : await updateItem(itemType, itemId, nextQty);
-    if (err) setActionError(err);
-    setBusyId(null);
+  // Optimistic: fire-and-forget. UI updates instantly via CartProvider.
+  const handleQty = (itemType: LineItemType, itemId: string, nextQty: number) => {
+    void (nextQty <= 0
+      ? removeItem(itemType, itemId)
+      : updateItem(itemType, itemId, nextQty)
+    ).then((err) => { if (err) setActionError(err); });
   };
 
-  const handleRemove = async (itemType: LineItemType, itemId: string) => {
-    setBusyId(itemId);
-    setActionError(null);
-    const err = await removeItem(itemType, itemId);
-    if (err) setActionError(err);
-    setBusyId(null);
+  const handleRemove = (itemType: LineItemType, itemId: string) => {
+    void removeItem(itemType, itemId).then((err) => { if (err) setActionError(err); });
   };
 
   return (
@@ -163,7 +151,6 @@ export function CartDrawer() {
 
           {items.map((item) => {
             const isPendingLine = item.pending === true;
-            const isBusy = busyId === item.itemId;
             const href =
               item.itemType === "MEAL"
                 ? `/shop/meals/${item.slug ?? ""}`
@@ -194,7 +181,7 @@ export function CartDrawer() {
                     </Link>
                     <button
                       type="button"
-                      disabled={isPendingLine || isBusy}
+                      disabled={isPendingLine}
                       onClick={() => handleRemove(item.itemType, item.itemId)}
                       className="p-1.5 -mt-1 -mr-1 text-[#6F7770] hover:text-red-700 disabled:opacity-40 shrink-0"
                       aria-label={`Remove ${item.name}`}
@@ -208,7 +195,7 @@ export function CartDrawer() {
                     <div className="inline-flex items-center rounded-full border border-black/10 bg-[#F8F9F6] p-0.5">
                       <button
                         type="button"
-                        disabled={isPendingLine || isBusy || item.quantity <= 1}
+                        disabled={isPendingLine || item.quantity <= 1}
                         onClick={() => handleQty(item.itemType, item.itemId, item.quantity - 1)}
                         className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white disabled:opacity-40"
                         aria-label={`Decrease quantity of ${item.name}`}
@@ -220,7 +207,7 @@ export function CartDrawer() {
                       </span>
                       <button
                         type="button"
-                        disabled={isPendingLine || isBusy}
+                        disabled={isPendingLine}
                         onClick={() => handleQty(item.itemType, item.itemId, item.quantity + 1)}
                         className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white disabled:opacity-40"
                         aria-label={`Increase quantity of ${item.name}`}
