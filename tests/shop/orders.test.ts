@@ -24,12 +24,13 @@ test("payment verification can branch to Rx or straight to confirmed", () => {
 });
 
 test("an Rx order cannot skip pharmacist review", () => {
-  // confirmed must only be reachable from payment_verification (no Rx) or
-  // prescription_approved (Rx reviewed).
+  // confirmed must only be reachable from payment_verification (no Rx),
+  // prescription_approved (Rx reviewed), or pending_confirmation (WhatsApp
+  // orders where admin confirms directly after manual payment check).
   const predecessors = Object.entries(ORDER_TRANSITIONS)
     .filter(([, targets]) => targets.includes("confirmed"))
     .map(([from]) => from);
-  assert.deepEqual(predecessors.sort(), ["payment_verification", "prescription_approved"]);
+  assert.deepEqual(predecessors.sort(), ["payment_verification", "pending_confirmation", "prescription_approved"]);
 });
 
 test("rejected prescription allows re-upload flow", () => {
