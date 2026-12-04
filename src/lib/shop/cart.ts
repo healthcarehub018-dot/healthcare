@@ -279,20 +279,32 @@ export async function updateCartItem(
   customerId?: string | null
 ): Promise<CartView> {
   const cart = await getOrCreateCart(customerId);
+
+  // Resolve slug → canonical DB id (mirrors addItemToCart behaviour).
+  const resolved = await resolveLineItem(input.itemType, input.itemId);
+  const canonicalId = resolved?.id ?? input.itemId;
+
   const existing = await prisma.cartItem.findUnique({
     where: {
-      cartId_itemType_itemId: { cartId: cart.id, itemType: input.itemType, itemId: input.itemId },
+      cartId_itemType_itemId: { cartId: cart.id, itemType: input.itemType, itemId: canonicalId },
     },
   });
-  if (!existing) throw new CartError("Item is not in your cart.", 404);
+  if (!existing) {
+    // Item simply not in cart — treat as a no-op and return current view.
+    return getCartView(cart.id);
+  }
 
   if (input.quantity <= 0) {
     await prisma.cartItem.delete({ where: { id: existing.id } });
     return getCartView(cart.id);
   }
   assertQuantityBounds(input.quantity);
-  const resolved = await assertSellable(input.itemType, input.itemId);
-  assertStock(resolved, input.quantity);
+  if (resolved) {
+    if (!resolved.available) {
+      throw new CartError(resolved.unavailableReason ?? "This item is not available.", 409);
+    }
+    assertStock(resolved, input.quantity);
+  }
   await prisma.cartItem.update({
     where: { id: existing.id },
     data: { quantity: Math.min(input.quantity, MAX_LINE_QUANTITY) },
@@ -306,8 +318,13 @@ export async function removeCartItem(
   customerId?: string | null
 ): Promise<CartView> {
   const cart = await getOrCreateCart(customerId);
+
+  // Resolve slug → canonical DB id so remove always finds the item.
+  const resolved = await resolveLineItem(input.itemType, input.itemId);
+  const canonicalId = resolved?.id ?? input.itemId;
+
   await prisma.cartItem.deleteMany({
-    where: { cartId: cart.id, itemType: input.itemType, itemId: input.itemId },
+    where: { cartId: cart.id, itemType: input.itemType, itemId: canonicalId },
   });
   await prisma.cart.update({ where: { id: cart.id }, data: { updatedAt: new Date() } });
   return getCartView(cart.id);
