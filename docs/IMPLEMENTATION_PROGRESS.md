@@ -54,8 +54,52 @@
 - Tests: ✅ 84/84 pass
 - Production build: ✅ success
 
+## Finalisation Sprint — audit, security, SEO, robustness (2026-12-04)
+
+Full report: `docs/FINAL_AUDIT.md`. Summary of what changed:
+
+### Security & authorization
+- [x] Admin login brute-force protection (10 attempts / 5 min per IP) + timing-equalised
+  password check (fixed dummy bcrypt hash — not a real credential)
+- [x] Customer login/register rate limited (10 / 5 min per IP)
+- [x] Contact + assessment forms rate limited (5 / 5 min per IP each)
+- [x] Role policy enforced in three layers: `src/middleware.ts` (edge JWT, fail-open for
+  invalid tokens so the layout stays authoritative), `getCurrentContentAdmin()` gates on all
+  mutating server actions, and `AdminSidebar` hides content/shop/system groups for `SUPPORT`.
+  Policy: `SUPPORT` = dashboard, leads (may update), appointments, messages; read-only
+  everywhere else. `EDITOR` blocked from `/admin/users` (SUPER_ADMIN only). Unknown/legacy
+  roles keep full access — no lockout risk.
+- [x] New tests: `tests/auth/admin-access.test.ts` (7 tests) added to `npm test`
+
+### Correctness & error handling
+- [x] `CartProvider.run()` catches network failures (no stuck "Added"/busy state)
+- [x] "Clear cart" surfaces errors instead of swallowing them
+- [x] New `src/app/not-found.tsx` (branded 404), `src/app/error.tsx`, `src/app/global-error.tsx`
+
+### SEO
+- [x] Root layout title template `%s | Suzzmed Healthcare`, OG/Twitter base
+- [x] Per-page metadata via `src/lib/seo.ts` `pageMetadata()` on all public pages; layouts
+  for client pages (`/assessment`, `/contact`, `/cart`, `/checkout`, `/account`, `/admin/login`);
+  `generateMetadata` on `/services/[slug]`, `/shop/meals/[slug]`, `/shop/products/[slug]`
+- [x] `robots.txt` disallows `/cart /checkout /account /assessment/success /admin /api`;
+  sitemap adds `/shop`, `/shop/meals`, `/shop/medicines`
+
+### Performance / robustness
+- [x] Admin leads/messages/appointments lists bounded to 500 newest rows (CSV export still full)
+
+### Verification (all against production `next build` + `next start`)
+- Route smoke: 20 public routes 200, unknown → 404, signed-out account → 307
+- Authorization matrix (signed JWTs): 12/12 expected outcomes incl. tampered/expired tokens
+- Real DB admin session: dashboard + all admin screens render (200, role shown)
+- Browser: admin login wrong-password + rate-limit messages, add-to-cart → cart → clear,
+  checkout empty-state, contact validation, assessment wizard — zero console errors
+- Lighthouse (homepage): Accessibility 0.91, Best Practices 1.00, SEO 0.83
+- Final: `tsc --noEmit` ✅ · `next lint` ✅ · `npm test` **91/91** ✅ · `next build` ✅ (BUILD_EXIT=0)
+
 ## Remaining / Client Configuration Required
 
+- **`NEXT_PUBLIC_SITE_URL`:** set to the production domain before deploy (currently
+  `http://localhost:3000` in `.env` — canonicals/OG/sitemap read it)
 - **WhatsApp number override:** Admin can override the number via `Settings → store_whatsapp_number`
   key in the admin settings panel (default is already `916386520232`)
 - **Delivery zones:** Admin must configure PIN codes in `Admin → Shop → Delivery` for the shop
@@ -66,3 +110,4 @@
   manual payment instructions to appear on the order confirmation
 - **Prescription ordering:** `rxEnabled` defaults to `true` but requires a valid drug licence —
   admin can disable via `store_rx_enabled = false` in site settings
+- **Marketing footer contact details** are seeded demo values — replace via Admin → Settings
