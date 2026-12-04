@@ -10,7 +10,7 @@
  */
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
-import { getCurrentAdmin } from "@/lib/auth";
+import { getCurrentContentAdmin } from "@/lib/auth";
 import {
   transitionOrder,
   OrderError,
@@ -26,7 +26,8 @@ export interface ActionResult {
 }
 
 function requireAdmin() {
-  return getCurrentAdmin();
+  // Shop mutations require a content-capable role (SUPPORT is read-only).
+  return getCurrentContentAdmin();
 }
 
 function messageFor(error: unknown, fallback: string): string {

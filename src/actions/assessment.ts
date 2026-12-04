@@ -1,8 +1,10 @@
 "use server";
 
 import { z } from "zod";
+import { headers } from "next/headers";
 import { prisma } from "@/lib/db";
 import { generateRefCode } from "@/lib/utils";
+import { enforceRateLimit, getClientIdentifier } from "@/lib/chatbot/rateLimit";
 
 const AssessmentSchema = z.object({
   areaOfInterest: z.string().min(1, "Please select an area of interest"),
@@ -30,6 +32,23 @@ export async function submitAssessmentInquiry(data: {
   consentAccepted: boolean;
   source?: string;
 }) {
+  // Spam / abuse protection — per-IP, server-side.
+  try {
+    const limit = await enforceRateLimit({
+      identifier: getClientIdentifier(headers()),
+      prefix: "rl_assessment",
+      limit: 5,
+      windowSec: 300,
+    });
+    if (!limit.allowed) {
+      return {
+        success: false,
+        error: "Too many submissions. Please wait a few minutes and try again.",
+      };
+    }
+  } catch {
+    // Limiter unavailable — availability first.
+  }
   try {
     const parsed = AssessmentSchema.safeParse(data);
     if (!parsed.success) {

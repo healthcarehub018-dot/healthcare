@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { prisma } from "@/lib/db";
+import { enforceRateLimit, getClientIdentifier } from "@/lib/chatbot/rateLimit";
 import {
   registerCustomer,
   loginCustomer,
@@ -31,9 +33,33 @@ function firstIssue(error: {
   return `${path || "form"}: ${issue.message}`;
 }
 
+/** Shared brute-force guard for customer sign-in / sign-up. */
+async function authRateLimit(): Promise<CustomerActionResult | null> {
+  try {
+    const limit = await enforceRateLimit({
+      identifier: getClientIdentifier(headers()),
+      prefix: "rl_customer_auth",
+      limit: 10,
+      windowSec: 300,
+    });
+    if (!limit.allowed) {
+      return {
+        success: false,
+        error: "Too many attempts. Please wait a few minutes and try again.",
+      };
+    }
+  } catch {
+    // Limiter unavailable — availability first.
+  }
+  return null;
+}
+
 export async function registerAction(
   formData: FormData
 ): Promise<CustomerActionResult> {
+  const rate = await authRateLimit();
+  if (rate) return rate;
+
   const parsed = customerRegisterSchema.safeParse({
     name: formData.get("name"),
     email: formData.get("email"),
@@ -57,6 +83,9 @@ export async function registerAction(
 }
 
 export async function loginAction(formData: FormData): Promise<CustomerActionResult> {
+  const rate = await authRateLimit();
+  if (rate) return rate;
+
   const parsed = customerLoginSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),

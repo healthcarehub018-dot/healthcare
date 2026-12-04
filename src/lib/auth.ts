@@ -40,6 +40,35 @@ export function verifyToken(token: string): SessionUser | null {
   }
 }
 
+/**
+ * Role policy — mirrors the roles documented on the Admin → Users page:
+ *   SUPER_ADMIN : everything
+ *   EDITOR      : content, CMS, shop management (everything except Admin Staff)
+ *   SUPPORT     : leads, appointments and contact messages only
+ *
+ * "SUPPORT" is the only restricted role; any other/legacy role keeps full
+ * access so existing staff are never locked out.
+ */
+export function isSupportRole(role: string): boolean {
+  return role === "SUPPORT";
+}
+
+/** True when the role may perform content/shop/settings mutations. */
+export function canManageContent(role: string): boolean {
+  return !isSupportRole(role);
+}
+
+/**
+ * Returns the admin when a session exists AND the role is allowed to manage
+ * content/shop/settings. Used by every mutating server action outside the
+ * leads / appointments / messages flows.
+ */
+export async function getCurrentContentAdmin(): Promise<SessionUser | null> {
+  const admin = await getCurrentAdmin();
+  if (!admin || !canManageContent(admin.role)) return null;
+  return admin;
+}
+
 export async function getCurrentAdmin(): Promise<SessionUser | null> {
   const cookieStore = cookies();
   const token = cookieStore.get(COOKIE_NAME)?.value;

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
-import { getCurrentAdmin } from "@/lib/auth";
+import { getCurrentContentAdmin } from "@/lib/auth";
 import {
   CHATBOT_SETTING_PREFIX,
   chatbotSettingsSchema,
@@ -26,7 +26,7 @@ function asBool(value: FormDataEntryValue | null): "true" | "false" {
 export async function saveChatbotSettings(
   formData: FormData
 ): Promise<SaveChatbotSettingsResult> {
-  const admin = await getCurrentAdmin();
+  const admin = await getCurrentContentAdmin();
   if (!admin) {
     return { success: false, error: "Unauthorized. Please log in again." };
   }

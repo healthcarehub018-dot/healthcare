@@ -1,7 +1,9 @@
 "use server";
 
 import { z } from "zod";
+import { headers } from "next/headers";
 import { prisma } from "@/lib/db";
+import { enforceRateLimit, getClientIdentifier } from "@/lib/chatbot/rateLimit";
 
 const ContactSchema = z.object({
   name: z.string().min(2, "Name is required"),
@@ -15,6 +17,23 @@ const ContactSchema = z.object({
 });
 
 export async function submitContactMessage(formData: FormData) {
+  // Spam / abuse protection — per-IP, server-side.
+  try {
+    const limit = await enforceRateLimit({
+      identifier: getClientIdentifier(headers()),
+      prefix: "rl_contact",
+      limit: 5,
+      windowSec: 300,
+    });
+    if (!limit.allowed) {
+      return {
+        success: false,
+        error: "Too many messages sent. Please wait a few minutes and try again.",
+      };
+    }
+  } catch {
+    // Limiter unavailable — availability first.
+  }
   try {
     const raw = {
       name: formData.get("name"),

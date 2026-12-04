@@ -50,6 +50,8 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
   const navGroups = [
     {
       title: "OVERVIEW",
+      // Every role (SUPPORT works from these screens).
+      contentOnly: false,
       items: [
         { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
         { label: "Leads & Inquiries", href: "/admin/leads", icon: Users },
@@ -59,6 +61,8 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
     },
     {
       title: "CONTENT & CMS",
+      // Content management is not part of the SUPPORT role.
+      contentOnly: true,
       items: [
         { label: "Homepage Editor", href: "/admin/homepage", icon: LayoutDashboard },
         { label: "Weight Loss Page", href: "/admin/landing-page", icon: Layers },
@@ -72,6 +76,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
     },
     {
       title: "SHOP & ORDERS",
+      contentOnly: true,
       items: [
         { label: "Orders", href: "/admin/shop/orders", icon: ShoppingBag },
         { label: "Prescriptions", href: "/admin/shop/prescriptions", icon: FileText },
@@ -84,6 +89,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
     },
     {
       title: "SYSTEM & CONFIG",
+      contentOnly: true,
       items: [
         { label: "SEO & Meta", href: "/admin/seo", icon: Search },
         { label: "Legal Pages", href: "/admin/legal", icon: Scale },
@@ -140,6 +146,9 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
             if (item.role && item.role !== user.role) return false;
             return true;
           });
+          if ("contentOnly" in group && group.contentOnly && user.role === "SUPPORT") {
+            return null;
+          }
 
           if (visibleItems.length === 0) return null;
 

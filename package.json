@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "tsx --test tests/chatbot/*.test.ts tests/shop/*.test.ts",
+    "test": "tsx --test tests/chatbot/*.test.ts tests/shop/*.test.ts tests/auth/*.test.ts",
     "postinstall": "prisma generate",
     "seed": "tsx prisma/seed.ts",
     "seed:shop": "tsx prisma/seed-shop.ts"

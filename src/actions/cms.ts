@@ -2,11 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
-import { getCurrentAdmin } from "@/lib/auth";
+import { getCurrentAdmin, getCurrentContentAdmin } from "@/lib/auth";
 
 // Helper for security & auditing
-async function ensureAdmin() {
-  const admin = await getCurrentAdmin();
+// `content: false` is reserved for flows every role may use (lead updates).
+async function ensureAdmin(options: { content?: boolean } = {}) {
+  const admin =
+    options.content === false ? await getCurrentAdmin() : await getCurrentContentAdmin();
   if (!admin) {
     throw new Error("Unauthorized. Please log in.");
   }
@@ -239,7 +241,8 @@ export async function deleteProgram(id: string): Promise<void> {
 
 // 4. LEADS STATUS & NOTES
 export async function updateLead(formData: FormData): Promise<void> {
-  const admin = await ensureAdmin();
+  // Leads are the SUPPORT role's core workflow — allowed for every role.
+  const admin = await ensureAdmin({ content: false });
   const id = formData.get("id") as string;
   const status = formData.get("status") as string;
   const internalNotes = formData.get("internalNotes") as string;
