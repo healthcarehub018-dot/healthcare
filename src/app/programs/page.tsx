@@ -4,6 +4,14 @@ import { Footer } from "@/components/marketing/Footer";
 import { ProgramCard } from "@/components/marketing/ProgramCard";
 import { FinalCTA } from "@/components/marketing/FinalCTA";
 import { getSiteSettings, getPrograms, getServices, getNavigation } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Programs & Pricing",
+  description:
+    "Explore Suzzmed healthcare programs for weight management, vitality, hormonal balance and longevity with transparent pricing.",
+  path: "/programs",
+});
 
 export const revalidate = 0;
 

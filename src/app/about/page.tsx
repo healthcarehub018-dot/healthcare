@@ -4,6 +4,14 @@ import { Footer } from "@/components/marketing/Footer";
 import { FinalCTA } from "@/components/marketing/FinalCTA";
 import { ShieldCheck, Heart, Users, Award, CheckCircle } from "lucide-react";
 import { getSiteSettings, getNavigation } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "About",
+  description:
+    "Meet the Suzzmed clinical team and learn how our evidence-informed telehealth care is designed around you.",
+  path: "/about",
+});
 
 export const revalidate = 0;
 

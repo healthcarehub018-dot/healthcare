@@ -20,6 +20,7 @@ import {
   Stethoscope,
   Smile,
 } from "lucide-react";
+import { pageMetadata } from "@/lib/seo";
 import {
   getSiteSettings,
   getPrograms,
@@ -28,6 +29,13 @@ import {
   getNavigation,
   getVerifiedMetrics,
 } from "@/lib/data";
+
+export const metadata = pageMetadata({
+  title: "Medical Weight Loss",
+  description:
+    "Clinician-guided medical weight management programs with personalised plans, check-ins and ongoing support.",
+  path: "/weight-loss",
+});
 
 export const revalidate = 0;
 

@@ -4,6 +4,14 @@ import { Footer } from "@/components/marketing/Footer";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { FinalCTA } from "@/components/marketing/FinalCTA";
 import { getSiteSettings, getFAQs, getNavigation } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "FAQ",
+  description:
+    "Answers to frequently asked questions about Suzzmed services, programs, billing and telehealth care.",
+  path: "/faq",
+});
 
 export const revalidate = 0;
 

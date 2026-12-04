@@ -4,8 +4,26 @@ import { notFound } from "next/navigation";
 import { getProductBySlug } from "@/lib/shop/catalog";
 import { Badge, Price, ProductImage } from "@/components/shop/ui";
 import { AddToCartButton } from "@/components/shop/AddToCartButton";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: { slug: string };
+}): Promise<Metadata> {
+  const product = await getProductBySlug(params.slug);
+  if (!product) return { title: "Product Not Found" };
+  return pageMetadata({
+    title: product.name,
+    description:
+      product.description ||
+      `Pharmacy essential from Suzzmed Healthcare — ${product.name}.`,
+    path: `/shop/products/${params.slug}`,
+  });
+}
 
 export default async function ProductDetailPage({
   params,

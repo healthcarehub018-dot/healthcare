@@ -4,8 +4,26 @@ import { notFound } from "next/navigation";
 import { getMealBySlug, parseJsonArray } from "@/lib/shop/catalog";
 import { Badge, Price, ProductImage } from "@/components/shop/ui";
 import { AddToCartButton } from "@/components/shop/AddToCartButton";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: { slug: string };
+}): Promise<Metadata> {
+  const meal = await getMealBySlug(params.slug);
+  if (!meal) return { title: "Meal Not Found" };
+  return pageMetadata({
+    title: meal.name,
+    description:
+      meal.description ||
+      `Fresh, nutritionist-designed meal from Suzzmed — ${meal.name}.`,
+    path: `/shop/meals/${params.slug}`,
+  });
+}
 
 export default async function MealDetailPage({
   params,

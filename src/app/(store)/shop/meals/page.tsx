@@ -4,6 +4,14 @@ import { getStoreSettings } from "@/lib/shop/settings";
 import { CatalogCard } from "@/components/shop/CatalogCard";
 import { EmptyState, SectionHeading, FilterPill, ShopLinkButton } from "@/components/shop/ui";
 import { Pagination } from "@/components/shop/Pagination";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Fresh Meals",
+  description:
+    "Browse fresh, nutritionist-designed meals with full nutrition information — prepared for your health goals.",
+  path: "/shop/meals",
+});
 
 export const dynamic = "force-dynamic";
 

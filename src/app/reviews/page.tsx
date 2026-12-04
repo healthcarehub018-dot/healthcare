@@ -4,6 +4,14 @@ import { Footer } from "@/components/marketing/Footer";
 import { FinalCTA } from "@/components/marketing/FinalCTA";
 import { Star, ShieldCheck, Quote } from "lucide-react";
 import { getSiteSettings, getTestimonials, getNavigation } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Patient Reviews",
+  description:
+    "Real patient experiences with Suzzmed telehealth programs and clinical care.",
+  path: "/reviews",
+});
 
 export const revalidate = 0;
 

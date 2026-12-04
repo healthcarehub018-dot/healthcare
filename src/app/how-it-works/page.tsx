@@ -13,6 +13,14 @@ import {
   Package,
 } from "lucide-react";
 import { getSiteSettings, getNavigation } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "How It Works",
+  description:
+    "See how Suzzmed's telehealth journey works — from free assessment to clinician-guided care and ongoing support.",
+  path: "/how-it-works",
+});
 
 export const revalidate = 0;
 

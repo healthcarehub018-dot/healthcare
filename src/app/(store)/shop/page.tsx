@@ -14,6 +14,14 @@ import { getFAQs } from "@/lib/data";
 import { CatalogCard } from "@/components/shop/CatalogCard";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { SectionHeading, Badge, ShopLinkButton, EmptyState } from "@/components/shop/ui";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Shop Meals & Pharmacy",
+  description:
+    "Shop nutritionist-designed fresh meals and pharmacy essentials from Suzzmed Healthcare, delivered to your door.",
+  path: "/shop",
+});
 
 export const dynamic = "force-dynamic";
 

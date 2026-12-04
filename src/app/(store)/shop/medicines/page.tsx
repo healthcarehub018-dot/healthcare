@@ -5,6 +5,14 @@ import { getStoreSettings } from "@/lib/shop/settings";
 import { CatalogCard } from "@/components/shop/CatalogCard";
 import { EmptyState, SectionHeading, FilterPill, ShopLinkButton, Badge } from "@/components/shop/ui";
 import { Pagination } from "@/components/shop/Pagination";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Pharmacy",
+  description:
+    "Browse pharmacy essentials and wellness products with transparent pricing and home delivery.",
+  path: "/shop/medicines",
+});
 
 export const dynamic = "force-dynamic";
 

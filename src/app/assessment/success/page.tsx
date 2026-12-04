@@ -3,6 +3,14 @@ import Link from "next/link";
 import { Header } from "@/components/marketing/Header";
 import { Footer } from "@/components/marketing/Footer";
 import { CheckCircle2, ShieldCheck, Clock, Calendar, ArrowRight } from "lucide-react";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Assessment Submitted",
+  description: "Your assessment has been received by the Suzzmed clinical team.",
+  path: "/assessment/success",
+  noindex: true,
+});
 
 export const revalidate = 0;
 

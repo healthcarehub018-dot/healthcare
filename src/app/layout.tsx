@@ -13,7 +13,10 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://suzzmed.local";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Suzzmed Healthcare | Care Designed Around You",
+  title: {
+    default: "Suzzmed Healthcare | Care Designed Around You",
+    template: "%s | Suzzmed Healthcare",
+  },
   description:
     "Evidence-informed telehealth programs tailored to medical weight management, men's vitality, women's hormonal balance, and cellular longevity.",
   keywords: [
@@ -26,6 +29,13 @@ export const metadata: Metadata = {
     "doctor consultations",
   ],
   authors: [{ name: "Suzzmed Clinical Team" }],
+  openGraph: {
+    siteName: "Suzzmed Healthcare",
+    locale: "en_IN",
+    type: "website",
+    url: siteUrl,
+  },
+  twitter: { card: "summary" },
 };
 
 export default function RootLayout({

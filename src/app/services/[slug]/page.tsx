@@ -7,9 +7,25 @@ import { ProgramCard } from "@/components/marketing/ProgramCard";
 import { FinalCTA } from "@/components/marketing/FinalCTA";
 import { Check, ArrowRight, ShieldCheck } from "lucide-react";
 import { getServiceBySlug, getSiteSettings, getNavigation } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: { slug: string };
+}): Promise<Metadata> {
+  const service = await getServiceBySlug(params.slug);
+  if (!service) return { title: "Service Not Found" };
+  return pageMetadata({
+    title: service.title,
+    description: service.description || `Learn more about ${service.title} at Suzzmed Healthcare.`,
+    path: `/services/${params.slug}`,
+  });
+}
 
 export default async function ServiceDetailPage({
   params,
