@@ -8,6 +8,7 @@ export const revalidate = 0;
 export default async function AdminAppointmentsPage() {
   const appointments = await prisma.appointment.findMany({
     orderBy: { createdAt: "desc" },
+    take: 500, // bounded list — newest first
   });
 
   return (

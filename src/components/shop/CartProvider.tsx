@@ -103,6 +103,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           setError(null);
         }
         return null;
+      } catch {
+        // Network failure — surface a friendly message instead of letting the
+        // promise reject (callers would otherwise show "Added" for an add that
+        // never reached the server, or leave buttons stuck in a busy state).
+        const message = "Could not reach the server. Check your connection and try again.";
+        if (mounted.current) setError(message);
+        return message;
       } finally {
         if (optimisticAdd > 0) {
           setPendingAdds((count) => Math.max(0, count - optimisticAdd));

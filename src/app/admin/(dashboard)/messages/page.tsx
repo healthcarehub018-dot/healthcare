@@ -8,6 +8,7 @@ export const revalidate = 0;
 export default async function AdminMessagesPage() {
   const messages = await prisma.contactMessage.findMany({
     orderBy: { createdAt: "desc" },
+    take: 500, // bounded list — newest first
   });
 
   return (

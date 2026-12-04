@@ -11,6 +11,14 @@ export default function CartPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
+  const handleClear = async () => {
+    setBusyId("__all__");
+    setActionError(null);
+    const err = await clear();
+    if (err) setActionError(err);
+    setBusyId(null);
+  };
+
   const handleQty = async (itemType: "MEAL" | "PRODUCT", itemId: string, nextQty: number) => {
     setBusyId(itemId);
     setActionError(null);
@@ -52,8 +60,9 @@ export default function CartPage() {
         {items.length > 0 && (
           <button
             type="button"
-            onClick={() => clear()}
-            className="text-xs font-semibold text-[#6F7770] hover:text-red-700 self-start sm:self-auto"
+            onClick={() => handleClear()}
+            disabled={busyId === "__all__"}
+            className="text-xs font-semibold text-[#6F7770] hover:text-red-700 self-start sm:self-auto disabled:opacity-50"
           >
             Clear cart
           </button>

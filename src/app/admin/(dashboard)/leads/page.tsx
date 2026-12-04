@@ -30,6 +30,8 @@ export default async function AdminLeadsPage({
   const leads = await prisma.lead.findMany({
     where: whereClause,
     orderBy: { createdAt: "desc" },
+    // Bounded list: the full history is available via the CSV export.
+    take: 500,
   });
 
   const selectedLead = selectedId ? await prisma.lead.findUnique({ where: { id: selectedId } }) : null;
