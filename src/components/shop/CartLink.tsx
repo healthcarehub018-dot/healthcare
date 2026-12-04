@@ -1,21 +1,22 @@
 "use client";
 
 /**
- * Header cart link with a live item count badge.
- * Renders inside the existing marketing Header via its additive `trailing`
- * prop, so no existing page output changes.
+ * Header cart button with a live item count badge.
+ * Opens the slide-over cart drawer on every breakpoint so the cart is one
+ * tap away from anywhere in the store — the full cart page stays reachable
+ * from the drawer ("View full cart").
  */
 import React from "react";
-import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
 import { useCart } from "./CartProvider";
 
 export function CartLink({ className }: { className?: string }) {
-  const { count, loading } = useCart();
+  const { count, loading, openCart } = useCart();
   return (
-    <Link
-      href="/cart"
-      aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}
+    <button
+      type="button"
+      onClick={openCart}
+      aria-label={`Open cart, ${count} item${count === 1 ? "" : "s"}`}
       className={
         className ??
         "relative inline-flex items-center justify-center w-10 h-10 rounded-full hover:bg-[#E9F1E8] transition-colors text-[#242824]"
@@ -27,6 +28,6 @@ export function CartLink({ className }: { className?: string }) {
           {count > 99 ? "99+" : count}
         </span>
       )}
-    </Link>
+    </button>
   );
 }

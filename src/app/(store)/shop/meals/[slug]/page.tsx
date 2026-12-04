@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getMealBySlug, parseJsonArray } from "@/lib/shop/catalog";
 import { Badge, Price, ProductImage } from "@/components/shop/ui";
-import { AddToCartButton } from "@/components/shop/AddToCartButton";
+import { QuantityAddToCart } from "@/components/shop/QuantityAddToCart";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
@@ -98,10 +98,14 @@ export default async function MealDetailPage({
           )}
 
           <div className="pt-2">
-            <AddToCartButton
+            <QuantityAddToCart
               itemType="MEAL"
               itemId={meal.id}
               name={meal.name}
+              image={meal.image}
+              pricePaise={meal.pricePaise}
+              slug={params.slug}
+              stock={null}
               disabled={!available}
               disabledReason="Currently unavailable"
             />

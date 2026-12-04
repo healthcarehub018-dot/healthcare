@@ -4,6 +4,11 @@
  * before an admin has configured anything.
  */
 import { prisma } from "@/lib/db";
+import { normalizeWhatsAppNumber } from "./whatsapp";
+
+// Re-exported for existing callers; the implementation lives in ./whatsapp
+// so it stays unit-testable without touching the database.
+export { normalizeWhatsAppNumber };
 
 export interface StoreSettings {
   enabled: boolean;
@@ -46,20 +51,6 @@ function parseIntSafe(value: string | null | undefined, fallback: number): numbe
   if (!value) return fallback;
   const parsed = Number.parseInt(value, 10);
   return Number.isFinite(parsed) ? parsed : fallback;
-}
-
-/**
- * Normalise a phone number into wa.me format: digits only, country code
- * prefixed (Indian numbers may be written as 91…, +91…, 091… or 10 digits).
- * Returns "" when nothing usable remains so callers can skip the redirect.
- */
-export function normalizeWhatsAppNumber(raw: string): string {
-  let digits = (raw || "").replace(/\D/g, "");
-  if (!digits) return "";
-  if (digits.length === 10) digits = `91${digits}`;
-  else if (digits.length === 12 && digits.startsWith("0")) digits = digits.slice(1);
-  else if (digits.length === 13 && digits.startsWith("0")) digits = digits.slice(1);
-  return digits.length >= 10 ? digits : "";
 }
 
 /** Reads all store_* settings with defaults. Never throws. */

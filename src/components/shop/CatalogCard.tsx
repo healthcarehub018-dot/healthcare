@@ -88,6 +88,9 @@ export function CatalogCard({
               itemType={item.type}
               itemId={item.slug}
               name={item.name}
+              image={item.image ?? null}
+              pricePaise={item.pricePaise}
+              slug={item.slug}
               size="sm"
               disabled={!available}
               disabledReason={item.unavailableReason}

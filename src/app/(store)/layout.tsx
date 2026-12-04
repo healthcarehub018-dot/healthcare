@@ -2,6 +2,8 @@ import React from "react";
 import { Header } from "@/components/marketing/Header";
 import { Footer } from "@/components/marketing/Footer";
 import { CartProvider } from "@/components/shop/CartProvider";
+import { CartDrawer } from "@/components/shop/CartDrawer";
+import { MobileCartBar } from "@/components/shop/MobileCartBar";
 import { CartLink } from "@/components/shop/CartLink";
 import { AccountLink } from "@/components/shop/AccountLink";
 import { ShopSubnav } from "@/components/shop/ShopSubnav";
@@ -43,6 +45,12 @@ export default async function StoreLayout({
               <CartLink />
             </span>
           }
+          trailingMobileBar={
+            <>
+              <AccountLink className="w-10 h-10 rounded-full bg-white border border-black/10 shadow-sm flex items-center justify-center text-[#242824] hover:bg-[#E9F1E8] transition-colors" />
+              <CartLink className="relative w-10 h-10 rounded-full bg-white border border-black/10 shadow-sm flex items-center justify-center text-[#242824] hover:bg-[#E9F1E8] transition-colors" />
+            </>
+          }
           trailingMobile={
             <>
               <AccountLink className="w-10 h-10 rounded-full flex items-center justify-center text-white hover:bg-white/10" />
@@ -53,6 +61,8 @@ export default async function StoreLayout({
         <ShopSubnav />
         <main className="flex-1 flex flex-col">{children}</main>
         <Footer settings={settings} footerNav={footerNav} />
+        <MobileCartBar />
+        <CartDrawer />
       </div>
     </CartProvider>
   );

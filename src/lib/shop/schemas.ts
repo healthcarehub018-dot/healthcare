@@ -1,8 +1,12 @@
 /**
  * Zod schemas for the shop — every mutating endpoint validates here first.
  * Mirrors the validation style used by contact/assessment/chatbot actions.
+ *
+ * Field rules come from ./validation so the client form and the server share
+ * one definition; the phone transform stores the normalised 10-digit form.
  */
 import { z } from "zod";
+import { normalizeIndianMobile, validateFullName } from "./validation";
 
 const PINCODE = z
   .string()
@@ -12,9 +16,28 @@ const PINCODE = z
 const phone = z
   .string()
   .trim()
-  .regex(/^[+]?[0-9\s-]{10,15}$/, "Enter a valid phone number");
+  .max(16, "Enter a valid phone number")
+  .transform((value, ctx) => {
+    const normalized = normalizeIndianMobile(value);
+    if (!normalized) {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "Enter a valid 10-digit mobile number (e.g. 9876543210 or +91 9876543210).",
+      });
+      return z.NEVER;
+    }
+    return normalized;
+  });
 
 const email = z.string().trim().toLowerCase().email("Enter a valid email address");
+
+const fullName = z
+  .string()
+  .trim()
+  .min(2, "Enter your full name")
+  .max(80, "Name must be 80 characters or fewer")
+  .refine((value) => validateFullName(value) === null, "Enter a valid full name");
 
 export const addCartItemSchema = z.object({
   itemType: z.enum(["MEAL", "PRODUCT"]),
@@ -40,7 +63,7 @@ export const cartActionSchema = z.discriminatedUnion("action", [
 ]);
 
 export const addressSchema = z.object({
-  fullName: z.string().trim().min(2).max(80),
+  fullName,
   phone,
   email,
   line1: z.string().trim().min(3).max(120),
@@ -59,6 +82,18 @@ export const checkoutSchema = z.object({
   discountCode: z.string().trim().max(32).optional(),
   prescriptionId: z.string().trim().max(64).optional(),
   notes: z.string().trim().max(500).optional(),
+  /**
+   * Client-generated key so a repeated submission (double tap, retry after a
+   * network hiccup) resolves to the SAME order instead of creating a second
+   * one. Optional for backwards compatibility; enforced when present.
+   */
+  idempotencyKey: z
+    .string()
+    .trim()
+    .min(8, "Invalid idempotency key")
+    .max(64, "Invalid idempotency key")
+    .regex(/^[A-Za-z0-9-]+$/, "Invalid idempotency key")
+    .optional(),
 });
 
 export const discountCheckSchema = z.object({

@@ -25,6 +25,11 @@ export class OrderError extends Error {
 /** Allowed transitions. Keys are the current status. */
 export const ORDER_TRANSITIONS: Record<string, string[]> = {
   pending: ["payment_pending", "cancelled"],
+  // WhatsApp orders are created here and must be able to move forward:
+  // payment_verification once the customer submits a UTR, payment_pending if
+  // the admin restarts the standard payment flow, confirmed when the payment
+  // is settled outside the system, cancelled if the order is dropped.
+  pending_confirmation: ["payment_pending", "payment_verification", "confirmed", "cancelled"],
   payment_pending: ["payment_verification", "cancelled"],
   payment_verification: [
     "payment_pending", // admin rejected the payment reference
@@ -57,6 +62,7 @@ export const FULFILLED_STATUSES = [
 
 export const ORDER_STATUS_META: Record<string, StatusMeta> = {
   pending: { label: "Pending", tone: "muted" },
+  pending_confirmation: { label: "Pending confirmation", tone: "pending" },
   payment_pending: { label: "Awaiting payment", tone: "pending" },
   payment_verification: { label: "Payment verification", tone: "progress" },
   prescription_pending: { label: "Prescription review", tone: "progress" },

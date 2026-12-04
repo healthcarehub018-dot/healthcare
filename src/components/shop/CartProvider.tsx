@@ -3,10 +3,20 @@
 /**
  * Cart provider — single source of truth for cart state in the browser.
  *
- * The cart itself lives on the server (cookie + database). This context only
- * mirrors the server response so the header badge, add-to-cart buttons and
- * the cart page stay in sync. Money is never computed here: every figure
- * comes back from /api/cart already validated.
+ * The cart itself lives on the server (cookie + database). This context
+ * mirrors the server response so the header badge, add-to-cart buttons,
+ * drawer and cart page stay in sync. Money shown here is display-only:
+ * every checkout figure is recomputed server-side from the database.
+ *
+ * Optimistic adds: an add request registers a `PendingAdd` delta the instant
+ * it is sent, so the badge/count/drawer update without waiting for the round
+ * trip. Each request carries a monotonic sequence number:
+ *   * success  -> the response cart is applied only if its sequence is not
+ *                 stale (guards against out-of-order responses reverting a
+ *                 newer state), and every delta with seq <= response seq is
+ *                 dropped because that response already includes those adds;
+ *   * failure  -> only that request's delta is dropped (rollback) and the
+ *                 server error is surfaced — no false "Added".
  */
 import React, {
   createContext,
@@ -18,14 +28,34 @@ import React, {
   useState,
 } from "react";
 import type { CartView, LineItemType } from "@/lib/shop/types";
+import {
+  dropAdd,
+  dropCoveredAdds,
+  mergeCart,
+  type PendingAdd,
+} from "@/lib/shop/optimistic";
+
+/** Click-time metadata used to render an optimistic line before the server responds. */
+export interface AddMeta {
+  name: string;
+  slug?: string | null;
+  image?: string | null;
+  unitPricePaise: number;
+}
 
 interface CartContextValue {
+  /** Server cart merged with in-flight optimistic adds (display view). */
   cart: CartView | null;
   loading: boolean;
   error: string | null;
   count: number;
   refresh: () => Promise<void>;
-  addItem: (itemType: LineItemType, itemId: string, quantity?: number) => Promise<string | null>;
+  addItem: (
+    itemType: LineItemType,
+    itemId: string,
+    quantity?: number,
+    meta?: AddMeta
+  ) => Promise<string | null>;
   updateItem: (
     itemType: LineItemType,
     itemId: string,
@@ -33,6 +63,10 @@ interface CartContextValue {
   ) => Promise<string | null>;
   removeItem: (itemType: LineItemType, itemId: string) => Promise<string | null>;
   clear: () => Promise<string | null>;
+  /** Cart drawer (the "cart experience") — open from any cart affordance. */
+  isCartOpen: boolean;
+  openCart: () => void;
+  closeCart: () => void;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -54,21 +88,31 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartView | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  /**
-   * Optimistic quantity: bumped the instant an add request leaves the
-   * browser so the badge reacts immediately, and released as soon as the
-   * server response (success or failure) lands. Money is never optimistic —
-   * only the item count.
-   */
-  const [pendingAdds, setPendingAdds] = useState(0);
+  const [pendingAdds, setPendingAdds] = useState<PendingAdd[]>([]);
+  const [isCartOpen, setIsCartOpen] = useState(false);
   const mounted = useRef(true);
+  /** Request sequence: incremented when a request is sent. */
+  const seqRef = useRef(0);
+  /** Highest response sequence whose cart snapshot has been applied. */
+  const appliedSeqRef = useRef(0);
+
+  /** Apply a server cart unless an older/newer response was already applied. */
+  const applyServerCart = useCallback((next: CartView, seq: number) => {
+    if (!mounted.current) return;
+    if (seq <= appliedSeqRef.current) return; // stale response — keep newer state
+    appliedSeqRef.current = seq;
+    setCart(next);
+    // This response already includes every add sent with a lower sequence.
+    setPendingAdds((prev) => dropCoveredAdds(prev, seq));
+  }, []);
 
   const refresh = useCallback(async () => {
+    const seq = ++seqRef.current;
     try {
       const response = await fetch("/api/cart", { cache: "no-store" });
       const data = await response.json();
       if (mounted.current && data.cart) {
-        setCart(data.cart);
+        applyServerCart(data.cart, seq);
         setError(null);
       }
     } catch {
@@ -76,7 +120,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     } finally {
       if (mounted.current) setLoading(false);
     }
-  }, []);
+  }, [applyServerCart]);
 
   useEffect(() => {
     mounted.current = true;
@@ -87,53 +131,77 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [refresh]);
 
   const run = useCallback(
-    async (payload: unknown, optimisticAdd = 0): Promise<string | null> => {
-      if (optimisticAdd > 0) setPendingAdds((count) => count + optimisticAdd);
+    async (payload: unknown, pending?: Omit<PendingAdd, "seq">): Promise<string | null> => {
+      const seq = ++seqRef.current;
+      if (pending) {
+        setPendingAdds((prev) => [...prev, { ...pending, seq }]);
+      }
       try {
         const result = await postCart(payload);
         if (result.error) {
+          // Server rejected it: roll the optimistic delta back and surface
+          // the reason so the button never keeps a false "Added".
+          if (pending) setPendingAdds((prev) => dropAdd(prev, seq));
           setError(result.error);
           return result.error;
         }
         if (result.cart) {
-          // Server cart is authoritative; it already includes this add, so
-          // releasing the optimistic bump in the same tick keeps the badge
-          // steady (React batches both updates).
-          setCart(result.cart);
-          setError(null);
+          applyServerCart(result.cart, seq);
+        } else if (pending) {
+          // Success but no cart snapshot — keep display honest anyway.
+          setPendingAdds((prev) => dropAdd(prev, seq));
         }
+        setError(null);
         return null;
       } catch {
         // Network failure — surface a friendly message instead of letting the
         // promise reject (callers would otherwise show "Added" for an add that
         // never reached the server, or leave buttons stuck in a busy state).
+        if (pending) setPendingAdds((prev) => dropAdd(prev, seq));
         const message = "Could not reach the server. Check your connection and try again.";
         if (mounted.current) setError(message);
         return message;
-      } finally {
-        if (optimisticAdd > 0) {
-          setPendingAdds((count) => Math.max(0, count - optimisticAdd));
-        }
       }
     },
-    []
+    [applyServerCart]
   );
+
+  const openCart = useCallback(() => setIsCartOpen(true), []);
+  const closeCart = useCallback(() => setIsCartOpen(false), []);
+
+  const merged = useMemo(() => mergeCart(cart, pendingAdds), [cart, pendingAdds]);
 
   const value = useMemo<CartContextValue>(
     () => ({
-      cart,
+      cart: merged,
       loading,
       error,
-      count: (cart?.totals.itemCount ?? 0) + pendingAdds,
+      count: merged?.totals.itemCount ?? 0,
       refresh,
-      addItem: (itemType, itemId, quantity = 1) =>
-        run({ action: "add", itemType, itemId, quantity }, quantity),
+      addItem: (itemType, itemId, quantity = 1, meta) =>
+        run(
+          { action: "add", itemType, itemId, quantity },
+          meta
+            ? {
+                itemType,
+                itemId,
+                quantity,
+                name: meta.name,
+                slug: meta.slug ?? null,
+                image: meta.image ?? null,
+                unitPricePaise: meta.unitPricePaise,
+              }
+            : undefined
+        ),
       updateItem: (itemType, itemId, quantity) =>
         run({ action: "update", itemType, itemId, quantity }),
       removeItem: (itemType, itemId) => run({ action: "remove", itemType, itemId }),
       clear: () => run({ action: "clear" }),
+      isCartOpen,
+      openCart,
+      closeCart,
     }),
-    [cart, loading, error, pendingAdds, refresh, run]
+    [merged, loading, error, refresh, run, isCartOpen, openCart, closeCart]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

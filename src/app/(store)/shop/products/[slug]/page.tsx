@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProductBySlug } from "@/lib/shop/catalog";
 import { Badge, Price, ProductImage } from "@/components/shop/ui";
-import { AddToCartButton } from "@/components/shop/AddToCartButton";
+import { QuantityAddToCart } from "@/components/shop/QuantityAddToCart";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
@@ -62,6 +62,9 @@ export default async function ProductDetailPage({
             ) : (
               <Badge tone="green">OTC / No Rx Needed</Badge>
             )}
+            {available && product.manageStock && product.stock > 0 && product.stock <= 5 && (
+              <Badge tone="sand">Only {product.stock} left</Badge>
+            )}
             {!available && (
               <Badge tone="gray">
                 {product.restricted ? "Not for online sale" : product.stock <= 0 ? "Out of stock" : "Unavailable"}
@@ -99,10 +102,14 @@ export default async function ProductDetailPage({
           )}
 
           <div className="pt-2">
-            <AddToCartButton
+            <QuantityAddToCart
               itemType="PRODUCT"
               itemId={product.id}
               name={product.name}
+              image={product.image}
+              pricePaise={product.pricePaise}
+              slug={params.slug}
+              stock={product.manageStock ? product.stock : null}
               disabled={!available}
               disabledReason={product.restricted ? "Restricted item" : "Currently unavailable"}
             />

@@ -10,12 +10,16 @@
  *   * Serviceability, minimum order and discount rules come from the
  *     database (DeliveryZone / Discount / store settings).
  *   * The cart is only cleared after the order transaction commits.
+ *   * An optional client idempotency key makes repeated submissions resolve
+ *     to the SAME order (never a duplicate).
  */
 import { prisma } from "@/lib/db";
+import { Prisma } from "@prisma/client";
 import { getCartView, getOrCreateCart, CartError, type AddItemInput } from "./cart";
 import { computeTotals, getDeliveryQuote, validateDiscount } from "./pricing";
-import { getStoreSettings, normalizeWhatsAppNumber } from "./settings";
-import { formatINR } from "./money";
+import { getStoreSettings, type StoreSettings } from "./settings";
+import { buildWhatsAppOrderMessage, buildWhatsAppUrl } from "./whatsapp";
+import { formatIndianMobileDisplay } from "./validation";
 import { notify } from "./notifications";
 import type { CheckoutInput, LineItemType } from "./types";
 
@@ -24,6 +28,15 @@ export interface CreatedOrder {
   orderNumber: string;
   status: string;
   totalPaise: number;
+  subtotalPaise: number;
+  deliveryFeePaise: number;
+  discountPaise: number;
+  items: Array<{
+    name: string;
+    quantity: number;
+    unitPricePaise: number;
+    lineTotalPaise: number;
+  }>;
   paymentMethod?: string | null;
   prescriptionRequired: boolean;
   prescriptionLinked: boolean;
@@ -40,6 +53,13 @@ export interface CreatedOrder {
   whatsappUrl?: string;
 }
 
+const ORDER_INCLUDE = {
+  items: true,
+  prescriptions: { orderBy: { createdAt: "desc" as const }, take: 1 },
+} satisfies Prisma.OrderInclude;
+
+type OrderWithRelations = Prisma.OrderGetPayload<{ include: typeof ORDER_INCLUDE }>;
+
 async function generateOrderNumber(): Promise<string> {
   const year = new Date().getFullYear();
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -51,88 +71,97 @@ async function generateOrderNumber(): Promise<string> {
   throw new CartError("Could not allocate an order number. Please retry.", 500);
 }
 
+/** True when a unique-constraint collision was on Order.idempotencyKey. */
+function isIdempotencyCollision(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === "P2002" &&
+    Array.isArray((error.meta as Record<string, unknown> | undefined)?.target) &&
+    ((error.meta as { target?: unknown }).target as string[]).includes("idempotencyKey")
+  );
+}
+
 /**
- * Build the wa.me hand-off link for a placed order. The message is assembled
- * from the authoritative order rows (never client input) and includes items,
- * totals, delivery address, contact details and the payment instructions, so
- * the store can fulfil the order straight from the WhatsApp thread.
+ * Shape an already-persisted order into the checkout response: payment
+ * instructions (admin settings), the wa.me hand-off link and Rx flags —
+ * used both for a freshly created order and for an idempotent replay.
  */
-function buildOrderWhatsAppUrl(params: {
-  whatsappNumber: string;
-  orderNumber: string;
-  items: Array<{ name: string; quantity: number; lineTotalPaise: number }>;
-  subtotalPaise: number;
-  discountPaise: number;
-  discountCode?: string | null;
-  deliveryFeePaise: number;
-  totalPaise: number;
-  paymentMethod?: string | null;
-  address: CheckoutInput["address"];
-  prescriptionRequired: boolean;
-  upiId?: string;
-  bankDetails?: string;
-}): string | undefined {
-  const number = normalizeWhatsAppNumber(params.whatsappNumber);
-  if (!number) return undefined;
+function shapeCreatedOrder(
+  order: OrderWithRelations,
+  settings: StoreSettings
+): CreatedOrder {
+  const upiId = settings.paymentUpiId || undefined;
+  const bankDetails = settings.paymentBankName
+    ? [
+        settings.paymentBankName,
+        settings.paymentAccount ? `A/C: ${settings.paymentAccount}` : null,
+        settings.paymentIfsc ? `IFSC: ${settings.paymentIfsc}` : null,
+      ]
+        .filter(Boolean)
+        .join("\n")
+    : undefined;
+  const prescriptionRequired = order.items.some((item) => item.rxRequired);
 
-  const lines: string[] = [
-    "Hello Suzzmed Team!",
-    "",
-    "I would like to place an order.",
-    "",
-    `Order Reference: ${params.orderNumber}`,
-    "",
-    "Customer Details:",
-    `Name: ${params.address.fullName}`,
-    `Phone: ${params.address.phone}`,
-    `Email: ${params.address.email}`,
-    "",
-    "Delivery Address:",
-    `${params.address.line1}${params.address.line2 ? `, ${params.address.line2}` : ""}`,
-    `${params.address.city}, ${params.address.state}`,
-    `PIN Code: ${params.address.pincode}`,
-    ...(params.address.landmark ? [`Landmark: ${params.address.landmark}`] : []),
-    "",
-    "Order Items:",
-    ...params.items.map(
-      (item, idx) =>
-        `${idx + 1}. ${item.name} \u00d7 ${item.quantity} \u2014 ${formatINR(item.lineTotalPaise)}`
-    ),
-    "",
-    `Subtotal: ${formatINR(params.subtotalPaise)}`,
-  ];
-
-  if (params.discountPaise > 0) {
-    lines.push(
-      `Discount${params.discountCode ? ` (${params.discountCode})` : ""}: -${formatINR(params.discountPaise)}`
-    );
-  }
-
-  lines.push(
-    `Delivery: ${formatINR(params.deliveryFeePaise)}`,
-    `Total: ${formatINR(params.totalPaise)}`,
+  const whatsappUrl = buildWhatsAppUrl(
+    settings.whatsappNumber,
+    buildWhatsAppOrderMessage({
+      whatsappNumber: settings.whatsappNumber,
+      orderNumber: order.orderNumber,
+      items: order.items.map((item) => ({
+        name: item.name,
+        quantity: item.quantity,
+        lineTotalPaise: item.lineTotalPaise,
+      })),
+      subtotalPaise: order.subtotalPaise,
+      discountPaise: order.discountPaise,
+      discountCode: order.discountCode,
+      deliveryFeePaise: order.deliveryFeePaise,
+      totalPaise: order.totalPaise,
+      paymentMethod: order.paymentMethod,
+      address: {
+        fullName: order.contactName,
+        phone: order.contactPhone,
+        email: order.contactEmail,
+        line1: order.addressLine1,
+        line2: order.addressLine2,
+        city: order.city,
+        state: order.state,
+        pincode: order.pincode,
+        landmark: order.landmark,
+      },
+      prescriptionRequired,
+      upiId,
+      bankDetails,
+    })
   );
 
-  if (params.paymentMethod) {
-    lines.push(`Payment Method: ${params.paymentMethod.replace(/_/g, " ")}`);
-  }
-
-  if (params.upiId || params.bankDetails) {
-    lines.push("", "Payment Details:");
-    if (params.upiId) lines.push(`UPI ID: ${params.upiId}`);
-    if (params.bankDetails) lines.push(params.bankDetails);
-  }
-
-  lines.push(
-    "",
-    params.prescriptionRequired
-      ? "Note: Prescription has been uploaded \u2014 please review before dispatch."
-      : "Please confirm product availability and the order.",
-    "",
-    "Thank you!"
-  );
-
-  return `https://wa.me/${number}?text=${encodeURIComponent(lines.join("\n"))}`;
+  return {
+    id: order.id,
+    orderNumber: order.orderNumber,
+    status: order.status,
+    totalPaise: order.totalPaise,
+    subtotalPaise: order.subtotalPaise,
+    deliveryFeePaise: order.deliveryFeePaise,
+    discountPaise: order.discountPaise,
+    items: order.items.map((item) => ({
+      name: item.name,
+      quantity: item.quantity,
+      unitPricePaise: item.unitPricePaise,
+      lineTotalPaise: item.lineTotalPaise,
+    })),
+    paymentMethod: order.paymentMethod,
+    prescriptionRequired,
+    prescriptionLinked: (order.prescriptions?.length ?? 0) > 0,
+    // Manual payment instructions come from admin-configured store settings.
+    paymentInstructions: {
+      upiId,
+      bankDetails,
+      whatsappNumber: formatIndianMobileDisplay(
+        settings.supportPhone || settings.whatsappNumber
+      ),
+    },
+    whatsappUrl,
+  };
 }
 
 export async function createOrderFromCart(
@@ -141,6 +170,23 @@ export async function createOrderFromCart(
 ): Promise<CreatedOrder> {
   const settings = await getStoreSettings();
   if (!settings.enabled) throw new CartError("The storefront is currently unavailable.", 503);
+
+  // --- Idempotent replay ---------------------------------------------------
+  // A retried/duplicated submission with the same key resolves to the order
+  // that key already created (no second order, no stock double-decrement).
+  if (input.idempotencyKey) {
+    const existing = await prisma.order.findUnique({
+      where: { idempotencyKey: input.idempotencyKey },
+      include: ORDER_INCLUDE,
+    });
+    if (existing) {
+      if (existing.customerId === (customerId ?? null)) {
+        return shapeCreatedOrder(existing, settings);
+      }
+      // Someone else's key: reject without leaking the other order.
+      throw new CartError("This checkout session has already placed an order.", 409);
+    }
+  }
 
   const cart = await getOrCreateCart(customerId);
   const view = await getCartView(cart.id);
@@ -230,102 +276,126 @@ export async function createOrderFromCart(
   // --- Transaction ---------------------------------------------------------
   const orderNumber = await generateOrderNumber();
 
-  const order = await prisma.$transaction(async (tx) => {
-    // Re-check stock with conditional updates (prevents overselling).
-    for (const item of sellable) {
-      if (item.itemType !== "PRODUCT" || !item.stockLimited || item.stock === null) continue;
-      const updated = await tx.product.updateMany({
-        where: { id: item.itemId, stock: { gte: item.quantity } },
-        data: { stock: { decrement: item.quantity } },
-      });
-      if (updated.count === 0) {
-        throw new CartError(
-          `"${item.name}" no longer has enough stock. Please adjust your cart.`,
-          409
-        );
+  let order: OrderWithRelations;
+  try {
+    order = await prisma.$transaction(async (tx) => {
+      // Re-check stock with conditional updates (prevents overselling).
+      for (const item of sellable) {
+        if (item.itemType !== "PRODUCT" || !item.stockLimited || item.stock === null) continue;
+        const updated = await tx.product.updateMany({
+          where: { id: item.itemId, stock: { gte: item.quantity } },
+          data: { stock: { decrement: item.quantity } },
+        });
+        if (updated.count === 0) {
+          throw new CartError(
+            `"${item.name}" no longer has enough stock. Please adjust your cart.`,
+            409
+          );
+        }
       }
-    }
 
-    // Discount redemption (only when actually applied). Atomic guarded
-    // increment: safe against concurrent checkouts redeeming the last use.
-    if (totals.discountCode) {
-      const redeemed = await tx.$executeRaw`
-        UPDATE "Discount"
-        SET "usedCount" = "usedCount" + 1, "updatedAt" = NOW()
-        WHERE "code" = ${totals.discountCode}
-          AND "active" = true
-          AND ("maxUses" IS NULL OR "usedCount" < "maxUses")`;
-      if (redeemed === 0) {
-        throw new CartError("This discount code has just been fully redeemed.", 409);
+      // Discount redemption (only when actually applied). Atomic guarded
+      // increment: safe against concurrent checkouts redeeming the last use.
+      if (totals.discountCode) {
+        const redeemed = await tx.$executeRaw`
+          UPDATE "Discount"
+          SET "usedCount" = "usedCount" + 1, "updatedAt" = NOW()
+          WHERE "code" = ${totals.discountCode}
+            AND "active" = true
+            AND ("maxUses" IS NULL OR "usedCount" < "maxUses")`;
+        if (redeemed === 0) {
+          throw new CartError("This discount code has just been fully redeemed.", 409);
+        }
       }
-    }
 
-    const created = await tx.order.create({
-      data: {
-        orderNumber,
-        customerId: customerId ?? null,
-        contactName: input.address.fullName,
-        contactEmail: input.address.email,
-        contactPhone: input.address.phone,
-        addressLine1: input.address.line1,
-        addressLine2: input.address.line2 || null,
-        city: input.address.city,
-        state: input.address.state,
-        pincode: input.address.pincode,
-        landmark: input.address.landmark || null,
-        subtotalPaise: totals.subtotalPaise,
-        deliveryFeePaise: totals.deliveryFeePaise,
-        discountPaise: totals.discountPaise,
-        totalPaise: totals.totalPaise,
-        discountCode: totals.discountCode,
-        status: input.paymentMethod === "WHATSAPP" ? "pending_confirmation" : "payment_pending",
-        paymentMethod: input.paymentMethod,
-        paymentStatus: "PENDING",
-        items: {
-          create: sellable.map((item) => ({
-            itemType: item.itemType,
-            itemId: item.itemId,
-            name: item.name,
-            slug: item.slug,
-            image: item.image,
-            unitPricePaise: item.unitPricePaise,
-            quantity: item.quantity,
-            lineTotalPaise: item.lineTotalPaise,
-            rxRequired: item.rxRequired,
-          })),
-        },
-      },
-    });
-
-    if (prescriptionId) {
-      await tx.prescription.update({
-        where: { id: prescriptionId },
-        data: { orderId: created.id },
-      });
-    }
-
-    // Persist the address when the customer asked to.
-    if (customerId && input.address.saveAddress) {
-      const existingAddressCount = await tx.deliveryAddress.count({ where: { customerId } });
-      await tx.deliveryAddress.create({
+      const created = await tx.order.create({
         data: {
-          customerId,
-          fullName: input.address.fullName,
-          phone: input.address.phone,
-          email: input.address.email,
-          line1: input.address.line1,
-          line2: input.address.line2 || null,
+          orderNumber,
+          customerId: customerId ?? null,
+          contactName: input.address.fullName,
+          contactEmail: input.address.email,
+          contactPhone: input.address.phone,
+          addressLine1: input.address.line1,
+          addressLine2: input.address.line2 || null,
           city: input.address.city,
           state: input.address.state,
           pincode: input.address.pincode,
           landmark: input.address.landmark || null,
-          isDefault: existingAddressCount === 0,
+          subtotalPaise: totals.subtotalPaise,
+          deliveryFeePaise: totals.deliveryFeePaise,
+          discountPaise: totals.discountPaise,
+          totalPaise: totals.totalPaise,
+          discountCode: totals.discountCode,
+          status: input.paymentMethod === "WHATSAPP" ? "pending_confirmation" : "payment_pending",
+          paymentMethod: input.paymentMethod,
+          paymentStatus: "PENDING",
+          idempotencyKey: input.idempotencyKey || null,
+          items: {
+            create: sellable.map((item) => ({
+              itemType: item.itemType,
+              itemId: item.itemId,
+              name: item.name,
+              slug: item.slug,
+              image: item.image,
+              unitPricePaise: item.unitPricePaise,
+              quantity: item.quantity,
+              lineTotalPaise: item.lineTotalPaise,
+              rxRequired: item.rxRequired,
+            })),
+          },
         },
       });
-    }
 
-    return created;
-  });
+      if (prescriptionId) {
+        await tx.prescription.update({
+          where: { id: prescriptionId },
+          data: { orderId: created.id },
+        });
+      }
+
+      // Persist the address when the customer asked to.
+      if (customerId && input.address.saveAddress) {
+        const existingAddressCount = await tx.deliveryAddress.count({ where: { customerId } });
+        await tx.deliveryAddress.create({
+          data: {
+            customerId,
+            fullName: input.address.fullName,
+            phone: input.address.phone,
+            email: input.address.email,
+            line1: input.address.line1,
+            line2: input.address.line2 || null,
+            city: input.address.city,
+            state: input.address.state,
+            pincode: input.address.pincode,
+            landmark: input.address.landmark || null,
+            isDefault: existingAddressCount === 0,
+          },
+        });
+      }
+
+      // Re-read with relations so the response (and replay path) share one shape.
+      const full = await tx.order.findUnique({
+        where: { id: created.id },
+        include: ORDER_INCLUDE,
+      });
+      if (!full) throw new CartError("We could not place your order. Please try again.", 500);
+      return full;
+    });
+  } catch (error) {
+    // Concurrent duplicate submission: the other request won the unique
+    // index — the whole transaction (including stock) rolled back, so hand
+    // back the order that request created instead of failing.
+    if (input.idempotencyKey && isIdempotencyCollision(error)) {
+      const existing = await prisma.order.findUnique({
+        where: { idempotencyKey: input.idempotencyKey },
+        include: ORDER_INCLUDE,
+      });
+      if (existing && existing.customerId === (customerId ?? null)) {
+        return shapeCreatedOrder(existing, settings);
+      }
+    }
+    throw error;
+  }
 
   // --- Post-commit: clear cart, log notification intent --------------------
   await prisma.cartItem.deleteMany({ where: { cartId: cart.id } });
@@ -340,53 +410,7 @@ export async function createOrderFromCart(
     orderId: order.id,
   });
 
-  const upiId = settings.paymentUpiId || undefined;
-  const bankDetails = settings.paymentBankName
-    ? [
-        settings.paymentBankName,
-        settings.paymentAccount ? `A/C: ${settings.paymentAccount}` : null,
-        settings.paymentIfsc ? `IFSC: ${settings.paymentIfsc}` : null,
-      ]
-        .filter(Boolean)
-        .join("\n")
-    : undefined;
-
-  const whatsappUrl = buildOrderWhatsAppUrl({
-    whatsappNumber: settings.whatsappNumber,
-    orderNumber: order.orderNumber,
-    items: sellable.map((item) => ({
-      name: item.name,
-      quantity: item.quantity,
-      lineTotalPaise: item.lineTotalPaise,
-    })),
-    subtotalPaise: order.subtotalPaise,
-    discountPaise: order.discountPaise,
-    discountCode: order.discountCode,
-    deliveryFeePaise: order.deliveryFeePaise,
-    totalPaise: order.totalPaise,
-    paymentMethod: order.paymentMethod,
-    address: input.address,
-    prescriptionRequired: rxItems.length > 0,
-    upiId,
-    bankDetails,
-  });
-
-  return {
-    id: order.id,
-    orderNumber: order.orderNumber,
-    status: order.status,
-    totalPaise: order.totalPaise,
-    paymentMethod: order.paymentMethod,
-    prescriptionRequired: rxItems.length > 0,
-    prescriptionLinked: prescriptionId !== null,
-    // Manual payment instructions come from admin-configured store settings.
-    paymentInstructions: {
-      upiId,
-      bankDetails,
-      whatsappNumber: settings.supportPhone || undefined,
-    },
-    whatsappUrl,
-  };
+  return shapeCreatedOrder(order, settings);
 }
 
 export type { AddItemInput, LineItemType };

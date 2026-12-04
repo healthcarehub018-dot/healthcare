@@ -30,6 +30,8 @@ export interface CartItemView {
   stockLimited: boolean;
   rxRequired: boolean;
   restricted: boolean;
+  /** true for optimistic lines shown before the server confirms them */
+  pending?: boolean;
 }
 
 export interface CartTotals {
@@ -85,6 +87,8 @@ export interface CheckoutInput {
   discountCode?: string;
   prescriptionId?: string;
   notes?: string;
+  /** Client-generated key: repeated submissions resolve to one order. */
+  idempotencyKey?: string;
 }
 
 export interface OrderItemView {

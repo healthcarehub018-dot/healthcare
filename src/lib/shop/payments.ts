@@ -48,7 +48,13 @@ export async function submitPaymentReference(
   if (order.customerId && order.customerId !== input.customerId) {
     throw new OrderError("You do not have access to this order.", 403);
   }
-  if (!["payment_pending", "payment_verification"].includes(order.status)) {
+  // WhatsApp orders (pending_confirmation) accept UTR submissions too — the
+  // customer pays after the WhatsApp exchange and reports the reference here.
+  if (
+    !["payment_pending", "payment_verification", "pending_confirmation"].includes(
+      order.status
+    )
+  ) {
     throw new OrderError(
       "This order is not accepting payment references right now.",
       409

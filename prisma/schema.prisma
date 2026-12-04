@@ -501,14 +501,17 @@ model Order {
   discountCode      String?
   // Status machine (only applicable transitions allowed per order type)
   status            String         @default("payment_pending")
-  // pending, payment_pending, payment_verification, prescription_pending,
-  // prescription_approved, prescription_rejected, confirmed, preparing,
-  // packed, shipped, out_for_delivery, delivered, cancelled,
-  // refund_pending, refunded
+  // pending, pending_confirmation, payment_pending, payment_verification,
+  // prescription_pending, prescription_approved, prescription_rejected,
+  // confirmed, preparing, packed, shipped, out_for_delivery, delivered,
+  // cancelled, refund_pending, refunded
   paymentMethod     String? // UPI_QR, UPI_ID, BANK_TRANSFER, WHATSAPP
   paymentStatus     String         @default("PENDING") // PENDING, SUBMITTED, VERIFIED, REJECTED
   internalNotes     String?
   cancelReason      String?
+  // Client-generated checkout key: a repeated submission resolves to this
+  // same order instead of creating a duplicate. Nullable (legacy orders).
+  idempotencyKey    String?       @unique
   confirmedAt       DateTime?
   deliveredAt       DateTime?
   createdAt         DateTime       @default(now())

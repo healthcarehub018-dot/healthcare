@@ -7,13 +7,26 @@
  * Step 4 shows "Not required" for carts without Rx items but stays in the
  * sequence so the flow is always six steps.
  *
- * Money is never computed here: the quote comes from /api/shop/quote and the
- * final order total is re-derived server-side by /api/checkout.
+ * Money is never computed here: the quote comes from /api/shop/quote (which
+ * re-derives the subtotal from the server-side cart) and the final order
+ * total is re-derived by /api/checkout. Address validation uses the same
+ * shared rules as the server (src/lib/shop/validation.ts), shows inline
+ * field errors, and moves focus to the first invalid field.
+ *
+ * A placed order survives refresh (sessionStorage) and a repeated submit
+ * reuses one idempotency key so it can never create a second order.
  */
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/components/shop/CartProvider";
 import { Badge, EmptyState, Price, SectionHeading, ShopButton } from "@/components/shop/ui";
+import {
+  validateAddress,
+  normalizeIndianMobile,
+  type AddressErrors,
+} from "@/lib/shop/validation";
+import { buildUpiUri } from "@/lib/shop/upi";
+import { buildPaymentShareMessage, buildWhatsAppUrl } from "@/lib/shop/whatsapp";
 import {
   CheckCircle2,
   Upload,
@@ -27,6 +40,8 @@ import {
   CreditCard,
   ClipboardCheck,
   MessageCircle,
+  Copy,
+  Check,
 } from "lucide-react";
 
 interface QuoteResult {
@@ -52,6 +67,15 @@ interface CreatedOrder {
   orderNumber: string;
   status: string;
   totalPaise: number;
+  subtotalPaise?: number;
+  deliveryFeePaise?: number;
+  discountPaise?: number;
+  items?: Array<{
+    name: string;
+    quantity: number;
+    unitPricePaise: number;
+    lineTotalPaise: number;
+  }>;
   paymentMethod?: string;
   paymentInstructions?: {
     upiId?: string;
@@ -71,6 +95,52 @@ const STEPS = [
   { key: "review", label: "Review", icon: ClipboardCheck },
 ] as const;
 
+const ADDRESS_FIELD_ORDER = [
+  "fullName",
+  "phone",
+  "email",
+  "line1",
+  "city",
+  "state",
+  "pincode",
+] as const;
+
+const ORDER_STORAGE_KEY = "suzzmed_last_order_v1";
+
+function newIdempotencyKey(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `k-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
+function readStoredOrder(): CreatedOrder | null {
+  try {
+    const raw = window.sessionStorage.getItem(ORDER_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CreatedOrder;
+    return parsed && parsed.id && parsed.orderNumber ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredOrder(order: CreatedOrder): void {
+  try {
+    window.sessionStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify(order));
+  } catch {
+    /* storage unavailable — the in-memory confirmation still works */
+  }
+}
+
+function clearStoredOrder(): void {
+  try {
+    window.sessionStorage.removeItem(ORDER_STORAGE_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
 export default function CheckoutPage() {
   const { cart, loading, refresh } = useCart();
 
@@ -89,6 +159,9 @@ export default function CheckoutPage() {
     "UPI_QR" | "UPI_ID" | "BANK_TRANSFER" | "WHATSAPP"
   >("UPI_ID");
 
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const fieldRefs = useRef<Record<string, HTMLInputElement | null>>({});
+
   const [quote, setQuote] = useState<QuoteResult | null>(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [quoteError, setQuoteError] = useState<string | null>(null);
@@ -106,19 +179,81 @@ export default function CheckoutPage() {
   const [utrSubmitting, setUtrSubmitting] = useState(false);
   const [utrDone, setUtrDone] = useState(false);
   const [utrError, setUtrError] = useState<string | null>(null);
+  const [upiCopied, setUpiCopied] = useState(false);
+
+  /** One key per checkout attempt — repeated submits map to one order. */
+  const idempotencyKeyRef = useRef<string>(newIdempotencyKey());
 
   const hasRx = (cart?.items ?? []).some((item) => item.rxRequired);
   const subtotalPaise = cart?.totals.sellableSubtotalPaise ?? 0;
   const items = cart?.items ?? [];
 
-  const addressValid =
-    fullName.trim().length >= 2 &&
-    /^[0-9]{10}$/.test(phone.trim()) &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) &&
-    line1.trim().length >= 4 &&
-    city.trim().length >= 2 &&
-    stateName.trim().length >= 2 &&
-    /^[1-9][0-9]{5}$/.test(pincode.trim());
+  // Shared client/server validation — server remains authoritative.
+  const addressErrors = validateAddress({
+    fullName,
+    phone,
+    email,
+    line1,
+    line2,
+    city,
+    state: stateName,
+    pincode,
+  });
+  const addressValid = Object.keys(addressErrors).length === 0;
+
+  const showError = (field: string): string | undefined =>
+    touched[field] ? addressErrors[field as keyof AddressErrors] : undefined;
+
+  const inputClass = (field: string) =>
+    `rounded-2xl border px-4 py-3 text-sm bg-[#F8F9F6] focus:outline-none focus:ring-2 focus:ring-[#104D38] ${
+      showError(field) ? "border-red-400" : "border-black/10"
+    }`;
+
+  const markTouched = (fields: string[]) =>
+    setTouched((prev) => {
+      const next = { ...prev };
+      for (const field of fields) next[field] = true;
+      return next;
+    });
+
+  const focusField = (field: string) => {
+    const el = fieldRefs.current[field];
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ block: "center", behavior: "smooth" });
+  };
+
+  const focusFirstInvalid = (errors: AddressErrors) => {
+    for (const field of ADDRESS_FIELD_ORDER) {
+      if (errors[field]) {
+        focusField(field);
+        return;
+      }
+    }
+  };
+
+  const fieldError = (field: string) => {
+    const message = showError(field);
+    return message ? (
+      <p className="text-xs text-red-700 mt-1" role="alert">
+        {message}
+      </p>
+    ) : null;
+  };
+
+  // Restore a placed order after refresh (only while the cart is empty, so a
+  // fresh shopping session with items goes straight to checkout instead).
+  useEffect(() => {
+    if (order || loading) return;
+    if (cart && cart.items.length > 0) {
+      clearStoredOrder();
+      return;
+    }
+    if (cart) {
+      const stored = readStoredOrder();
+      if (stored) setOrder(stored);
+    }
+  }, [order, loading, cart]);
 
   // --- Serviceability quote (debounced) ---------------------------------
   useEffect(() => {
@@ -181,13 +316,38 @@ export default function CheckoutPage() {
     }
   };
 
+  const handleContinue = () => {
+    if (step === 1) {
+      // Block progression until valid; surface every error and jump focus
+      // to the first invalid field.
+      if (!addressValid) {
+        markTouched(Object.keys(addressErrors));
+        focusFirstInvalid(addressErrors);
+        return;
+      }
+      // Store the normalised phone so review/submit show what is sent.
+      setPhone(normalizeIndianMobile(phone) ?? phone.trim());
+    }
+    setStep((current) => Math.min(STEPS.length - 1, current + 1));
+  };
+
   const handlePlaceOrder = async () => {
+    if (submitting) return; // duplicate-submit guard (button state lags a tick)
     setSubmitError(null);
+
+    // Client-side re-check (server re-validates and is authoritative).
+    if (!addressValid) {
+      markTouched(Object.keys(addressErrors));
+      setStep(1);
+      requestAnimationFrame(() => focusFirstInvalid(addressErrors));
+      return;
+    }
     if (hasRx && !prescriptionId) {
       setSubmitError("Please upload your prescription before placing this order.");
       setStep(3);
       return;
     }
+
     setSubmitting(true);
     try {
       const res = await fetch("/api/checkout", {
@@ -196,8 +356,8 @@ export default function CheckoutPage() {
         body: JSON.stringify({
           address: {
             fullName: fullName.trim(),
-            phone: phone.trim(),
-            email: email.trim(),
+            phone: normalizeIndianMobile(phone) ?? phone.trim(),
+            email: email.trim().toLowerCase(),
             line1: line1.trim(),
             line2: line2.trim() || undefined,
             city: city.trim(),
@@ -207,23 +367,28 @@ export default function CheckoutPage() {
           paymentMethod,
           discountCode: discountCode.trim() || undefined,
           prescriptionId: prescriptionId || undefined,
+          idempotencyKey: idempotencyKeyRef.current,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
         setSubmitError(data.error || "Could not place order.");
       } else {
-        setOrder(data.order);
+        const created = data.order as CreatedOrder;
+        // Survive refresh/network loss without ever duplicating the order.
+        writeStoredOrder(created);
+        setOrder(created);
+        // A future checkout (new cart) must not resolve to this order.
+        idempotencyKeyRef.current = newIdempotencyKey();
         await refresh();
         // Hand the customer to WhatsApp with the full order pre-filled.
         // Short delay so the confirmation paints first; location.assign is
         // never popup-blocked, and the confirmation below stays as the
         // fallback if the navigation is interrupted.
-        const whatsappUrl = (data.order as CreatedOrder | undefined)?.whatsappUrl;
-        if (whatsappUrl) {
+        if (created.whatsappUrl) {
           window.setTimeout(() => {
             try {
-              window.location.assign(whatsappUrl);
+              window.location.assign(created.whatsappUrl as string);
             } catch {
               /* fallback button remains on the confirmation screen */
             }
@@ -231,7 +396,11 @@ export default function CheckoutPage() {
         }
       }
     } catch {
-      setSubmitError("Network error while placing order.");
+      // Network error: entered data stays in state; the SAME idempotency
+      // key is reused on retry, so a lost response can't double-order.
+      setSubmitError(
+        "Network error while placing order. Your details are still here — please try again."
+      );
     } finally {
       setSubmitting(false);
     }
@@ -239,14 +408,19 @@ export default function CheckoutPage() {
 
   const handleSubmitUtr = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!order || !utr.trim()) return;
+    if (!order || !utr.trim() || utrSubmitting) return;
+    const value = utr.trim().toUpperCase();
+    if (!/^[A-Z0-9-]{6,32}$/.test(value)) {
+      setUtrError("Enter a valid UTR / reference number (6–32 characters).");
+      return;
+    }
     setUtrSubmitting(true);
     setUtrError(null);
     try {
       const res = await fetch("/api/orders/payment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId: order.id, utr: utr.trim() }),
+        body: JSON.stringify({ orderId: order.id, utr: value }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -263,6 +437,33 @@ export default function CheckoutPage() {
 
   // --- Confirmation ------------------------------------------------------
   if (order) {
+    const upiId = order.paymentInstructions?.upiId;
+    const upiUri = upiId
+      ? buildUpiUri({ upiId, amountPaise: order.totalPaise, orderNumber: order.orderNumber })
+      : null;
+    const shareUrl =
+      utrDone && order.paymentInstructions?.whatsappNumber
+        ? buildWhatsAppUrl(
+            order.paymentInstructions.whatsappNumber,
+            buildPaymentShareMessage({
+              orderNumber: order.orderNumber,
+              utr: utr.trim().toUpperCase(),
+              totalPaise: order.totalPaise,
+            })
+          )
+        : undefined;
+
+    const copyUpiId = async () => {
+      if (!upiId) return;
+      try {
+        await navigator.clipboard.writeText(upiId);
+        setUpiCopied(true);
+        window.setTimeout(() => setUpiCopied(false), 1600);
+      } catch {
+        /* clipboard unavailable — the ID stays visible to copy manually */
+      }
+    };
+
     return (
       <div className="max-w-2xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-12 space-y-8">
         <div className="bg-white rounded-3xl p-8 border border-black/5 shadow-sm space-y-6">
@@ -276,9 +477,44 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-[#F8F9F6] p-4 flex items-center justify-between">
-            <span className="text-sm text-[#6F7770]">Total payable</span>
-            <Price paise={order.totalPaise} className="text-2xl font-semibold text-[#104D38]" />
+          {/* Order summary — quantities, prices, subtotal, delivery, total */}
+          <div className="rounded-2xl bg-[#F8F9F6] p-4 space-y-2 text-sm">
+            {order.items && order.items.length > 0 && (
+              <ul className="divide-y divide-black/5 pb-2">
+                {order.items.map((item) => (
+                  <li key={item.name} className="py-2 flex justify-between gap-3">
+                    <span className="text-[#242824] truncate">
+                      {item.name} × {item.quantity}
+                    </span>
+                    <Price paise={item.lineTotalPaise} className="shrink-0" />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {typeof order.subtotalPaise === "number" && (
+              <div className="flex justify-between text-[#6F7770]">
+                <span>Subtotal</span>
+                <Price paise={order.subtotalPaise} />
+              </div>
+            )}
+            {typeof order.deliveryFeePaise === "number" && (
+              <div className="flex justify-between text-[#6F7770]">
+                <span>Delivery</span>
+                <Price paise={order.deliveryFeePaise} />
+              </div>
+            )}
+            {typeof order.discountPaise === "number" && order.discountPaise > 0 && (
+              <div className="flex justify-between text-[#104D38]">
+                <span>Discount</span>
+                <span>
+                  -<Price paise={order.discountPaise} />
+                </span>
+              </div>
+            )}
+            <div className="flex justify-between items-center font-semibold text-[#242824] border-t border-black/5 pt-2">
+              <span>Total payable</span>
+              <Price paise={order.totalPaise} className="text-xl text-[#104D38]" />
+            </div>
           </div>
 
           {order.whatsappUrl && (
@@ -293,21 +529,44 @@ export default function CheckoutPage() {
             </a>
           )}
           <p className="text-xs text-[#6F7770] text-center -mt-3">
-            We are opening WhatsApp for you with your full order, delivery address and
-            payment details. Send the message to confirm your order with our team.
+            We are opening WhatsApp with your order ID, items, totals, name, mobile and PIN
+            code. Send the message to confirm your order with our team — nothing is sent
+            automatically.
           </p>
 
+          {/* Payment instructions + actions */}
           <div className="space-y-3 text-sm text-[#242824]">
-            <h2 className="font-semibold text-[#104D38]">Manual payment instructions</h2>
+            <h2 className="font-semibold text-[#104D38]">Payment instructions</h2>
             <p className="text-[#6F7770] text-xs leading-relaxed">
               Complete your transfer using the details below, then submit your UTR /
-              transaction reference. Our team verifies the actual credit before your
-              order is confirmed.
+              transaction reference. Payment stays pending until our team verifies the
+              actual credit — a reference alone is not confirmation.
             </p>
-            {order.paymentInstructions?.upiId && (
-              <p>
-                <span className="font-semibold">UPI ID:</span> {order.paymentInstructions.upiId}
-              </p>
+            {upiId && (
+              <div className="rounded-2xl bg-[#F8F9F6] p-4 space-y-3">
+                <p className="text-sm break-all">
+                  <span className="font-semibold">UPI ID:</span> {upiId}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {upiUri && (
+                    <a
+                      href={upiUri}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#104D38] text-white text-sm font-semibold hover:bg-[#175840] transition-colors"
+                    >
+                      <CreditCard className="w-4 h-4" />
+                      Pay ₹{(order.totalPaise / 100).toFixed(2)} via UPI
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={copyUpiId}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-black/10 text-[#242824] text-sm font-semibold hover:bg-[#E9F1E8] transition-colors"
+                  >
+                    {upiCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                    {upiCopied ? "Copied" : "Copy UPI ID"}
+                  </button>
+                </div>
+              </div>
             )}
             {order.paymentInstructions?.bankDetails && (
               <p className="whitespace-pre-line">
@@ -317,7 +576,7 @@ export default function CheckoutPage() {
             )}
             {order.paymentInstructions?.whatsappNumber && (
               <p>
-                <span className="font-semibold">Assistance:</span>{" "}
+                <span className="font-semibold">Payment assistance:</span>{" "}
                 {order.paymentInstructions.whatsappNumber}
               </p>
             )}
@@ -330,8 +589,22 @@ export default function CheckoutPage() {
           </div>
 
           {utrDone ? (
-            <div className="rounded-2xl bg-[#E9F1E8] p-4 text-sm text-[#104D38] font-medium">
-              Payment reference submitted for verification. Track progress in your account.
+            <div className="rounded-2xl bg-[#E9F1E8] p-4 space-y-3 text-sm text-[#104D38] font-medium">
+              <p>
+                Payment reference submitted. Our team verifies the bank credit before your
+                order is confirmed — this may take a little while.
+              </p>
+              {shareUrl && (
+                <a
+                  href={shareUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#104D38] text-white text-xs font-bold hover:bg-[#175840] transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  Share payment reference on WhatsApp
+                </a>
+              )}
             </div>
           ) : (
             <form onSubmit={handleSubmitUtr} className="space-y-3 pt-2 border-t border-black/5">
@@ -342,6 +615,7 @@ export default function CheckoutPage() {
                 <input
                   type="text"
                   required
+                  maxLength={32}
                   value={utr}
                   onChange={(event) => setUtr(event.target.value)}
                   placeholder="Enter UTR or transaction ID"
@@ -351,7 +625,11 @@ export default function CheckoutPage() {
                   {utrSubmitting ? "Submitting…" : "Submit reference"}
                 </ShopButton>
               </div>
-              {utrError && <p className="text-xs text-red-700">{utrError}</p>}
+              {utrError && (
+                <p className="text-xs text-red-700" role="alert">
+                  {utrError}
+                </p>
+              )}
             </form>
           )}
 
@@ -398,7 +676,7 @@ export default function CheckoutPage() {
     step === 0
       ? items.length > 0
       : step === 1
-      ? addressValid
+      ? true // validated on Continue so errors can take focus
       : step === 2
       ? Boolean(quote?.serviceable)
       : step === 3
@@ -408,7 +686,8 @@ export default function CheckoutPage() {
       : true;
 
   let stepHint: string | null = null;
-  if (step === 1 && !addressValid) stepHint = "Please complete all required address fields.";
+  if (step === 1 && !addressValid)
+    stepHint = "Please correct the highlighted fields to continue.";
   else if (step === 2 && quoteError) stepHint = quoteError;
   else if (step === 2 && !quote?.serviceable && !quoteError)
     stepHint = "Enter a serviceable PIN code to continue.";
@@ -501,66 +780,142 @@ export default function CheckoutPage() {
             <div className="bg-white rounded-3xl p-6 border border-black/5 shadow-sm space-y-4">
               <h2 className="text-lg font-semibold text-[#242824]">2. Contact & address</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <input
-                  required
-                  placeholder="Full name *"
-                  value={fullName}
-                  onChange={(event) => setFullName(event.target.value)}
-                  className="rounded-2xl border border-black/10 px-4 py-3 text-sm bg-[#F8F9F6] focus:outline-none focus:ring-2 focus:ring-[#104D38]"
-                />
-                <input
-                  required
-                  inputMode="numeric"
-                  maxLength={10}
-                  placeholder="Phone number *"
-                  value={phone}
-                  onChange={(event) => setPhone(event.target.value)}
-                  className="rounded-2xl border border-black/10 px-4 py-3 text-sm bg-[#F8F9F6] focus:outline-none focus:ring-2 focus:ring-[#104D38]"
-                />
-                <input
-                  required
-                  type="email"
-                  placeholder="Email address *"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  className="rounded-2xl border border-black/10 px-4 py-3 text-sm bg-[#F8F9F6] focus:outline-none focus:ring-2 focus:ring-[#104D38] sm:col-span-2"
-                />
-                <input
-                  required
-                  placeholder="Address line 1 *"
-                  value={line1}
-                  onChange={(event) => setLine1(event.target.value)}
-                  className="rounded-2xl border border-black/10 px-4 py-3 text-sm bg-[#F8F9F6] focus:outline-none focus:ring-2 focus:ring-[#104D38] sm:col-span-2"
-                />
-                <input
-                  placeholder="Address line 2 (optional)"
-                  value={line2}
-                  onChange={(event) => setLine2(event.target.value)}
-                  className="rounded-2xl border border-black/10 px-4 py-3 text-sm bg-[#F8F9F6] focus:outline-none focus:ring-2 focus:ring-[#104D38] sm:col-span-2"
-                />
-                <input
-                  required
-                  placeholder="City *"
-                  value={city}
-                  onChange={(event) => setCity(event.target.value)}
-                  className="rounded-2xl border border-black/10 px-4 py-3 text-sm bg-[#F8F9F6] focus:outline-none focus:ring-2 focus:ring-[#104D38]"
-                />
-                <input
-                  required
-                  placeholder="State *"
-                  value={stateName}
-                  onChange={(event) => setStateName(event.target.value)}
-                  className="rounded-2xl border border-black/10 px-4 py-3 text-sm bg-[#F8F9F6] focus:outline-none focus:ring-2 focus:ring-[#104D38]"
-                />
-                <input
-                  required
-                  inputMode="numeric"
-                  maxLength={6}
-                  placeholder="6-digit PIN code *"
-                  value={pincode}
-                  onChange={(event) => setPincode(event.target.value)}
-                  className="rounded-2xl border border-black/10 px-4 py-3 text-sm bg-[#F8F9F6] focus:outline-none focus:ring-2 focus:ring-[#104D38]"
-                />
+                <div>
+                  <input
+                    required
+                    placeholder="Full name *"
+                    autoComplete="name"
+                    maxLength={80}
+                    value={fullName}
+                    ref={(el) => {
+                      fieldRefs.current.fullName = el;
+                    }}
+                    onChange={(event) => setFullName(event.target.value)}
+                    onBlur={() => markTouched(["fullName"])}
+                    aria-invalid={Boolean(showError("fullName"))}
+                    className={inputClass("fullName")}
+                  />
+                  {fieldError("fullName")}
+                </div>
+                <div>
+                  <input
+                    required
+                    type="tel"
+                    inputMode="tel"
+                    maxLength={16}
+                    autoComplete="tel"
+                    placeholder="Mobile number * (e.g. 9876543210)"
+                    value={phone}
+                    ref={(el) => {
+                      fieldRefs.current.phone = el;
+                    }}
+                    onChange={(event) => setPhone(event.target.value)}
+                    onBlur={() => markTouched(["phone"])}
+                    aria-invalid={Boolean(showError("phone"))}
+                    className={inputClass("phone")}
+                  />
+                  {fieldError("phone")}
+                </div>
+                <div className="sm:col-span-2">
+                  <input
+                    required
+                    type="email"
+                    placeholder="Email address *"
+                    autoComplete="email"
+                    maxLength={254}
+                    value={email}
+                    ref={(el) => {
+                      fieldRefs.current.email = el;
+                    }}
+                    onChange={(event) => setEmail(event.target.value)}
+                    onBlur={() => markTouched(["email"])}
+                    aria-invalid={Boolean(showError("email"))}
+                    className={inputClass("email")}
+                  />
+                  {fieldError("email")}
+                </div>
+                <div className="sm:col-span-2">
+                  <input
+                    required
+                    placeholder="Address line 1 *"
+                    autoComplete="address-line1"
+                    maxLength={120}
+                    value={line1}
+                    ref={(el) => {
+                      fieldRefs.current.line1 = el;
+                    }}
+                    onChange={(event) => setLine1(event.target.value)}
+                    onBlur={() => markTouched(["line1"])}
+                    aria-invalid={Boolean(showError("line1"))}
+                    className={inputClass("line1")}
+                  />
+                  {fieldError("line1")}
+                </div>
+                <div className="sm:col-span-2">
+                  <input
+                    placeholder="Address line 2 (optional)"
+                    autoComplete="address-line2"
+                    maxLength={120}
+                    value={line2}
+                    onChange={(event) => setLine2(event.target.value)}
+                    onBlur={() => markTouched(["line2"])}
+                    aria-invalid={Boolean(showError("line2"))}
+                    className={inputClass("line2")}
+                  />
+                  {fieldError("line2")}
+                </div>
+                <div>
+                  <input
+                    required
+                    placeholder="City *"
+                    autoComplete="address-level2"
+                    maxLength={60}
+                    value={city}
+                    ref={(el) => {
+                      fieldRefs.current.city = el;
+                    }}
+                    onChange={(event) => setCity(event.target.value)}
+                    onBlur={() => markTouched(["city"])}
+                    aria-invalid={Boolean(showError("city"))}
+                    className={inputClass("city")}
+                  />
+                  {fieldError("city")}
+                </div>
+                <div>
+                  <input
+                    required
+                    placeholder="State *"
+                    autoComplete="address-level1"
+                    maxLength={60}
+                    value={stateName}
+                    ref={(el) => {
+                      fieldRefs.current.state = el;
+                    }}
+                    onChange={(event) => setStateName(event.target.value)}
+                    onBlur={() => markTouched(["state"])}
+                    aria-invalid={Boolean(showError("state"))}
+                    className={inputClass("state")}
+                  />
+                  {fieldError("state")}
+                </div>
+                <div>
+                  <input
+                    required
+                    inputMode="numeric"
+                    maxLength={6}
+                    placeholder="6-digit PIN code *"
+                    autoComplete="postal-code"
+                    value={pincode}
+                    ref={(el) => {
+                      fieldRefs.current.pincode = el;
+                    }}
+                    onChange={(event) => setPincode(event.target.value.replace(/\D/g, ""))}
+                    onBlur={() => markTouched(["pincode"])}
+                    aria-invalid={Boolean(showError("pincode"))}
+                    className={inputClass("pincode")}
+                  />
+                  {fieldError("pincode")}
+                </div>
               </div>
             </div>
           )}
@@ -578,7 +933,7 @@ export default function CheckoutPage() {
                     inputMode="numeric"
                     maxLength={6}
                     value={pincode}
-                    onChange={(event) => setPincode(event.target.value)}
+                    onChange={(event) => setPincode(event.target.value.replace(/\D/g, ""))}
                     placeholder="e.g. 110001"
                     className="w-full rounded-2xl border border-black/10 px-4 py-3 text-sm bg-[#F8F9F6] focus:outline-none focus:ring-2 focus:ring-[#104D38]"
                   />
@@ -766,7 +1121,7 @@ export default function CheckoutPage() {
               </ul>
 
               {submitError && (
-                <div className="rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800">
+                <div className="rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800" role="alert">
                   {submitError}
                 </div>
               )}
@@ -784,7 +1139,7 @@ export default function CheckoutPage() {
             </div>
             {totals && totals.discountPaise > 0 && (
               <div className="flex justify-between text-[#104D38]">
-                <span>Discount{quote?.discount?.valid ? "" : ""}</span>
+                <span>Discount</span>
                 <span>
                   -<Price paise={totals.discountPaise} />
                 </span>
@@ -823,7 +1178,7 @@ export default function CheckoutPage() {
             )}
             {step < STEPS.length - 1 ? (
               <ShopButton
-                onClick={() => setStep((current) => Math.min(STEPS.length - 1, current + 1))}
+                onClick={handleContinue}
                 disabled={!canGoNext}
                 className="flex-1"
               >

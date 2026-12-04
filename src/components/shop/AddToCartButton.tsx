@@ -18,6 +18,9 @@ export function AddToCartButton({
   itemType,
   itemId,
   name,
+  image,
+  pricePaise,
+  slug,
   quantity = 1,
   disabled,
   disabledReason,
@@ -28,6 +31,10 @@ export function AddToCartButton({
   itemType: LineItemType;
   itemId: string;
   name: string;
+  /** Display metadata for the optimistic cart line (before server responds). */
+  image?: string | null;
+  pricePaise?: number;
+  slug?: string | null;
   quantity?: number;
   disabled?: boolean;
   disabledReason?: string;
@@ -44,7 +51,14 @@ export function AddToCartButton({
     // Instant acknowledgement — no spinner, no waiting for the round trip.
     setState("added");
     setError(null);
-    const failure = await addItem(itemType, itemId, quantity);
+    const failure = await addItem(itemType, itemId, quantity, {
+      name,
+      image: image ?? null,
+      slug: slug ?? null,
+      // Fallback keeps the pseudo line's price sane if a caller omits it;
+      // the server response replaces it immediately anyway.
+      unitPricePaise: pricePaise ?? 0,
+    });
     if (failure) {
       // Server rejected it: roll the button back and surface the reason.
       setError(failure);

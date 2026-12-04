@@ -18,6 +18,8 @@ interface HeaderProps {
   transparentOnHero?: boolean;
   /** Optional nodes rendered after the desktop nav (e.g. search/account/cart). */
   trailing?: React.ReactNode;
+  /** Optional nodes always visible on mobile, next to the hamburger (e.g. cart). */
+  trailingMobileBar?: React.ReactNode;
   /** Optional nodes rendered in the mobile drawer above the CTA. */
   trailingMobile?: React.ReactNode;
 }
@@ -38,6 +40,7 @@ export function Header({
   promoBanner,
   transparentOnHero = true,
   trailing,
+  trailingMobileBar,
   trailingMobile,
 }: HeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -152,19 +155,22 @@ export function Header({
             </Link>
           </div>
 
-          {/* Mobile Hamburger Button */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className={`lg:hidden p-2 rounded-xl transition-colors ${
-              isLightText || isScrolled
-                ? "text-white hover:bg-white/10"
-                : "text-[#242824] hover:bg-gray-100"
-            }`}
-            aria-label="Toggle menu"
-          >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+          {/* Mobile Header Actions + Hamburger */}
+          <div className="flex items-center gap-1 lg:hidden">
+            {trailingMobileBar}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className={`p-2 rounded-xl transition-colors ${
+                isLightText || isScrolled
+                  ? "text-white hover:bg-white/10"
+                  : "text-[#242824] hover:bg-gray-100"
+              }`}
+              aria-label="Toggle menu"
+            >
+              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
         </div>
       </header>
 
