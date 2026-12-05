@@ -32,6 +32,7 @@ import {
   Pill,
   Truck,
   Store,
+  Stethoscope,
 } from "lucide-react";
 
 interface AdminSidebarProps {
@@ -57,6 +58,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
         { label: "Leads & Inquiries", href: "/admin/leads", icon: Users },
         { label: "Appointments", href: "/admin/appointments", icon: Calendar },
         { label: "Contact Messages", href: "/admin/messages", icon: MessageSquare },
+        { label: "Doctor Panel", href: "/doctor", icon: Stethoscope, role: "SUPER_ADMIN" },
       ],
     },
     {
@@ -96,6 +98,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
         { label: "Chatbot Assistant", href: "/admin/chatbot", icon: Bot },
         { label: "Site Settings", href: "/admin/settings", icon: Settings },
         { label: "Admin Staff", href: "/admin/users", icon: UserCheck, role: "SUPER_ADMIN" },
+        { label: "Doctors", href: "/admin/doctors", icon: Stethoscope, role: "SUPER_ADMIN" },
         { label: "Audit Logs", href: "/admin/audit", icon: History },
       ],
     },

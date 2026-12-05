@@ -1,6 +1,6 @@
 # Suzzmed Healthcare — CONTEXT.md
 
-**Last generated:** 2026-12-05
+**Last generated:** 2026-12-06
 
 ---
 
@@ -13,7 +13,8 @@ Suzzmed Healthcare is a full-stack Next.js 14.2.35 (App Router, TypeScript stric
 - **Database:** Supabase PostgreSQL via Prisma 5.22 (`prisma/schema.prisma`)
 - **Hosting:** Netlify (`netlify.toml`)
 - **Auth:**
-  - Admin: `AdminUser` + `AdminSession` + JWT cookie (`suzzmed_admin_session`)
+  - Admin / Doctor: `AdminUser` + `AdminSession` + JWT cookie (`suzzmed_admin_session`). Roles: `SUPER_ADMIN`, `ADMIN`, `EDITOR`, `SUPPORT`, `DOCTOR`.
+  - Doctor Panel access: `DoctorProfile.accessEnabled`, re-checked from the database on every request.
   - Customer: `Customer` + `src/lib/shop/customers.ts` + `src/actions/customer.ts`
 - **Layout:**
   - Marketing pages: `src/components/marketing/Header.tsx` & `Footer.tsx`
@@ -237,8 +238,9 @@ When "Manual" is selected, the full address form is displayed with:
 
 ## 8. Testing
 
-- All 115 existing tests pass
-- `next build` compiles successfully with no TypeScript errors
+- All 125 tests pass (`npm test`), including the Doctor Panel role matrix, middleware redirects, resource ownership, status transitions and date helpers
+- `npx tsc --noEmit` reports 0 errors
+- `next build` compiles successfully
 - `next lint` shows no warnings or errors
 - Build output shows optimized routes with proper sizes
 
@@ -255,3 +257,73 @@ Whenever architecture, schema, APIs, workflows, or major components change:
 5. Verify WhatsApp order flow remains functional
 6. Ensure server-authoritative validation is preserved
 7. Update PROJECT_HANDOVER.md if significant workflow changes occur
+
+---
+
+## 10. Doctor Panel (2026-12-06)
+
+### 10.1 Scope and roles
+
+The Doctor Panel lives at `/doctor` and is available only to `DOCTOR` and
+`SUPER_ADMIN`. `ADMIN`, `EDITOR`, `SUPPORT` and customers are denied even with
+a direct URL. Doctors are confined to `/doctor`; `SUPER_ADMIN` may use both
+panels. Doctor accounts are managed by `SUPER_ADMIN` at `/admin/doctors`.
+
+### 10.2 Key files
+
+- `src/lib/doctor/access.ts` — pure role/resource/status policy.
+- `src/lib/doctor/auth.ts` — DB-backed doctor session and `accessEnabled` check.
+- `src/lib/doctor/data.ts` — scoped appointment/patient/dashboard/schedule queries.
+- `src/lib/doctor/dates.ts` — defensive parsing of free-text appointment dates/times.
+- `src/lib/doctor/patients.ts` — `PatientProfile` creation/linking.
+- `src/actions/doctor.ts` — status, reschedule, notes, profile, password, logout.
+- `src/actions/doctor-admin.ts` — `SUPER_ADMIN` doctor-account management.
+- `src/actions/appointments-admin.ts` — assignment/unassignment and admin status changes.
+- `src/middleware.ts` — early `/admin` and `/doctor` route gates.
+- `src/app/doctor/` — login, unauthorized, overview, appointments, patients, schedule, profile.
+- `src/app/admin/(dashboard)/doctors/` — doctor account list/create/detail.
+- `src/app/api/doctor/` — doctor-scoped appointment list and status API.
+- `src/components/doctor/` — shell, UI primitives, appointment/profile forms.
+
+### 10.3 Schema additions
+
+- `DoctorProfile` (1:1 `AdminUser`) — clinician fields + `accessEnabled`.
+- `PatientProfile` — normalised email identity, optional `Customer` link.
+- `ClinicalNote` — patient/appointment/doctor with author snapshot.
+- `Appointment.doctorId` / `Appointment.patientId` and supporting indexes.
+
+Migration: `prisma/migrations/20261206000000_doctor_panel` (additive, applied).
+
+### 10.4 Workflow summary
+
+1. A `SUPER_ADMIN` creates a doctor at `/admin/doctors` with an initial password.
+2. Staff assign appointments from `/admin/appointments`; assignment creates or
+   links the patient profile.
+3. The doctor sees only assigned appointments/patients, updates status,
+   reschedules, adds notes and reviews audit activity.
+4. Deactivating the account blocks sign-in; revoking panel access blocks
+   `/doctor` while preserving all historical data.
+5. Every mutation is written to `AuditLog`.
+
+### 10.5 Security
+
+- Middleware is defence in depth; layouts and every server action re-check the
+  database-backed session.
+- Ownership is enforced in Prisma queries, not only in the UI.
+- Doctors see only their own clinical notes; `SUPER_ADMIN` sees all.
+- Doctor APIs return `401`/`403` and use `Cache-Control: no-store, private`.
+- No destructive doctor/patient/note deletion; the last active `SUPER_ADMIN`
+  is protected from deletion.
+
+### 10.6 Known limitations
+
+- `preferredDate`/`preferredTime` remain free text; the schedule derives from
+  parseable values only.
+- No availability-slot/working-hours model, no public appointment-creation flow.
+- Profile photo is an HTTPS URL, not an upload.
+- No email/SMS/WhatsApp notifications; the activity feed is `AuditLog`.
+- No MFA; password reset does not revoke an already-issued JWT.
+- Single clinic timezone (`DOCTOR_TIME_ZONE`, default `Asia/Kolkata`).
+
+Full reference: `docs/doctor-portal/README.md`; progress/deviations:
+`docs/doctor-portal/PROGRESS.md`.

@@ -1,10 +1,10 @@
 import React from "react";
+import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { getCurrentAdmin } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
-import { UserCheck, Plus, Trash2, Shield, Lock } from "lucide-react";
-import { redirect } from "next/navigation";
+import { Plus, Trash2, Stethoscope } from "lucide-react";
 
 export const revalidate = 0;
 
@@ -18,7 +18,10 @@ export default async function AdminUsersPage() {
     );
   }
 
+  // Doctor accounts have their own management screen (/admin/doctors) so
+  // clinical profiles, panel access and appointment history stay together.
   const users = await prisma.adminUser.findMany({
+    where: { role: { not: "DOCTOR" } },
     orderBy: { createdAt: "desc" },
   });
 
@@ -34,14 +37,22 @@ export default async function AdminUsersPage() {
           </h1>
           <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
             Manage administrative personnel, clinical editors, and care support accounts.
+            Doctor accounts are managed separately.
           </p>
         </div>
+        <Link
+          href="/admin/doctors"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-black/10 text-[#104D38] text-xs font-bold hover:border-[#104D38]/40"
+        >
+          <Stethoscope className="w-4 h-4" />
+          Manage doctors
+        </Link>
       </div>
 
       {/* Users Table */}
       <div className="bg-white rounded-2xl border border-black/5 shadow-sm overflow-hidden">
         <div className="p-5 border-b border-black/5">
-          <h2 className="text-sm font-bold text-[#242824]">Active Admin Users ({users.length})</h2>
+          <h2 className="text-sm font-bold text-[#242824]">Staff accounts ({users.length})</h2>
         </div>
 
         <div className="overflow-x-auto">
@@ -71,6 +82,8 @@ export default async function AdminUsersPage() {
                       className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                         u.role === "SUPER_ADMIN"
                           ? "bg-purple-100 text-purple-800"
+                          : u.role === "ADMIN"
+                          ? "bg-emerald-100 text-emerald-800"
                           : u.role === "EDITOR"
                           ? "bg-blue-100 text-blue-800"
                           : "bg-gray-100 text-gray-700"
@@ -103,9 +116,25 @@ export default async function AdminUsersPage() {
 
                           const target = await prisma.adminUser.findUnique({
                             where: { id: targetId },
-                            select: { email: true },
+                            select: { email: true, role: true, active: true },
                           });
                           if (!target) return;
+
+                          // Doctor accounts are managed from Admin → Doctors so
+                          // their appointments/notes are never orphaned.
+                          if (target.role === "DOCTOR") return;
+
+                          // Never remove the last active SUPER_ADMIN.
+                          if (target.role === "SUPER_ADMIN" && target.active) {
+                            const remaining = await prisma.adminUser.count({
+                              where: {
+                                role: "SUPER_ADMIN",
+                                active: true,
+                                id: { not: targetId },
+                              },
+                            });
+                            if (remaining === 0) return;
+                          }
 
                           await prisma.adminUser.delete({
                             where: { id: targetId },
@@ -162,7 +191,18 @@ export default async function AdminUsersPage() {
             const name = formData.get("name") as string;
             const email = (formData.get("email") as string).toLowerCase().trim();
             const password = formData.get("password") as string;
-            const role = formData.get("role") as string;
+            const requestedRole = formData.get("role") as string;
+
+            // Doctor accounts are created from Admin → Doctors only, and an
+            // arbitrary role from the browser is never trusted.
+            const allowedRoles = new Set([
+              "SUPER_ADMIN",
+              "ADMIN",
+              "EDITOR",
+              "SUPPORT",
+            ]);
+            const role = allowedRoles.has(requestedRole) ? requestedRole : "EDITOR";
+            if (!name || !email || !password || password.length < 8) return;
 
             const passwordHash = await bcrypt.hash(password, 10);
             await prisma.adminUser.create({
@@ -170,7 +210,7 @@ export default async function AdminUsersPage() {
                 name,
                 email,
                 passwordHash,
-                role: role || "EDITOR",
+                role,
                 active: true,
               },
             });
@@ -228,8 +268,9 @@ export default async function AdminUsersPage() {
                 className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#104D38]"
               >
                 <option value="EDITOR">EDITOR (Content, Services, FAQs, Reviews)</option>
+                <option value="ADMIN">ADMIN (Admin panel only — no Doctor Panel)</option>
                 <option value="SUPPORT">SUPPORT (Leads, Appointments, Messages only)</option>
-                <option value="SUPER_ADMIN">SUPER_ADMIN (Full platform permissions)</option>
+                <option value="SUPER_ADMIN">SUPER_ADMIN (Full platform + Doctor Panel)</option>
               </select>
             </div>
           </div>

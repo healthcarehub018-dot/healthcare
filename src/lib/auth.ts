@@ -16,7 +16,7 @@ export interface SessionUser {
   id: string;
   name: string;
   email: string;
-  role: "SUPER_ADMIN" | "EDITOR" | "SUPPORT" | string;
+  role: "SUPER_ADMIN" | "ADMIN" | "EDITOR" | "SUPPORT" | "DOCTOR" | string;
 }
 
 export function signToken(user: SessionUser): string {
@@ -42,12 +42,14 @@ export function verifyToken(token: string): SessionUser | null {
 
 /**
  * Role policy — mirrors the roles documented on the Admin → Users page:
- *   SUPER_ADMIN : everything
+ *   SUPER_ADMIN : everything, including the Doctor Panel
+ *   ADMIN       : admin panel only (no Doctor Panel)
  *   EDITOR      : content, CMS, shop management (everything except Admin Staff)
  *   SUPPORT     : leads, appointments and contact messages only
+ *   DOCTOR      : Doctor Panel only; never the admin panel
  *
- * "SUPPORT" is the only restricted role; any other/legacy role keeps full
- * access so existing staff are never locked out.
+ * "SUPPORT" and "DOCTOR" are the restricted roles; any other/legacy role
+ * keeps full admin access so existing staff are never locked out.
  */
 export function isSupportRole(role: string): boolean {
   return role === "SUPPORT";
@@ -55,7 +57,7 @@ export function isSupportRole(role: string): boolean {
 
 /** True when the role may perform content/shop/settings mutations. */
 export function canManageContent(role: string): boolean {
-  return !isSupportRole(role);
+  return !isSupportRole(role) && role !== "DOCTOR";
 }
 
 /**

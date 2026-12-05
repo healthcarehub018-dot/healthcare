@@ -16,6 +16,12 @@ export default async function AdminDashboardLayout({
     redirect("/admin/login");
   }
 
+  // Doctor accounts are confined to /doctor. This is the authoritative
+  // server-side check; middleware only adds an early redirect.
+  if (currentAdmin.role === "DOCTOR") {
+    redirect("/doctor");
+  }
+
   return (
     <div className="min-h-screen bg-[#F8F9F6] text-[#242824] flex flex-col lg:flex-row font-sans">
       <AdminSidebar user={currentAdmin} />

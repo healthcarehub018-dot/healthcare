@@ -12,17 +12,87 @@ datasource db {
 }
 
 model AdminUser {
+  id                 String         @id @default(cuid())
+  name               String
+  email              String         @unique
+  passwordHash       String
+  // SUPER_ADMIN, ADMIN, EDITOR, SUPPORT, DOCTOR.
+  // ADMIN/EDITOR/SUPPORT use the admin panel only; DOCTOR uses /doctor only;
+  // SUPER_ADMIN may use both.
+  role               String         @default("SUPER_ADMIN")
+  active             Boolean        @default(true)
+  sessions           AdminSession[]
+  doctorProfile      DoctorProfile?
+  doctorAppointments Appointment[]  @relation("AppointmentDoctor")
+  clinicalNotes      ClinicalNote[]
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  @@index([email, active])
+  @@index([role, active])
+}
+
+// Professional profile for an AdminUser whose role is DOCTOR. Login
+// credentials, role and account status stay on AdminUser; this model only
+// holds clinician-specific fields so authentication remains single-source.
+model DoctorProfile {
+  id                 String    @id @default(cuid())
+  userId             String    @unique
+  user               AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phone              String?
+  photoUrl           String?
+  qualification      String?
+  specialization     String?
+  registrationNumber String?
+  yearsExperience    Int?
+  bio                String?
+  // Revoking panel access does not disable the account: historical
+  // appointments and notes remain intact.
+  accessEnabled      Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([accessEnabled])
+  @@index([specialization])
+}
+
+// A patient identity derived from appointment contact details. It is not a
+// duplicate of Customer: when an appointment belongs to a registered
+// customer, customerId links the two instead of copying credentials.
+model PatientProfile {
   id           String         @id @default(cuid())
   name         String
-  email        String         @unique
-  passwordHash String
-  role         String         @default("SUPER_ADMIN") // SUPER_ADMIN, EDITOR, SUPPORT
-  active       Boolean        @default(true)
-  sessions     AdminSession[]
+  email        String
+  phone        String?
+  customerId   String?        @unique
+  customer     Customer?      @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  appointments Appointment[]
+  notes        ClinicalNote[]
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 
-  @@index([email, active])
+  @@index([email])
+  @@index([phone])
+  @@index([name])
+}
+
+model ClinicalNote {
+  id            String         @id @default(cuid())
+  patientId     String
+  patient       PatientProfile @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  appointmentId String?
+  appointment   Appointment?   @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  doctorId      String?
+  doctor        AdminUser?     @relation(fields: [doctorId], references: [id], onDelete: SetNull)
+  // Snapshot so the author is still identifiable if the account is removed.
+  authorName    String
+  content       String
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([patientId, createdAt])
+  @@index([appointmentId])
+  @@index([doctorId])
 }
 
 model AdminSession {
@@ -48,7 +118,7 @@ model Service {
   status      String    @default("ACTIVE") // ACTIVE, COMING_SOON, DRAFT
   featured    Boolean   @default(false)
   sortOrder   Int       @default(0)
-  benefits    String?   // JSON string of benefits
+  benefits    String? // JSON string of benefits
   ctaText     String?   @default("Learn More")
   ctaUrl      String?
   programs    Program[]
@@ -59,24 +129,24 @@ model Service {
 }
 
 model Program {
-  id           String   @id @default(cuid())
-  serviceId    String?
-  service      Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
-  slug         String   @unique
-  title        String
-  description  String
-  priceDisplay String?  // e.g., "$199/mo", "From $249", or empty
-  priceNote    String?
-  currency     String   @default("USD")
-  image        String?
-  features     String?  // JSON string array of features
-  availability String   @default("AVAILABLE") // AVAILABLE, WAITLIST, COMING_SOON
-  active       Boolean  @default(true)
-  sortOrder    Int      @default(0)
-  ctaLabel     String?  @default("Get Started")
-  ctaDestination String? @default("/assessment")
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id             String   @id @default(cuid())
+  serviceId      String?
+  service        Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  slug           String   @unique
+  title          String
+  description    String
+  priceDisplay   String? // e.g., "$199/mo", "From $249", or empty
+  priceNote      String?
+  currency       String   @default("USD")
+  image          String?
+  features       String? // JSON string array of features
+  availability   String   @default("AVAILABLE") // AVAILABLE, WAITLIST, COMING_SOON
+  active         Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  ctaLabel       String?  @default("Get Started")
+  ctaDestination String?  @default("/assessment")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   @@index([serviceId])
   @@index([active, sortOrder])
@@ -96,18 +166,18 @@ model ContentSection {
   id                String   @id @default(cuid())
   pageKey           String
   sectionKey        String
-  sectionType       String   // HERO_DARK, SPLIT_FEATURE, BENEFIT_STRIP, etc.
+  sectionType       String // HERO_DARK, SPLIT_FEATURE, BENEFIT_STRIP, etc.
   eyebrow           String?
   title             String?
   body              String?
-  images            String?  // JSON array of image URLs
-  items             String?  // JSON array of strings or sub-objects
+  images            String? // JSON array of image URLs
+  items             String? // JSON array of strings or sub-objects
   ctaLabel          String?
   ctaHref           String?
   backgroundVariant String?  @default("default")
   visible           Boolean  @default(true)
   sortOrder         Int      @default(0)
-  extra             String?  // JSON string for custom props
+  extra             String? // JSON string for custom props
   updatedAt         DateTime @updatedAt
 
   @@unique([pageKey, sectionKey])
@@ -170,19 +240,26 @@ model Lead {
 }
 
 model Appointment {
-  id            String   @id @default(cuid())
+  id            String          @id @default(cuid())
   name          String
   email         String
   phone         String
   service       String?
   preferredDate String
   preferredTime String
-  status        String   @default("REQUESTED") // REQUESTED, CONFIRMED, RESCHEDULE_REQUESTED, CANCELLED, COMPLETED
+  status        String          @default("REQUESTED") // REQUESTED, CONFIRMED, RESCHEDULE_REQUESTED, CANCELLED, COMPLETED
   internalNotes String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  doctorId      String?
+  doctor        AdminUser?      @relation("AppointmentDoctor", fields: [doctorId], references: [id], onDelete: SetNull)
+  patientId     String?
+  patient       PatientProfile? @relation(fields: [patientId], references: [id], onDelete: SetNull)
+  notes         ClinicalNote[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
 
   @@index([status, createdAt])
+  @@index([doctorId, preferredDate])
+  @@index([patientId])
 }
 
 model ContactMessage {
@@ -281,18 +358,19 @@ model VerifiedMetric {
 // ===========================================================================
 
 model Customer {
-  id               String            @id @default(cuid())
-  name             String
-  email            String            @unique
-  phone            String?
-  passwordHash     String
-  active           Boolean           @default(true)
-  addresses        DeliveryAddress[]
-  orders           Order[]
-  prescriptions    Prescription[]
-  supportRequests  SupportRequest[]
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
+  id              String            @id @default(cuid())
+  name            String
+  email           String            @unique
+  phone           String?
+  passwordHash    String
+  active          Boolean           @default(true)
+  addresses       DeliveryAddress[]
+  orders          Order[]
+  prescriptions   Prescription[]
+  supportRequests SupportRequest[]
+  patientProfiles PatientProfile[]
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
 
   @@index([email, active])
 }
@@ -314,8 +392,8 @@ model MealCategory {
 }
 
 model Meal {
-  id            String   @id @default(cuid())
-  slug          String   @unique
+  id            String           @id @default(cuid())
+  slug          String           @unique
   name          String
   description   String
   image         String?
@@ -325,20 +403,20 @@ model Meal {
   proteinG      Int?
   carbsG        Int?
   fatG          Int?
-  dietaryLabels String   @default("[]") // JSON array: ["Vegetarian","High Protein"]
-  ingredients   String   @default("[]") // JSON array of strings
-  allergens     String   @default("[]") // JSON array of strings
+  dietaryLabels String           @default("[]") // JSON array: ["Vegetarian","High Protein"]
+  ingredients   String           @default("[]") // JSON array of strings
+  allergens     String           @default("[]") // JSON array of strings
   storageInfo   String?
   heatingInfo   String?
-  availability  String   @default("AVAILABLE") // AVAILABLE, SOLD_OUT, DRAFT
-  featured      Boolean  @default(false)
-  active        Boolean  @default(true)
-  sortOrder     Int      @default(0)
+  availability  String           @default("AVAILABLE") // AVAILABLE, SOLD_OUT, DRAFT
+  featured      Boolean          @default(false)
+  active        Boolean          @default(true)
+  sortOrder     Int              @default(0)
   categoryId    String?
-  category      MealCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  category      MealCategory?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   menuItems     WeeklyMenuItem[]
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
 
   @@index([active, availability, sortOrder])
   @@index([categoryId])
@@ -346,37 +424,37 @@ model Meal {
 }
 
 model MealPlan {
-  id                 String   @id @default(cuid())
-  slug               String   @unique
-  name               String
-  description        String?
-  mealsCount         Int      @default(1)
-  pricePaise         Int
-  schedule           String   @default("ONE_TIME") // ONE_TIME, WEEKLY — subscription stays off until payment auth exists
+  id                  String   @id @default(cuid())
+  slug                String   @unique
+  name                String
+  description         String?
+  mealsCount          Int      @default(1)
+  pricePaise          Int
+  schedule            String   @default("ONE_TIME") // ONE_TIME, WEEKLY — subscription stays off until payment auth exists
   subscriptionEnabled Boolean  @default(false) // must remain false until a proper recurring-payment flow exists
-  availability       String   @default("AVAILABLE") // AVAILABLE, SOLD_OUT, DRAFT
-  featured           Boolean  @default(false)
-  active             Boolean  @default(true)
-  sortOrder          Int      @default(0)
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  availability        String   @default("AVAILABLE") // AVAILABLE, SOLD_OUT, DRAFT
+  featured            Boolean  @default(false)
+  active              Boolean  @default(true)
+  sortOrder           Int      @default(0)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 
   @@index([active, availability, sortOrder])
 }
 
 model WeeklyMenu {
-  id             String            @id @default(cuid())
-  slug           String            @unique // e.g. "2026-w49"
-  title          String
-  weekStart      DateTime
-  weekEnd        DateTime
-  orderCutoffAt  DateTime?
-  deliveryFrom   DateTime?
-  deliveryTo     DateTime?
-  status         String            @default("DRAFT") // DRAFT, PUBLISHED, ARCHIVED
-  items          WeeklyMenuItem[]
-  createdAt      DateTime          @default(now())
-  updatedAt      DateTime          @updatedAt
+  id            String           @id @default(cuid())
+  slug          String           @unique // e.g. "2026-w49"
+  title         String
+  weekStart     DateTime
+  weekEnd       DateTime
+  orderCutoffAt DateTime?
+  deliveryFrom  DateTime?
+  deliveryTo    DateTime?
+  status        String           @default("DRAFT") // DRAFT, PUBLISHED, ARCHIVED
+  items         WeeklyMenuItem[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
 
   @@index([status, weekStart])
 }
@@ -411,34 +489,34 @@ model ProductCategory {
 }
 
 model Product {
-  id            String   @id @default(cuid())
-  slug          String   @unique
-  name          String
-  brand         String?
-  genericName   String? // generic / salt name where applicable
-  strength      String? // e.g. "500 mg"
-  dosageForm    String? // Tablet, Capsule, Syrup...
-  packSize      String? // e.g. "Strip of 10"
-  manufacturer  String?
-  composition   String? // only when verified by the business
-  description   String
-  image         String?
-  pricePaise    Int
-  mrpPaise      Int? // optional printed price
-  rxRequired    Boolean   @default(false) // prescription-required products
-  restricted    Boolean   @default(false) // never eligible for online sale
-  manageStock   Boolean   @default(true)
-  stock         Int       @default(0)
-  storageInfo   String?
-  safetyInfo    String?
-  availability  String   @default("IN_STOCK") // IN_STOCK, OUT_OF_STOCK, DRAFT
-  featured      Boolean   @default(false)
-  active        Boolean   @default(true)
-  sortOrder     Int       @default(0)
-  categoryId    String?
-  category      ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id           String           @id @default(cuid())
+  slug         String           @unique
+  name         String
+  brand        String?
+  genericName  String? // generic / salt name where applicable
+  strength     String? // e.g. "500 mg"
+  dosageForm   String? // Tablet, Capsule, Syrup...
+  packSize     String? // e.g. "Strip of 10"
+  manufacturer String?
+  composition  String? // only when verified by the business
+  description  String
+  image        String?
+  pricePaise   Int
+  mrpPaise     Int? // optional printed price
+  rxRequired   Boolean          @default(false) // prescription-required products
+  restricted   Boolean          @default(false) // never eligible for online sale
+  manageStock  Boolean          @default(true)
+  stock        Int              @default(0)
+  storageInfo  String?
+  safetyInfo   String?
+  availability String           @default("IN_STOCK") // IN_STOCK, OUT_OF_STOCK, DRAFT
+  featured     Boolean          @default(false)
+  active       Boolean          @default(true)
+  sortOrder    Int              @default(0)
+  categoryId   String?
+  category     ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
 
   @@index([active, availability, sortOrder])
   @@index([categoryId])
@@ -462,13 +540,13 @@ model Cart {
 }
 
 model CartItem {
-  id        String   @id @default(cuid())
-  cartId    String
-  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
-  itemType  String // MEAL, PRODUCT
-  itemId    String // Meal.id or Product.id (no relation: polymorphic)
-  quantity  Int      @default(1)
-  addedAt   DateTime @default(now())
+  id       String   @id @default(cuid())
+  cartId   String
+  cart     Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  itemType String // MEAL, PRODUCT
+  itemId   String // Meal.id or Product.id (no relation: polymorphic)
+  quantity Int      @default(1)
+  addedAt  DateTime @default(now())
 
   @@unique([cartId, itemType, itemId])
   @@index([cartId])
@@ -477,48 +555,48 @@ model CartItem {
 // --- Orders -----------------------------------------------------------------
 
 model Order {
-  id                String         @id @default(cuid())
-  orderNumber       String         @unique // e.g. "SZ-2026-000123"
-  customerId        String?
-  customer          Customer?      @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  id               String         @id @default(cuid())
+  orderNumber      String         @unique // e.g. "SZ-2026-000123"
+  customerId       String?
+  customer         Customer?      @relation(fields: [customerId], references: [id], onDelete: SetNull)
   // Contact snapshot (guest checkout allowed)
-  contactName       String
-  contactEmail      String
-  contactPhone      String
+  contactName      String
+  contactEmail     String
+  contactPhone     String
   // Address snapshot (denormalised so later edits never rewrite history)
-  addressId         String?
-  addressLine1      String
-  addressLine2      String?
-  city              String
-  state             String
-  pincode           String
-  landmark          String?
+  addressId        String?
+  addressLine1     String
+  addressLine2     String?
+  city             String
+  state            String
+  pincode          String
+  landmark         String?
   // Money (all server-computed, integer paise)
-  subtotalPaise     Int
-  deliveryFeePaise  Int            @default(0)
-  discountPaise     Int            @default(0)
-  totalPaise        Int
-  discountCode      String?
+  subtotalPaise    Int
+  deliveryFeePaise Int            @default(0)
+  discountPaise    Int            @default(0)
+  totalPaise       Int
+  discountCode     String?
   // Status machine (only applicable transitions allowed per order type)
-  status            String         @default("payment_pending")
+  status           String         @default("payment_pending")
   // pending, pending_confirmation, payment_pending, payment_verification,
   // prescription_pending, prescription_approved, prescription_rejected,
   // confirmed, preparing, packed, shipped, out_for_delivery, delivered,
   // cancelled, refund_pending, refunded
-  paymentMethod     String? // UPI_QR, UPI_ID, BANK_TRANSFER, WHATSAPP
-  paymentStatus     String         @default("PENDING") // PENDING, SUBMITTED, VERIFIED, REJECTED
-  internalNotes     String?
-  cancelReason      String?
+  paymentMethod    String? // UPI_QR, UPI_ID, BANK_TRANSFER, WHATSAPP
+  paymentStatus    String         @default("PENDING") // PENDING, SUBMITTED, VERIFIED, REJECTED
+  internalNotes    String?
+  cancelReason     String?
   // Client-generated checkout key: a repeated submission resolves to this
   // same order instead of creating a duplicate. Nullable (legacy orders).
-  idempotencyKey    String?       @unique
-  confirmedAt       DateTime?
-  deliveredAt       DateTime?
-  createdAt         DateTime       @default(now())
-  updatedAt         DateTime       @updatedAt
-  items             OrderItem[]
-  payment           Payment?
-  prescriptions     Prescription[]
+  idempotencyKey   String?        @unique
+  confirmedAt      DateTime?
+  deliveredAt      DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  items            OrderItem[]
+  payment          Payment?
+  prescriptions    Prescription[]
 
   @@index([status, createdAt])
   @@index([customerId])
@@ -545,23 +623,23 @@ model OrderItem {
 // --- Manual payments --------------------------------------------------------
 
 model Payment {
-  id                 String    @id @default(cuid())
-  orderId            String    @unique
-  order              Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  method             String // UPI_QR, UPI_ID, BANK_TRANSFER, WHATSAPP
-  amountPaise        Int
-  utr                String?   @unique // unique = duplicate-UTR prevention
-  proofFilename      String?
-  proofMimeType      String?
-  proofData          String? // base64 payment proof (private, never public)
-  status             String    @default("PENDING") // PENDING, SUBMITTED_FOR_VERIFICATION, VERIFIED, REJECTED
-  rejectionReason    String?
-  submittedAt        DateTime?
-  verifiedAt         DateTime?
-  verifiedByAdminId  String?
-  verifiedByName     String?
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
+  id                String    @id @default(cuid())
+  orderId           String    @unique
+  order             Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  method            String // UPI_QR, UPI_ID, BANK_TRANSFER, WHATSAPP
+  amountPaise       Int
+  utr               String?   @unique // unique = duplicate-UTR prevention
+  proofFilename     String?
+  proofMimeType     String?
+  proofData         String? // base64 payment proof (private, never public)
+  status            String    @default("PENDING") // PENDING, SUBMITTED_FOR_VERIFICATION, VERIFIED, REJECTED
+  rejectionReason   String?
+  submittedAt       DateTime?
+  verifiedAt        DateTime?
+  verifiedByAdminId String?
+  verifiedByName    String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
   @@index([status, createdAt])
 }
@@ -617,18 +695,18 @@ model DeliveryAddress {
 }
 
 model DeliveryZone {
-  id                          String   @id @default(cuid())
-  pincode                     String   @unique // 6-digit PIN
-  area                        String?
-  deliveryFeePaise            Int      @default(0)
-  freeDeliveryThresholdPaise  Int?
-  minOrderPaise               Int      @default(0)
-  etaDays                     Int      @default(2)
-  mealsEnabled                Boolean  @default(true)
-  medicinesEnabled            Boolean  @default(true)
-  active                      Boolean  @default(true)
-  createdAt                   DateTime @default(now())
-  updatedAt                   DateTime @updatedAt
+  id                         String   @id @default(cuid())
+  pincode                    String   @unique // 6-digit PIN
+  area                       String?
+  deliveryFeePaise           Int      @default(0)
+  freeDeliveryThresholdPaise Int?
+  minOrderPaise              Int      @default(0)
+  etaDays                    Int      @default(2)
+  mealsEnabled               Boolean  @default(true)
+  medicinesEnabled           Boolean  @default(true)
+  active                     Boolean  @default(true)
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
 
   @@index([active])
 }
@@ -636,19 +714,19 @@ model DeliveryZone {
 // --- Discounts --------------------------------------------------------------
 
 model Discount {
-  id              String    @id @default(cuid())
-  code            String    @unique
-  description     String?
-  type            String    @default("PERCENT") // PERCENT, FLAT
-  value           Int // percent (1-100) or flat paise
-  minOrderPaise   Int       @default(0)
-  maxUses         Int?
-  usedCount       Int       @default(0)
-  startsAt        DateTime?
-  endsAt          DateTime?
-  active          Boolean   @default(true)
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  id            String    @id @default(cuid())
+  code          String    @unique
+  description   String?
+  type          String    @default("PERCENT") // PERCENT, FLAT
+  value         Int // percent (1-100) or flat paise
+  minOrderPaise Int       @default(0)
+  maxUses       Int?
+  usedCount     Int       @default(0)
+  startsAt      DateTime?
+  endsAt        DateTime?
+  active        Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   @@index([active])
 }

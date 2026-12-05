@@ -1,18 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
+import { canAccessDoctorPanel } from "./lib/doctor/access";
 
 /**
- * Admin role gate (defence in depth).
+ * Role gate (defence in depth).
  *
- * The dashboard layout already validates the session against the database,
- * and every mutating server action re-checks the role. This middleware adds
- * an early, path-aware check so SUPPORT accounts cannot even load the
- * content / shop / settings screens they are not meant to use
- * (see the role descriptions on Admin → Users).
+ * The dashboard layouts already validate the session against the database,
+ * and every server action re-checks the role. This middleware adds an early,
+ * path-aware check:
  *
- * The JWT signature is verified with Web Crypto (edge-safe). If anything is
- * inconclusive — no secret configured, malformed token — the request is
- * allowed through so a legitimate admin is never locked out by this layer;
- * the layout/actions remain the authoritative check.
+ *   /admin   — SUPPORT is limited to leads/appointments/messages, DOCTOR is
+ *              sent to /doctor, only SUPER_ADMIN may open Admin Staff.
+ *   /doctor  — only DOCTOR and SUPER_ADMIN may enter. Unauthenticated users
+ *              go to /doctor/login, other authenticated roles to the
+ *              unauthorized page.
+ *
+ * The JWT signature is verified with Web Crypto (edge-safe). For /admin, if
+ * anything is inconclusive the request is allowed through so a legitimate
+ * admin is never locked out by this layer; the layout/actions remain the
+ * authoritative check. /doctor is closed by default because it exposes
+ * patient data.
  */
 
 const ADMIN_COOKIE = "suzzmed_admin_session";
@@ -24,6 +30,9 @@ const SUPPORT_ALLOWED = new Set([
   "/admin/appointments",
   "/admin/messages",
 ]);
+
+/** Pages under /doctor that must stay reachable without a valid session. */
+const DOCTOR_PUBLIC = new Set(["/doctor/login", "/doctor/unauthorized"]);
 
 async function verifyRole(token: string): Promise<string | null> {
   const secret = process.env.SESSION_SECRET;
@@ -70,6 +79,27 @@ async function verifyRole(token: string): Promise<string | null> {
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (pathname.startsWith("/doctor")) {
+    if (DOCTOR_PUBLIC.has(pathname)) return NextResponse.next();
+
+    const token = request.cookies.get(ADMIN_COOKIE)?.value;
+    if (!token) {
+      const login = new URL("/doctor/login", request.url);
+      login.searchParams.set("next", pathname);
+      return NextResponse.redirect(login);
+    }
+
+    const role = await verifyRole(token);
+    if (!role) {
+      return NextResponse.redirect(new URL("/doctor/login", request.url));
+    }
+    if (!canAccessDoctorPanel(role)) {
+      return NextResponse.redirect(new URL("/doctor/unauthorized", request.url));
+    }
+    return NextResponse.next();
+  }
+
   // Belt and braces with the matcher below: never touch non-admin routes.
   if (!pathname.startsWith("/admin")) return;
 
@@ -77,15 +107,23 @@ export async function middleware(request: NextRequest) {
   const role = token ? await verifyRole(token) : null;
   if (!role) return; // layout performs the authoritative session check
 
+  // Doctors are confined to the Doctor Panel.
+  if (role === "DOCTOR") {
+    return NextResponse.redirect(new URL("/doctor", request.url));
+  }
+
   if (role === "SUPPORT" && !SUPPORT_ALLOWED.has(pathname)) {
     return NextResponse.redirect(new URL("/admin/leads", request.url));
   }
   if (role !== "SUPER_ADMIN" && pathname === "/admin/users") {
     return NextResponse.redirect(new URL("/admin", request.url));
   }
+  if (role !== "SUPER_ADMIN" && pathname.startsWith("/admin/doctors")) {
+    return NextResponse.redirect(new URL("/admin", request.url));
+  }
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/doctor/:path*"],
 };
