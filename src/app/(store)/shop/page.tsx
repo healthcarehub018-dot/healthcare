@@ -31,21 +31,21 @@ const CATEGORIES = [
     title: "Fresh Meals",
     description: "Chef-prepared, calorie-counted meals delivered on your schedule.",
     icon: UtensilsCrossed,
-    image: "/shop/meals/grilled-chicken.jpg",
+    image: "/shop/meals/grilled-chicken.webp",
   },
   {
     href: "/shop/medicines",
     title: "Pharmacy",
     description: "Everyday wellness and prescription items, pharmacist-checked.",
     icon: Pill,
-    image: "/shop/products/pharmacy-shelf.jpg",
+    image: "/shop/products/pharmacy-shelf.webp",
   },
   {
     href: "/shop/meals?sort=newest",
     title: "Weekly Menu",
     description: "This week's rotating menu — new dishes every Monday.",
     icon: ChefHat,
-    image: "/shop/hero/produce.jpg",
+    image: "/shop/hero/produce.webp",
   },
 ];
 
@@ -61,7 +61,7 @@ export default async function ShopHomePage() {
 
   const shopFaqs = faqs.slice(0, 6);
 
-  const heroImage = "/shop/hero/shop-hero.jpg";
+  const heroImage = "/shop/hero/shop-hero.webp";
   const displayMeals = meals.items.slice(0, 4);
   const rxNote = settings.rxEnabled
     ? "Prescription items need a valid prescription and pharmacist approval."

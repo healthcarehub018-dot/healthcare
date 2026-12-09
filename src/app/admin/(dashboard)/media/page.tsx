@@ -128,7 +128,7 @@ export default async function AdminMediaPage() {
                 type="text"
                 name="filename"
                 required
-                placeholder="e.g. metabolic-nutrition-bowl.jpg"
+                placeholder="e.g. metabolic-nutrition-bowl.webp"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#104D38]"
               />
             </div>
