@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getCurrentAdmin, getCurrentContentAdmin } from "@/lib/auth";
+import { revalidatePublicContent } from "@/lib/revalidate";
 
 // Helper for security & auditing
 // `content: false` is reserved for flows every role may use (lead updates).
@@ -68,6 +69,7 @@ export async function updateContentSection(formData: FormData): Promise<void> {
   revalidatePath("/weight-loss");
   revalidatePath("/admin/homepage");
   revalidatePath("/admin/landing-page");
+  revalidatePublicContent();
 }
 
 // 2. SERVICES CRUD
@@ -130,6 +132,7 @@ export async function saveService(formData: FormData): Promise<void> {
   revalidatePath("/programs");
   revalidatePath(`/services/${slug}`);
   revalidatePath("/admin/services");
+  revalidatePublicContent();
 }
 
 export async function deleteService(id: string): Promise<void> {
@@ -150,6 +153,7 @@ export async function deleteService(id: string): Promise<void> {
   revalidatePath("/");
   revalidatePath("/programs");
   revalidatePath("/admin/services");
+  revalidatePublicContent();
 }
 
 // 3. PROGRAMS CRUD
@@ -217,6 +221,7 @@ export async function saveProgram(formData: FormData): Promise<void> {
   revalidatePath("/programs");
   revalidatePath("/weight-loss");
   revalidatePath("/admin/programs");
+  revalidatePublicContent();
 }
 
 export async function deleteProgram(id: string): Promise<void> {
@@ -237,6 +242,7 @@ export async function deleteProgram(id: string): Promise<void> {
   revalidatePath("/programs");
   revalidatePath("/weight-loss");
   revalidatePath("/admin/programs");
+  revalidatePublicContent();
 }
 
 // 4. LEADS STATUS & NOTES
@@ -328,6 +334,7 @@ export async function saveTestimonial(formData: FormData): Promise<void> {
   revalidatePath("/");
   revalidatePath("/reviews");
   revalidatePath("/admin/testimonials");
+  revalidatePublicContent();
 }
 
 export async function deleteTestimonial(id: string): Promise<void> {
@@ -348,6 +355,7 @@ export async function deleteTestimonial(id: string): Promise<void> {
   revalidatePath("/");
   revalidatePath("/reviews");
   revalidatePath("/admin/testimonials");
+  revalidatePublicContent();
 }
 
 // 6. FAQS
@@ -386,6 +394,7 @@ export async function saveFAQ(formData: FormData): Promise<void> {
   revalidatePath("/faq");
   revalidatePath("/weight-loss");
   revalidatePath("/admin/faqs");
+  revalidatePublicContent();
 }
 
 export async function deleteFAQ(id: string): Promise<void> {
@@ -406,6 +415,7 @@ export async function deleteFAQ(id: string): Promise<void> {
   revalidatePath("/");
   revalidatePath("/faq");
   revalidatePath("/admin/faqs");
+  revalidatePublicContent();
 }
 
 // 7. SETTINGS
@@ -434,6 +444,7 @@ export async function saveSettings(formData: FormData): Promise<void> {
 
   revalidatePath("/", "layout");
   revalidatePath("/admin/settings");
+  revalidatePublicContent();
 }
 
 // 8. LEGAL PAGES
@@ -462,4 +473,5 @@ export async function saveLegalPage(formData: FormData): Promise<void> {
 
   revalidatePath(`/${slug}`);
   revalidatePath("/admin/legal");
+  revalidatePublicContent();
 }

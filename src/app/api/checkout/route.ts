@@ -9,6 +9,7 @@ import { createOrderFromCart } from "@/lib/shop/checkout";
 import { CartError } from "@/lib/shop/cart";
 import { getCurrentCustomer } from "@/lib/shop/customers";
 import { enforceRateLimit, getClientIdentifier } from "@/lib/chatbot/rateLimit";
+import { revalidatePublicContent } from "@/lib/revalidate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,6 +41,9 @@ export async function POST(request: NextRequest) {
 
     const customer = await getCurrentCustomer();
     const order = await createOrderFromCart(parsed.data, customer?.id ?? null);
+    // Stock changed — refresh the ISR-cached catalog pages (60 s TTL is
+    // only a backstop; this makes product pages accurate immediately).
+    revalidatePublicContent();
     return NextResponse.json({ order }, { status: 201 });
   } catch (error) {
     if (error instanceof CartError) {

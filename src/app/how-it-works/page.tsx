@@ -22,7 +22,7 @@ export const metadata = pageMetadata({
   path: "/how-it-works",
 });
 
-export const revalidate = 0;
+export const revalidate = 300; // ISR — purged on CMS save via src/lib/revalidate.ts
 
 export default async function HowItWorksPage() {
   const [settings, headerNav, footerNav] = await Promise.all([

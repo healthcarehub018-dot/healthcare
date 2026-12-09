@@ -6,12 +6,17 @@ import { Footer } from "@/components/marketing/Footer";
 import { ProgramCard } from "@/components/marketing/ProgramCard";
 import { FinalCTA } from "@/components/marketing/FinalCTA";
 import { Check, ArrowRight, ShieldCheck } from "lucide-react";
-import { getServiceBySlug, getSiteSettings, getNavigation } from "@/lib/data";
+import { getServiceBySlug, getServices, getSiteSettings, getNavigation } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 300; // ISR — purged on CMS save via src/lib/revalidate.ts
+
+/** Prerender every active service page; unknown slugs render on demand. */
+export async function generateStaticParams() {
+  const services = await getServices(true);
+  return services.map((s) => ({ slug: s.slug }));
+}
 
 export async function generateMetadata({
   params,

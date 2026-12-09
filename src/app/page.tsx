@@ -15,7 +15,7 @@ import {
   getTestimonials,
 } from "@/lib/data";
 
-export const revalidate = 0; // Dynamic server rendering to reflect CMS edits immediately
+export const revalidate = 300; // ISR — purged on CMS save via src/lib/revalidate.ts
 
 const IMAGES = {
   weightVisual:

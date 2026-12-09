@@ -1,13 +1,19 @@
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getMealBySlug, parseJsonArray } from "@/lib/shop/catalog";
+import { getMealBySlug, listMealSlugs, parseJsonArray } from "@/lib/shop/catalog";
 import { Badge, Price, ProductImage } from "@/components/shop/ui";
 import { QuantityAddToCart } from "@/components/shop/QuantityAddToCart";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60; // ISR — purged on catalog/stock change via src/lib/revalidate.ts
+
+/** Prerender every active meal page; unknown slugs render on demand. */
+export async function generateStaticParams() {
+  const slugs = await listMealSlugs();
+  return slugs.map((slug) => ({ slug }));
+}
 
 export async function generateMetadata({
   params,

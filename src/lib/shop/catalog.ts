@@ -211,6 +211,38 @@ export async function getProductBySlug(slug: string) {
   return row;
 }
 
+/**
+ * All active slugs — used by `generateStaticParams` so detail pages are
+ * prerendered and ISR-cached instead of rendered per request. Returns []
+ * on any failure so a transient DB error never breaks the build; unknown
+ * slugs still render on demand (`dynamicParams` stays enabled).
+ */
+export async function listMealSlugs(): Promise<string[]> {
+  try {
+    const rows = await prisma.meal.findMany({
+      where: { active: true },
+      select: { slug: true },
+    });
+    return rows.map((r) => r.slug);
+  } catch (error) {
+    console.error("Failed to list meal slugs:", error);
+    return [];
+  }
+}
+
+export async function listProductSlugs(): Promise<string[]> {
+  try {
+    const rows = await prisma.product.findMany({
+      where: { active: true },
+      select: { slug: true },
+    });
+    return rows.map((r) => r.slug);
+  } catch (error) {
+    console.error("Failed to list product slugs:", error);
+    return [];
+  }
+}
+
 /** Resolve a line item for cart operations. Accepts id or slug. Returns null when not sellable. */
 export async function resolveLineItem(itemType: "MEAL" | "PRODUCT", itemId: string) {
   if (itemType === "MEAL") {

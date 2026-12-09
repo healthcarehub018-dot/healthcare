@@ -8,7 +8,7 @@ export const metadata = pageMetadata({
   path: "/terms",
 });
 
-export const revalidate = 0;
+export const revalidate = 300; // ISR — purged on CMS save via src/lib/revalidate.ts
 
 export default function TermsPage() {
   return <LegalPageLayout slug="terms" />;

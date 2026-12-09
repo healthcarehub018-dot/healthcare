@@ -23,7 +23,7 @@ export const metadata = pageMetadata({
   path: "/shop",
 });
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60; // ISR — purged on catalog/stock change via src/lib/revalidate.ts
 
 const CATEGORIES = [
   {

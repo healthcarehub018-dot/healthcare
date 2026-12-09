@@ -11,6 +11,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getCurrentContentAdmin } from "@/lib/auth";
+import { revalidatePublicContent } from "@/lib/revalidate";
 import {
   transitionOrder,
   OrderError,
@@ -99,6 +100,8 @@ export async function adminTransitionOrder(
 
   revalidatePath("/admin/shop/orders");
   revalidatePath(`/admin/shop/orders/${orderId}`);
+  // Cancellations/refunds restock products — refresh catalog pages.
+  revalidatePublicContent();
   return { success: true };
 }
 
@@ -239,6 +242,7 @@ export async function toggleMealActive(mealId: string): Promise<ActionResult> {
   }
   revalidatePath("/admin/shop/meals");
   revalidatePath("/shop/meals");
+  revalidatePublicContent();
   return { success: true };
 }
 
@@ -269,6 +273,7 @@ export async function setMealAvailability(
   }
   revalidatePath("/admin/shop/meals");
   revalidatePath("/shop/meals");
+  revalidatePublicContent();
   return { success: true };
 }
 
@@ -298,6 +303,7 @@ export async function toggleProductActive(productId: string): Promise<ActionResu
   }
   revalidatePath("/admin/shop/products");
   revalidatePath("/shop/medicines");
+  revalidatePublicContent();
   return { success: true };
 }
 
@@ -330,6 +336,7 @@ export async function updateProductStock(
   }
   revalidatePath("/admin/shop/products");
   revalidatePath("/shop/medicines");
+  revalidatePublicContent();
   return { success: true };
 }
 
