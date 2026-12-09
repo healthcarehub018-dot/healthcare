@@ -34,12 +34,22 @@ export default function CartPage() {
   };
 
   if (loading && !cart) {
+    // Render the SAME structure as the resolved empty state (identical
+    // heading node, body placeholder sized to EmptyState's measured 348px)
+    // so hydration + cart fetch cause zero layout shift. React reuses the
+    // skeleton div here, so differing geometry showed up as a 0.15-0.20 CLS
+    // on /cart. The heading is real (not a pulse) because it is pixel-
+    // identical in both states.
     return (
-      <div className="max-w-medvi mx-auto w-full px-4 sm:px-6 lg:px-8 py-14">
-        <div className="animate-pulse space-y-4">
-          <div className="h-8 w-48 bg-black/5 rounded-full" />
-          <div className="h-40 bg-white rounded-3xl border border-black/5" />
+      <div className="max-w-medvi mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8 min-h-[600px]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <SectionHeading
+            eyebrow="Your Cart"
+            title="Review Your Order"
+            description="Prices and stock are verified on our server before checkout."
+          />
         </div>
+        <div className="animate-pulse h-[348px] bg-white rounded-3xl border border-black/5" />
       </div>
     );
   }
@@ -48,7 +58,7 @@ export default function CartPage() {
   const hasRx = items.some((item) => item.rxRequired);
 
   return (
-    <div className="max-w-medvi mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8">
+    <div className="max-w-medvi mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8 min-h-[600px]">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <SectionHeading
           eyebrow="Your Cart"

@@ -903,9 +903,22 @@ export default function CheckoutPage() {
     );
   }
 
-  if (!loading && (!cart || cart.items.length === 0)) {
+  // While the cart hydrates, show a skeleton sized like the empty state so
+  // the footer doesn't jump when loading resolves (0.210 CLS on /checkout).
+  if (loading) {
     return (
-      <div className="max-w-medvi mx-auto w-full px-4 sm:px-6 lg:px-8 py-14">
+      <div className="max-w-medvi mx-auto w-full px-4 sm:px-6 lg:px-8 py-14 min-h-[600px]">
+        <div className="animate-pulse space-y-8">
+          <div className="h-8 w-56 bg-black/5 rounded-full" />
+          <div className="h-[380px] bg-white rounded-3xl border border-black/5" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!cart || cart.items.length === 0) {
+    return (
+      <div className="max-w-medvi mx-auto w-full px-4 sm:px-6 lg:px-8 py-14 min-h-[600px]">
         <EmptyState
           title="Your cart is empty"
           description="Add meals or healthcare products before checking out."
