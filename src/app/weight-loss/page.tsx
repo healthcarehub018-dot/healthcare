@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Header } from "@/components/marketing/Header";
 import { Footer } from "@/components/marketing/Footer";
 import { WeightSlider } from "@/components/marketing/WeightSlider";
@@ -139,35 +140,43 @@ export default async function WeightLossPage() {
             {/* Right: Portrait Mosaic (Staggered Heights) */}
             <div className="lg:col-span-5 grid grid-cols-2 gap-4 relative">
               <div className="space-y-4">
-                <div className="rounded-3xl overflow-hidden shadow-lg h-64 bg-gray-100">
-                  <img
+                <div className="relative rounded-3xl overflow-hidden shadow-lg h-64 bg-gray-100">
+                  <Image
                     src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=800&auto=format&fit=crop"
                     alt="Patient lifestyle portrait"
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="(max-width: 640px) 50vw, 25vw"
+                    className="object-cover"
                   />
                 </div>
-                <div className="rounded-3xl overflow-hidden shadow-lg h-44 bg-gray-100">
-                  <img
+                <div className="relative rounded-3xl overflow-hidden shadow-lg h-44 bg-gray-100">
+                  <Image
                     src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?q=80&w=800&auto=format&fit=crop"
                     alt="Nutritious food bowl"
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="(max-width: 640px) 50vw, 25vw"
+                    className="object-cover"
                   />
                 </div>
               </div>
 
               <div className="space-y-4 pt-8">
-                <div className="rounded-3xl overflow-hidden shadow-lg h-44 bg-gray-100">
-                  <img
+                <div className="relative rounded-3xl overflow-hidden shadow-lg h-44 bg-gray-100">
+                  <Image
                     src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=800&auto=format&fit=crop"
                     alt="Wellness consultation"
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="(max-width: 640px) 50vw, 25vw"
+                    className="object-cover"
                   />
                 </div>
-                <div className="rounded-3xl overflow-hidden shadow-lg h-64 bg-gray-100">
-                  <img
+                <div className="relative rounded-3xl overflow-hidden shadow-lg h-64 bg-gray-100">
+                  <Image
                     src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=800&auto=format&fit=crop"
                     alt="Active vitality lifestyle"
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="(max-width: 640px) 50vw, 25vw"
+                    className="object-cover"
                   />
                 </div>
               </div>

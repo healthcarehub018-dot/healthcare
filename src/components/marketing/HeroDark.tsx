@@ -107,10 +107,12 @@ export function HeroDark({
             >
               {/* Card Image Area (70% height) */}
               <div className="relative h-72 w-full overflow-hidden bg-[#E9F1E8]">
-                <img
+                <Image
                   src={item.image}
                   alt={item.title}
-                  className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                  fill
+                  sizes="(max-width: 1024px) 50vw, 25vw"
+                  className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
               </div>
@@ -144,10 +146,12 @@ export function HeroDark({
               className="group flex flex-col rounded-2xl overflow-hidden bg-white shadow-lg text-[#242824]"
             >
               <div className="relative h-56 w-full overflow-hidden bg-gray-100">
-                <img
+                <Image
                   src={item.image}
                   alt={item.title}
-                  className="w-full h-full object-cover"
+                  fill
+                  sizes="(max-width: 640px) 100vw, 50vw"
+                  className="object-cover"
                 />
               </div>
               <div className="p-4 flex items-center justify-between">
@@ -173,11 +177,13 @@ export function HeroDark({
               href={`/${item.slug}`}
               className="group flex items-center bg-white text-[#242824] rounded-2xl overflow-hidden shadow-md p-2.5 gap-3.5 border border-black/5 active:scale-[0.99] transition-transform"
             >
-              <div className="w-24 h-24 rounded-xl overflow-hidden bg-gray-100 shrink-0">
-                <img
+              <div className="relative w-24 h-24 rounded-xl overflow-hidden bg-gray-100 shrink-0">
+                <Image
                   src={item.image}
                   alt={item.title}
-                  className="w-full h-full object-cover"
+                  fill
+                  sizes="96px"
+                  className="object-cover"
                 />
               </div>
               <div className="flex-1 min-w-0">

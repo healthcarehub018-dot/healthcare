@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Check } from "lucide-react";
 import { Reveal } from "./Reveal";
 
@@ -114,11 +115,12 @@ export function FeatureSection({
               className="relative h-[320px] w-full overflow-hidden rounded-[50px] lg:h-[335px]"
               style={{ backgroundColor: visualTone }}
             >
-              <img
+              <Image
                 src={visualImage}
                 alt={visualAlt}
-                loading="lazy"
-                className="h-full w-full object-cover object-center"
+                fill
+                sizes="(max-width: 1024px) 100vw, 380px"
+                className="object-cover object-center"
               />
             </div>
 
@@ -155,11 +157,12 @@ export function FeatureSection({
                   key={`${portrait.src}-${index}`}
                   className="relative aspect-[306/452] overflow-hidden rounded-[20px] bg-black/5"
                 >
-                  <img
+                  <Image
                     src={portrait.src}
                     alt={portrait.alt}
-                    loading="lazy"
-                    className="h-full w-full object-cover object-center"
+                    fill
+                    sizes="(max-width: 640px) 50vw, 245px"
+                    className="object-cover object-center"
                   />
                 </div>
               ))}
@@ -190,12 +193,13 @@ export function FeatureSection({
                 key={card.title}
                 className="flex flex-col overflow-hidden rounded-[20px] bg-[#FAF9F7] sm:flex-row"
               >
-                <div className="h-[160px] w-full shrink-0 overflow-hidden bg-[#F2F0ED] sm:h-[160px] sm:w-[178px]">
-                  <img
+                <div className="relative h-[160px] w-full shrink-0 overflow-hidden bg-[#F2F0ED] sm:h-[160px] sm:w-[178px]">
+                  <Image
                     src={card.image}
                     alt={card.title}
-                    loading="lazy"
-                    className="h-full w-full object-cover object-center"
+                    fill
+                    sizes="(max-width: 640px) 100vw, 178px"
+                    className="object-cover object-center"
                   />
                 </div>
                 <div className="flex flex-1 flex-col justify-center p-5 sm:p-6">
@@ -216,12 +220,13 @@ export function FeatureSection({
               className="flex min-h-[260px] flex-col lg:h-[320px] lg:min-h-0 lg:flex-row"
               style={{ backgroundColor: wideFeature.tone || "#F9F5FC" }}
             >
-              <div className="h-[260px] w-full overflow-hidden lg:h-full lg:w-[58%]">
-                <img
+              <div className="relative h-[260px] w-full overflow-hidden lg:h-full lg:w-[58%]">
+                <Image
                   src={wideFeature.image}
                   alt={wideFeature.title}
-                  loading="lazy"
-                  className="h-full w-full object-cover object-center"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 58%"
+                  className="object-cover object-center"
                 />
               </div>
               <div className="flex flex-1 flex-col justify-center p-8 lg:p-12">

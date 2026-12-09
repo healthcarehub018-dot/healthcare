@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { Star, ChevronLeft, ChevronRight, ShieldCheck, Quote } from "lucide-react";
 
 export interface TestimonialItem {
@@ -139,9 +140,11 @@ export function TestimonialsCarousel({
                 {/* Patient Author Info */}
                 <div className="flex items-center gap-3.5 pt-6 border-t border-black/5">
                   {t.image ? (
-                    <img
+                    <Image
                       src={t.image}
                       alt={t.name}
+                      width={48}
+                      height={48}
                       className="w-12 h-12 rounded-full object-cover shrink-0 ring-2 ring-[#779B7C]/30"
                     />
                   ) : (

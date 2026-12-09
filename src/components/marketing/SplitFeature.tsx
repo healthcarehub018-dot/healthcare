@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Check, ArrowRight } from "lucide-react";
 
 interface SplitFeatureProps {
@@ -54,10 +55,12 @@ export function SplitFeature({
             } relative`}
           >
             <div className="relative rounded-3xl overflow-hidden shadow-xl bg-white aspect-[4/3] sm:aspect-[16/11]">
-              <img
+              <Image
                 src={image}
                 alt={imageAlt}
-                className="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105"
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover object-center transition-transform duration-700 hover:scale-105"
               />
             </div>
 

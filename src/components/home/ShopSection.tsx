@@ -6,6 +6,7 @@
  */
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, UtensilsCrossed, Pill, ShoppingBag } from "lucide-react";
 import { getBestSellers, listMeals, listProducts } from "@/lib/shop/catalog";
 import { formatINR } from "@/lib/shop/money";
@@ -142,12 +143,12 @@ export async function ShopSection() {
                   >
                     <div className="relative h-48 overflow-hidden bg-[#E9F1E8]">
                       {item.image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
+                        <Image
                           src={item.image}
                           alt={item.name}
-                          loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          fill
+                          sizes="(max-width: 640px) 100vw, 33vw"
+                          className="object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-[#104D38]/30">

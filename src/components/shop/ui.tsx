@@ -9,6 +9,7 @@
  */
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { formatINR } from "@/lib/shop/money";
 import { Package, Loader2 } from "lucide-react";
@@ -431,13 +432,13 @@ export function ProductImage({
     );
   }
   return (
-    <div className={cn("overflow-hidden bg-gray-100", className)}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+    <div className={cn("relative overflow-hidden bg-gray-100", className)}>
+      <Image
         src={src}
         alt={alt}
-        loading="lazy"
-        className={cn("w-full h-full object-cover", imgClassName)}
+        fill
+        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 400px"
+        className={cn("object-cover", imgClassName)}
       />
     </div>
   );

@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import { Header } from "@/components/marketing/Header";
 import { Footer } from "@/components/marketing/Footer";
 import { FinalCTA } from "@/components/marketing/FinalCTA";
@@ -49,11 +50,13 @@ export default async function AboutPage() {
       <section className="py-20 sm:py-28">
         <div className="max-w-medvi mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            <div className="lg:col-span-6 rounded-3xl overflow-hidden shadow-xl aspect-[4/3] bg-gray-100">
-              <img
+            <div className="relative lg:col-span-6 rounded-3xl overflow-hidden shadow-xl aspect-[4/3] bg-gray-100">
+              <Image
                 src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=1000&auto=format&fit=crop"
                 alt="Medical clinical guidance"
-                className="w-full h-full object-cover"
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
               />
             </div>
             <div className="lg:col-span-6">

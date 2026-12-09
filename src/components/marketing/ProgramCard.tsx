@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Check, ArrowRight, ShieldCheck } from "lucide-react";
 
 export interface ProgramItem {
@@ -43,10 +44,12 @@ export function ProgramCard({ program }: ProgramCardProps) {
         {/* Top Image */}
         {program.image && (
           <div className="relative h-56 w-full overflow-hidden bg-gray-100">
-            <img
+            <Image
               src={program.image}
               alt={program.title}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+              className="object-cover group-hover:scale-105 transition-transform duration-500"
             />
             <div className="absolute top-4 right-4">
               <span

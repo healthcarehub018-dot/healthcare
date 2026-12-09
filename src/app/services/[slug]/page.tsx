@@ -1,6 +1,7 @@
 import React from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { Header } from "@/components/marketing/Header";
 import { Footer } from "@/components/marketing/Footer";
 import { ProgramCard } from "@/components/marketing/ProgramCard";
@@ -97,11 +98,14 @@ export default async function ServiceDetailPage({
         <div className="max-w-medvi mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             {service.heroImage && (
-              <div className="lg:col-span-6 rounded-3xl overflow-hidden shadow-xl aspect-[4/3] bg-gray-100">
-                <img
+              <div className="relative lg:col-span-6 rounded-3xl overflow-hidden shadow-xl aspect-[4/3] bg-gray-100">
+                <Image
                   src={service.heroImage}
                   alt={service.title}
-                  className="w-full h-full object-cover"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
                 />
               </div>
             )}

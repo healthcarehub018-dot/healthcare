@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 
 export interface HeroServiceCard {
@@ -125,11 +126,13 @@ export function HomeHero({
                   className="relative h-[90px] w-[115px] shrink-0 overflow-hidden md:h-[90px] md:w-[245px] lg:h-[148px] lg:w-full"
                   style={{ backgroundColor: card.tone }}
                 >
-                  <img
+                  <Image
                     src={card.image}
                     alt={card.title}
+                    fill
                     loading="eager"
-                    className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.04]"
+                    sizes="(max-width: 768px) 115px, (max-width: 1024px) 245px, 100vw"
+                    className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.04]"
                   />
                 </div>
                 <div className="flex min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3 text-ink md:px-8 lg:h-[54px] lg:px-5 lg:py-0">

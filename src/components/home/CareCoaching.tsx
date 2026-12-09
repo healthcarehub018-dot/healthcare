@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Reveal } from "./Reveal";
 
@@ -47,12 +48,13 @@ export function CareCoaching({
 
         <Reveal className="relative mx-auto mt-14 max-w-[1060px] lg:mt-16">
           <div className="grid overflow-hidden rounded-[40px] bg-[#FAF9F7] lg:grid-cols-[530px_minmax(0,1fr)] lg:rounded-[50px]">
-            <div className="h-[240px] w-full overflow-hidden lg:h-[600px]">
-              <img
+            <div className="relative h-[240px] w-full overflow-hidden lg:h-[600px]">
+              <Image
                 src={image}
                 alt="A care coach speaking with a patient"
-                loading="lazy"
-                className="h-full w-full object-cover object-center"
+                fill
+                sizes="(max-width: 1024px) 100vw, 530px"
+                className="object-cover object-center"
               />
             </div>
 

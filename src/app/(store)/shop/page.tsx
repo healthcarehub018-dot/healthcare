@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, UtensilsCrossed, Pill, Truck, ShieldCheck, Leaf, ChefHat } from "lucide-react";
 import {
   listMeals,
@@ -143,13 +144,13 @@ export default async function ShopHomePage() {
                 href={category.href}
                 className="group relative rounded-3xl overflow-hidden border border-black/5 bg-white shadow-sm hover:shadow-xl transition-all"
               >
-                <div className="h-44 overflow-hidden bg-gray-100">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                <div className="relative h-44 overflow-hidden bg-gray-100">
+                  <Image
                     src={category.image}
                     alt=""
-                    loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    fill
+                    sizes="(max-width: 640px) 50vw, 33vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
                 <div className="p-6">

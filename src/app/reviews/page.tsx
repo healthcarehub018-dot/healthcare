@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import { Header } from "@/components/marketing/Header";
 import { Footer } from "@/components/marketing/Footer";
 import { FinalCTA } from "@/components/marketing/FinalCTA";
@@ -75,9 +76,11 @@ export default async function ReviewsPage() {
 
                 <div className="flex items-center gap-3.5 pt-6 border-t border-black/5">
                   {t.image ? (
-                    <img
+                    <Image
                       src={t.image}
                       alt={t.name}
+                      width={48}
+                      height={48}
                       className="w-12 h-12 rounded-full object-cover shrink-0 ring-2 ring-[#779B7C]/30"
                     />
                   ) : (

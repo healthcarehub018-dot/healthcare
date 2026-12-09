@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import { Star } from "lucide-react";
 import { Reveal } from "./Reveal";
 
@@ -112,12 +113,13 @@ function QuoteCard({
 
 function PhotoCard({ image, alt }: { image: string; alt: string }) {
   return (
-    <div className="h-[230px] w-[300px] shrink-0 overflow-hidden rounded-[20px] bg-black/5 sm:w-[400px]">
-      <img
+    <div className="relative h-[230px] w-[300px] shrink-0 overflow-hidden rounded-[20px] bg-black/5 sm:w-[400px]">
+      <Image
         src={image}
         alt={alt}
-        loading="lazy"
-        className="h-full w-full object-cover object-center"
+        fill
+        sizes="(max-width: 640px) 300px, 400px"
+        className="object-cover object-center"
       />
     </div>
   );
