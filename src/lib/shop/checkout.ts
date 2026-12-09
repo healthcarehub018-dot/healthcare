@@ -16,7 +16,7 @@
 import { prisma } from "@/lib/db";
 import { Prisma } from "@prisma/client";
 import { getCartView, getOrCreateCart, CartError, type AddItemInput } from "./cart";
-import { computeTotals, getDeliveryQuote, validateDiscount } from "./pricing";
+import { computeTotals, getDeliveryQuote, validateDiscount, type DiscountResult } from "./pricing";
 import { getStoreSettings, type StoreSettings } from "./settings";
 import { buildWhatsAppOrderMessage, buildWhatsAppUrl } from "./whatsapp";
 import { formatIndianMobileDisplay } from "./validation";
@@ -263,14 +263,22 @@ export async function createOrderFromCart(
   }
 
   // --- Totals (server-derived) --------------------------------------------
+  // Validate the discount once; the same result feeds computeTotals and the
+  // failure message (previously the discount row was read twice on the error
+  // path and the delivery zone read twice overall).
+  const discountResult: DiscountResult | null =
+    input.discountCode && input.discountCode.trim()
+      ? await validateDiscount(input.discountCode, subtotalPaise)
+      : null;
   const totals = await computeTotals({
     subtotalPaise,
     pincode: input.address.pincode,
     discountCode: input.discountCode,
+    delivery: quote,
+    discount: discountResult ?? undefined,
   });
-  if (input.discountCode && input.discountCode.trim() && !totals.discountCode) {
-    const check = await validateDiscount(input.discountCode, subtotalPaise);
-    throw new CartError(check.reason ?? "This discount code is not valid.", 422);
+  if (discountResult && !discountResult.ok) {
+    throw new CartError(discountResult.reason ?? "This discount code is not valid.", 422);
   }
 
   // --- Transaction ---------------------------------------------------------

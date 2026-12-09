@@ -9,7 +9,7 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getDeliveryQuote, computeTotals, validateDiscount } from "@/lib/shop/pricing";
+import { getDeliveryQuote, computeTotals, validateDiscount, type DiscountResult } from "@/lib/shop/pricing";
 import { getCartView, getOrCreateCart } from "@/lib/shop/cart";
 import { getCurrentCustomer } from "@/lib/shop/customers";
 
@@ -31,7 +31,12 @@ export async function POST(request: NextRequest) {
     }
     const { pincode, subtotalPaise: clientSubtotal, discountCode } = parsed.data;
 
-    const delivery = await getDeliveryQuote(pincode);
+    // Independent reads in parallel: serviceability and the customer session
+    // don't depend on each other (was 2 sequential round trips).
+    const [delivery, customer] = await Promise.all([
+      getDeliveryQuote(pincode),
+      getCurrentCustomer(),
+    ]);
     if (!delivery) {
       return NextResponse.json({
         serviceable: false,
@@ -40,7 +45,6 @@ export async function POST(request: NextRequest) {
     }
 
     // Server-derived subtotal (client value is display-only fallback).
-    const customer = await getCurrentCustomer();
     const cart = await getOrCreateCart(customer?.id ?? null);
     const view = await getCartView(cart.id);
     const cartSubtotal = view.items
@@ -48,17 +52,28 @@ export async function POST(request: NextRequest) {
       .reduce((sum, item) => sum + item.lineTotalPaise, 0);
     const subtotalPaise = cartSubtotal > 0 ? cartSubtotal : clientSubtotal ?? 0;
 
-    const totals = await computeTotals({ subtotalPaise, pincode, discountCode });
+    // Validate the discount once and share the result with computeTotals —
+    // previously the discount row was read twice (once here, once inside
+    // computeTotals), and the zone a third time.
     let discount: { valid: boolean; reason?: string; discountPaise: number } = {
       valid: false,
       discountPaise: 0,
     };
+    let discountResult: DiscountResult | undefined;
     if (discountCode && discountCode.trim()) {
-      const result = await validateDiscount(discountCode, subtotalPaise);
-      discount = result.ok
-        ? { valid: true, discountPaise: result.discountPaise }
-        : { valid: false, reason: result.reason, discountPaise: 0 };
+      discountResult = await validateDiscount(discountCode, subtotalPaise);
+      discount = discountResult.ok
+        ? { valid: true, discountPaise: discountResult.discountPaise }
+        : { valid: false, reason: discountResult.reason, discountPaise: 0 };
     }
+
+    const totals = await computeTotals({
+      subtotalPaise,
+      pincode,
+      discountCode,
+      delivery,
+      discount: discountResult,
+    });
 
     return NextResponse.json({ serviceable: true, delivery, totals, discount });
   } catch (error) {

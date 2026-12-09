@@ -82,6 +82,18 @@ export interface TotalsInput {
   subtotalPaise: number;
   pincode: string;
   discountCode?: string | null;
+  /**
+   * Pre-fetched serviceability quote. Passing it avoids a duplicate
+   * `DeliveryZone` lookup (the caller already fetched it to check
+   * serviceability); omit to fetch inside.
+   */
+  delivery?: DeliveryQuote | null;
+  /**
+   * Pre-validated discount result. Passing it avoids a duplicate `Discount`
+   * lookup (the caller needs the failure reason for its own error message);
+   * omit to validate `discountCode` inside.
+   */
+  discount?: DiscountResult;
 }
 
 /**
@@ -92,7 +104,7 @@ export interface TotalsInput {
 export async function computeTotals(input: TotalsInput): Promise<TotalsQuote> {
   const { subtotalPaise, pincode, discountCode } = input;
 
-  const quote = await getDeliveryQuote(pincode);
+  const quote = input.delivery !== undefined ? input.delivery : await getDeliveryQuote(pincode);
   let deliveryFeePaise = 0;
   if (quote) {
     deliveryFeePaise = quote.deliveryFeePaise;
@@ -106,12 +118,15 @@ export async function computeTotals(input: TotalsInput): Promise<TotalsQuote> {
 
   let discountPaise = 0;
   let appliedCode: string | null = null;
-  if (discountCode && discountCode.trim()) {
-    const result = await validateDiscount(discountCode, subtotalPaise);
-    if (result.ok) {
-      discountPaise = result.discountPaise;
-      appliedCode = result.code;
-    }
+  const result =
+    input.discount !== undefined
+      ? input.discount
+      : discountCode && discountCode.trim()
+        ? await validateDiscount(discountCode, subtotalPaise)
+        : null;
+  if (result && result.ok) {
+    discountPaise = result.discountPaise;
+    appliedCode = result.code;
   }
 
   const totalPaise = Math.max(0, subtotalPaise - discountPaise) + deliveryFeePaise;
