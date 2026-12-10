@@ -1,18 +1,31 @@
 import { prisma } from "./db";
+import { requestCache } from "./request-cache";
 
-export async function getSiteSettings(): Promise<Record<string, string>> {
-  try {
-    const settings = await prisma.siteSetting.findMany();
-    const map: Record<string, string> = {};
-    for (const s of settings) {
-      map[s.key] = s.value;
+/**
+ * Site settings as a key/value map.
+ *
+ * Excludes the `rl_*` rate-limit counters that share this table (they are
+ * written by src/lib/chatbot/rateLimit.ts and are not settings — P2-2), and
+ * memoized per request (P2-1): several components on a page read settings,
+ * previously each issuing its own full-table query.
+ */
+export const getSiteSettings = requestCache(
+  async (): Promise<Record<string, string>> => {
+    try {
+      const settings = await prisma.siteSetting.findMany({
+        where: { NOT: { key: { startsWith: "rl_" } } },
+      });
+      const map: Record<string, string> = {};
+      for (const s of settings) {
+        map[s.key] = s.value;
+      }
+      return map;
+    } catch (error) {
+      console.error("Failed to fetch settings:", error);
+      return {};
     }
-    return map;
-  } catch (error) {
-    console.error("Failed to fetch settings:", error);
-    return {};
   }
-}
+);
 
 export async function getNavigation(location: "HEADER" | "FOOTER" = "HEADER") {
   try {
