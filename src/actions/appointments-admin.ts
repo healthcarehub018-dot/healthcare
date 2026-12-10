@@ -18,13 +18,18 @@ async function requireStaff() {
   return admin;
 }
 
-async function audit(
+/**
+ * Audit row as a PrismaPromise so callers can include it in the same
+ * `$transaction` as the mutation it describes (P2-8) — previously the audit
+ * write was a separate statement, so a crash between the two lost the trail.
+ */
+function audit(
   admin: { id: string; name: string },
   action: string,
   entityId: string,
   summary: string
 ) {
-  await prisma.auditLog.create({
+  return prisma.auditLog.create({
     data: {
       adminUserId: admin.id,
       adminName: admin.name,
@@ -62,16 +67,18 @@ export async function assignAppointmentDoctorAction(
   if (!appointment) return { success: false, error: "Appointment not found." };
 
   if (!parsed.data.doctorId || parsed.data.doctorId === "UNASSIGNED") {
-    await prisma.appointment.update({
-      where: { id: appointment.id },
-      data: { doctorId: null },
-    });
-    await audit(
-      admin,
-      "UNASSIGN",
-      appointment.id,
-      `Appointment unassigned from doctor (${appointment.name})`
-    );
+    await prisma.$transaction([
+      prisma.appointment.update({
+        where: { id: appointment.id },
+        data: { doctorId: null },
+      }),
+      audit(
+        admin,
+        "UNASSIGN",
+        appointment.id,
+        `Appointment unassigned from doctor (${appointment.name})`
+      ),
+    ]);
     revalidatePath("/admin/appointments");
     revalidatePath("/doctor", "layout");
     return { success: true };
@@ -91,16 +98,18 @@ export async function assignAppointmentDoctorAction(
   }
 
   const patient = await ensurePatientProfile(appointment);
-  await prisma.appointment.update({
-    where: { id: appointment.id },
-    data: { doctorId: doctor.id, patientId: patient.id },
-  });
-  await audit(
-    admin,
-    "ASSIGN",
-    appointment.id,
-    `Appointment assigned to ${doctor.name} (${appointment.name})`
-  );
+  await prisma.$transaction([
+    prisma.appointment.update({
+      where: { id: appointment.id },
+      data: { doctorId: doctor.id, patientId: patient.id },
+    }),
+    audit(
+      admin,
+      "ASSIGN",
+      appointment.id,
+      `Appointment assigned to ${doctor.name} (${appointment.name})`
+    ),
+  ]);
 
   revalidatePath("/admin/appointments");
   revalidatePath("/doctor", "layout");
@@ -139,16 +148,18 @@ export async function adminUpdateAppointmentStatusAction(
   });
   if (!appointment) return { success: false, error: "Appointment not found." };
 
-  await prisma.appointment.update({
-    where: { id: appointment.id },
-    data: { status: parsed.data.status },
-  });
-  await audit(
-    admin,
-    "STATUS_CHANGE",
-    appointment.id,
-    `Appointment status changed from ${appointment.status} to ${parsed.data.status} (${appointment.name})`
-  );
+  await prisma.$transaction([
+    prisma.appointment.update({
+      where: { id: appointment.id },
+      data: { status: parsed.data.status },
+    }),
+    audit(
+      admin,
+      "STATUS_CHANGE",
+      appointment.id,
+      `Appointment status changed from ${appointment.status} to ${parsed.data.status} (${appointment.name})`
+    ),
+  ]);
 
   revalidatePath("/admin/appointments");
   revalidatePath("/doctor", "layout");

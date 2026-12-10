@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getCurrentAdmin, getCurrentContentAdmin } from "@/lib/auth";
 import { revalidatePublicContent } from "@/lib/revalidate";
@@ -423,24 +424,29 @@ export async function saveSettings(formData: FormData): Promise<void> {
   const admin = await ensureAdmin();
   const keys = Array.from(formData.keys());
 
-  for (const key of keys) {
+  // One transaction (P2-3): previously N sequential upserts — a failure
+  // mid-loop left the settings half-saved with no way to tell which keys
+  // landed. The audit row commits with the data it describes.
+  const ops: Prisma.PrismaPromise<unknown>[] = keys.map((key) => {
     const val = formData.get(key) as string;
-    await prisma.siteSetting.upsert({
+    return prisma.siteSetting.upsert({
       where: { key },
       update: { value: val },
       create: { key, value: val },
     });
-  }
-
-  await prisma.auditLog.create({
-    data: {
-      adminUserId: admin.id,
-      adminName: admin.name,
-      entityType: "SETTINGS",
-      action: "UPDATE",
-      summary: `Updated site settings`,
-    },
   });
+  ops.push(
+    prisma.auditLog.create({
+      data: {
+        adminUserId: admin.id,
+        adminName: admin.name,
+        entityType: "SETTINGS",
+        action: "UPDATE",
+        summary: `Updated site settings`,
+      },
+    })
+  );
+  await prisma.$transaction(ops);
 
   revalidatePath("/", "layout");
   revalidatePath("/admin/settings");
