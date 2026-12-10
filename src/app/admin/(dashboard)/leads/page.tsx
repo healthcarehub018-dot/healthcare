@@ -8,11 +8,13 @@ export const revalidate = 0;
 export default async function AdminLeadsPage({
   searchParams,
 }: {
-  searchParams?: { status?: string; q?: string; id?: string };
+  searchParams?: { status?: string; q?: string; id?: string; page?: string };
 }) {
   const statusFilter = searchParams?.status;
   const searchQuery = searchParams?.q?.toLowerCase();
   const selectedId = searchParams?.id;
+  const page = Math.max(Number.parseInt(searchParams?.page ?? "1", 10) || 1, 1);
+  const pageSize = 50;
 
   const whereClause: any = {};
   if (statusFilter && statusFilter !== "ALL") {
@@ -27,12 +29,47 @@ export default async function AdminLeadsPage({
     ];
   }
 
-  const leads = await prisma.lead.findMany({
-    where: whereClause,
-    orderBy: { createdAt: "desc" },
-    // Bounded list: the full history is available via the CSV export.
-    take: 500,
-  });
+  // Paginated: the table grows monotonically, and the old take:500 silently
+  // dropped the oldest leads past row 500 (full history via CSV export).
+  const [leads, total] = await Promise.all([
+    prisma.lead.findMany({
+      where: whereClause,
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+    prisma.lead.count({ where: whereClause }),
+  ]);
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  // Out-of-range page (stale link / manual URL): refetch the last page so
+  // the table is never silently empty with no pager to navigate back.
+  const effectivePage = leads.length === 0 && page > 1 && total > 0
+    ? Math.min(page, totalPages)
+    : page;
+  const rows = effectivePage === page
+    ? leads
+    : await prisma.lead.findMany({
+        where: whereClause,
+        orderBy: { createdAt: "desc" },
+        skip: (effectivePage - 1) * pageSize,
+        take: pageSize,
+      });
+
+  const query = (patch: Record<string, string | undefined>) => {
+    const params = new URLSearchParams();
+    const merged = {
+      status: searchParams?.status,
+      q: searchParams?.q,
+      id: searchParams?.id,
+      page: searchParams?.page,
+      ...patch,
+    };
+    for (const [key, val] of Object.entries(merged)) {
+      if (val) params.set(key, val);
+    }
+    const qs = params.toString();
+    return `/admin/leads${qs ? `?${qs}` : ""}`;
+  };
 
   const selectedLead = selectedId ? await prisma.lead.findUnique({ where: { id: selectedId } }) : null;
 
@@ -88,7 +125,7 @@ export default async function AdminLeadsPage({
           <div className="bg-white rounded-2xl border border-black/5 shadow-sm overflow-hidden">
             <div className="p-5 border-b border-black/5 flex items-center justify-between">
               <h2 className="text-sm font-bold text-[#242824]">
-                Inquiry Submissions ({leads.length})
+                Inquiry Submissions ({total})
               </h2>
             </div>
 
@@ -105,7 +142,7 @@ export default async function AdminLeadsPage({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-black/5 text-[#242824]">
-                  {leads.map((l) => (
+                  {rows.map((l) => (
                     <tr
                       key={l.id}
                       className={`hover:bg-gray-50/80 transition-colors cursor-pointer ${
@@ -149,7 +186,7 @@ export default async function AdminLeadsPage({
                       </td>
                     </tr>
                   ))}
-                  {leads.length === 0 && (
+                  {rows.length === 0 && (
                     <tr>
                       <td colSpan={6} className="py-12 text-center text-gray-400">
                         No inquiries matching current criteria.
@@ -159,6 +196,30 @@ export default async function AdminLeadsPage({
                 </tbody>
               </table>
             </div>
+
+            {totalPages > 1 && (
+              <div className="flex items-center justify-center gap-2 p-4 border-t border-black/5">
+                {effectivePage > 1 && (
+                  <a
+                    href={query({ page: String(effectivePage - 1) })}
+                    className="px-4 py-2 rounded-full bg-white border border-black/5 text-xs font-bold"
+                  >
+                    ← Prev
+                  </a>
+                )}
+                <span className="text-xs text-[#6F7770]">
+                  Page {effectivePage} of {totalPages} ({total} total)
+                </span>
+                {effectivePage < totalPages && (
+                  <a
+                    href={query({ page: String(effectivePage + 1) })}
+                    className="px-4 py-2 rounded-full bg-white border border-black/5 text-xs font-bold"
+                  >
+                    Next →
+                  </a>
+                )}
+              </div>
+            )}
           </div>
         </div>
 

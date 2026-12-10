@@ -252,22 +252,73 @@ export async function listCustomerPrescriptions(customerId: string) {
   return rows;
 }
 
-/** Admin queue: prescriptions awaiting review. */
-export async function adminListPrescriptions(status?: string) {
-  return prisma.prescription.findMany({
-    where: status ? { status } : {},
-    orderBy: { createdAt: "asc" },
-    select: {
-      id: true,
-      filename: true,
-      status: true,
-      reviewNotes: true,
-      sizeBytes: true,
-      mimeType: true,
-      createdAt: true,
-      orderId: true,
-      customer: { select: { name: true, email: true } },
-      order: { select: { orderNumber: true, contactName: true, contactPhone: true } },
-    },
-  });
+/**
+ * Admin queue: prescriptions awaiting review.
+ *
+ * Paginated (default 50) — the table grows monotonically, so an unbounded
+ * findMany would degrade forever. Returns the same shape as adminListOrders.
+ */
+export async function adminListPrescriptions(
+  status?: string,
+  page = 1,
+  pageSize = 50
+) {
+  const current = Math.max(page, 1);
+  const size = Math.min(Math.max(pageSize, 1), 100);
+  const where = status ? { status } : {};
+  const [items, total] = await Promise.all([
+    prisma.prescription.findMany({
+      where,
+      orderBy: { createdAt: "asc" },
+      skip: (current - 1) * size,
+      take: size,
+      select: {
+        id: true,
+        filename: true,
+        status: true,
+        reviewNotes: true,
+        sizeBytes: true,
+        mimeType: true,
+        createdAt: true,
+        orderId: true,
+        customer: { select: { name: true, email: true } },
+        order: { select: { orderNumber: true, contactName: true, contactPhone: true } },
+      },
+    }),
+    prisma.prescription.count({ where }),
+  ]);
+  const totalPages = Math.max(1, Math.ceil(total / size));
+  // Out-of-range page (stale link / manual URL): refetch the last page so
+  // the queue is never silently empty with no pager to navigate back.
+  const effectivePage = items.length === 0 && current > 1 && total > 0
+    ? Math.min(current, totalPages)
+    : current;
+  const rows =
+    effectivePage === current
+      ? items
+      : await prisma.prescription.findMany({
+          where,
+          orderBy: { createdAt: "asc" },
+          skip: (effectivePage - 1) * size,
+          take: size,
+          select: {
+            id: true,
+            filename: true,
+            status: true,
+            reviewNotes: true,
+            sizeBytes: true,
+            mimeType: true,
+            createdAt: true,
+            orderId: true,
+            customer: { select: { name: true, email: true } },
+            order: { select: { orderNumber: true, contactName: true, contactPhone: true } },
+          },
+        });
+  return {
+    items: rows,
+    total,
+    page: effectivePage,
+    pageSize: size,
+    totalPages,
+  };
 }

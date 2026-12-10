@@ -26,10 +26,22 @@ const TONE: Record<string, "green" | "amber" | "red" | "gray"> = {
 export default async function AdminPrescriptionsPage({
   searchParams,
 }: {
-  searchParams?: { status?: string };
+  searchParams?: { status?: string; page?: string };
 }) {
   const status = searchParams?.status || undefined;
-  const prescriptions = await adminListPrescriptions(status);
+  const page = Math.max(Number.parseInt(searchParams?.page ?? "1", 10) || 1, 1);
+  const result = await adminListPrescriptions(status, page, 50);
+  const prescriptions = result.items;
+
+  const query = (value: string, patch: Record<string, string | undefined>) => {
+    const params = new URLSearchParams();
+    const merged = { status: searchParams?.status, page: searchParams?.page, ...patch };
+    for (const [key, val] of Object.entries(merged)) {
+      if (val) params.set(key, val);
+    }
+    const qs = params.toString();
+    return value + (qs ? `?${qs}` : "");
+  };
 
   return (
     <div className="space-y-6">
@@ -179,6 +191,30 @@ export default async function AdminPrescriptionsPage({
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {result.totalPages > 1 && (
+        <div className="flex items-center justify-center gap-2">
+          {result.page > 1 && (
+            <Link
+              href={query("/admin/shop/prescriptions", { page: String(result.page - 1) })}
+              className="px-4 py-2 rounded-full bg-white border border-black/5 text-xs font-bold"
+            >
+              ← Prev
+            </Link>
+          )}
+          <span className="text-xs text-[#6F7770]">
+            Page {result.page} of {result.totalPages} ({result.total} total)
+          </span>
+          {result.page < result.totalPages && (
+            <Link
+              href={query("/admin/shop/prescriptions", { page: String(result.page + 1) })}
+              className="px-4 py-2 rounded-full bg-white border border-black/5 text-xs font-bold"
+            >
+              Next →
+            </Link>
+          )}
         </div>
       )}
     </div>
