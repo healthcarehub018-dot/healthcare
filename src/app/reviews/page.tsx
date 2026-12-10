@@ -25,7 +25,7 @@ export default async function ReviewsPage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-[#F8F9F6] text-[#242824] flex flex-col font-sans">
+    <main className="min-h-screen bg-[#F8F9F6] text-[#242824] flex flex-col font-sans">
       <Header
         navItems={headerNav.map((n) => ({ label: n.label, href: n.href }))}
         siteName={settings.site_name}
@@ -34,7 +34,7 @@ export default async function ReviewsPage() {
 
       <div className="bg-[#104D38] text-white py-20 sm:py-28 text-center">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <span className="text-xs font-bold tracking-widest uppercase text-[#779B7C] block mb-3">
+          <span className="text-xs font-bold tracking-widest uppercase text-[#A7D9AE] block mb-3">
             VERIFIED EXPERIENCES
           </span>
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight mb-6">
@@ -68,7 +68,7 @@ export default async function ReviewsPage() {
                     )}
                   </div>
 
-                  <Quote className="w-8 h-8 text-[#779B7C]/30 mb-3" />
+                  <Quote className="w-8 h-8 text-[#5C775F]/30 mb-3" />
                   <p className="text-base text-[#242824] leading-relaxed italic mb-8">
                     "{t.quote}"
                   </p>
@@ -89,9 +89,9 @@ export default async function ReviewsPage() {
                     </div>
                   )}
                   <div>
-                    <h4 className="text-sm font-bold text-[#242824]">{t.name}</h4>
-                    <div className="flex items-center gap-1 text-xs text-[#6F7770]">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#779B7C]" />
+                    <h2 className="text-sm font-bold text-[#242824]">{t.name}</h2>
+                    <div className="flex items-center gap-1 text-xs text-[#6A716B]">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#5C775F]" />
                       <span>{t.roleOrLocation || "Verified Patient"}</span>
                     </div>
                   </div>
@@ -100,7 +100,7 @@ export default async function ReviewsPage() {
             ))}
           </div>
 
-          <div className="mt-14 p-6 rounded-2xl bg-white border border-black/5 text-center max-w-2xl mx-auto text-xs text-[#6F7770]">
+          <div className="mt-14 p-6 rounded-2xl bg-white border border-black/5 text-center max-w-2xl mx-auto text-xs text-[#6A716B]">
             All published reviews are gathered from consented members. To maintain medical privacy, patient surnames and identifiers may be shortened. Clinical outcomes vary by individual physiology and adherence.
           </div>
         </div>
@@ -108,6 +108,6 @@ export default async function ReviewsPage() {
 
       <FinalCTA />
       <Footer settings={settings} footerNav={footerNav.map((n) => ({ label: n.label, href: n.href }))} />
-    </div>
+    </main>
   );
 }

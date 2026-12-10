@@ -61,7 +61,7 @@ export default async function WeightLossPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#F8F9F6] text-[#242824] flex flex-col font-sans">
+    <main className="min-h-screen bg-[#F8F9F6] text-[#242824] flex flex-col font-sans">
       {/* WL01 & WL02: Navigation & Top Banner */}
       <Header
         navItems={headerNav.map((n) => ({ label: n.label, href: n.href }))}
@@ -83,16 +83,16 @@ export default async function WeightLossPage() {
             {/* Left Content */}
             <div className="lg:col-span-7 flex flex-col items-start">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E9F1E8] text-[#104D38] text-xs font-bold uppercase tracking-wider mb-6">
-                <ShieldCheck className="w-4 h-4 text-[#779B7C]" />
+                <ShieldCheck className="w-4 h-4 text-[#5C775F]" />
                 <span>Evidence-Informed Metabolic Care</span>
               </div>
 
               <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-[#242824] leading-[1.08] mb-6">
                 A more personal approach to{" "}
-                <span className="text-[#779B7C]">weight management.</span>
+                <span className="text-[#5C775F]">weight management.</span>
               </h1>
 
-              <p className="text-lg sm:text-xl text-[#6F7770] leading-relaxed mb-8 max-w-xl">
+              <p className="text-lg sm:text-xl text-[#6A716B] leading-relaxed mb-8 max-w-xl">
                 Explore guided weight-management options, licensed clinical consultations, and transparent ongoing support designed for your actual lifestyle.
               </p>
 
@@ -132,7 +132,7 @@ export default async function WeightLossPage() {
                 </Link>
               </div>
 
-              <p className="text-xs text-[#6F7770] mt-4">
+              <p className="text-xs text-[#6A716B] mt-4">
                 Clinical suitability determined by licensed healthcare clinicians. Individual responses vary.
               </p>
             </div>
@@ -188,7 +188,7 @@ export default async function WeightLossPage() {
                 </div>
                 <div>
                   <p className="text-xs font-bold text-[#242824]">98.4% Member Satisfaction</p>
-                  <p className="text-[10px] text-[#6F7770]">Over 1,200+ patient reviews</p>
+                  <p className="text-[10px] text-[#6A716B]">Over 1,200+ patient reviews</p>
                 </div>
               </div>
             </div>
@@ -201,19 +201,19 @@ export default async function WeightLossPage() {
         <div className="max-w-medvi mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-around gap-6 text-xs sm:text-sm font-semibold text-[#E9F1E8]">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#779B7C]" />
+              <ShieldCheck className="w-4 h-4 text-[#A7D9AE]" />
               <span>100% Board-Certified Telehealth Clinicians</span>
             </div>
             <div className="flex items-center gap-2">
-              <Scale className="w-4 h-4 text-[#779B7C]" />
+              <Scale className="w-4 h-4 text-[#A7D9AE]" />
               <span>Evidence-Informed Clinical Protocols</span>
             </div>
             <div className="flex items-center gap-2">
-              <Heart className="w-4 h-4 text-[#779B7C]" />
+              <Heart className="w-4 h-4 text-[#A7D9AE]" />
               <span>Continuous Nutritional Guidance</span>
             </div>
             <div className="flex items-center gap-2">
-              <Activity className="w-4 h-4 text-[#779B7C]" />
+              <Activity className="w-4 h-4 text-[#A7D9AE]" />
               <span>Transparent Month-to-Month Memberships</span>
             </div>
           </div>
@@ -224,13 +224,13 @@ export default async function WeightLossPage() {
       <section className="py-20 sm:py-28 bg-[#F8F9F6] border-b border-black/5">
         <div className="max-w-medvi mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs sm:text-sm font-bold tracking-widest uppercase text-[#779B7C] block mb-3">
+            <span className="text-xs sm:text-sm font-bold tracking-widest uppercase text-[#5C775F] block mb-3">
               TAILORED CARE PLANS
             </span>
             <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#242824] leading-tight mb-4">
               Explore Guided Weight Programs
             </h2>
-            <p className="text-base sm:text-lg text-[#6F7770]">
+            <p className="text-base sm:text-lg text-[#6A716B]">
               Every membership unites licensed medical provider evaluations, continuous care coordination, and registered dietitian guidance.
             </p>
           </div>
@@ -250,7 +250,7 @@ export default async function WeightLossPage() {
       <section className="py-16 sm:py-24 bg-[#175840] text-white">
         <div className="max-w-medvi mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-14">
-            <span className="text-xs font-bold tracking-widest uppercase text-[#779B7C] block mb-2">
+            <span className="text-xs font-bold tracking-widest uppercase text-[#A7D9AE] block mb-2">
               CLINICAL BENCHMARKS
             </span>
             <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
@@ -261,14 +261,14 @@ export default async function WeightLossPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             {metrics.map((m) => (
               <div key={m.id} className="p-6 rounded-2xl bg-white/5 border border-white/10">
-                <span className="text-4xl sm:text-5xl font-extrabold text-[#779B7C] block mb-2">
+                <span className="text-4xl sm:text-5xl font-extrabold text-[#A7D9AE] block mb-2">
                   {m.value}
                 </span>
-                <h4 className="text-sm sm:text-base font-semibold text-white mb-1">
+                <h3 className="text-sm sm:text-base font-semibold text-white mb-1">
                   {m.label}
-                </h4>
+                </h3>
                 {m.source && (
-                  <p className="text-xs text-white/50">{m.source}</p>
+                  <p className="text-xs text-white/75">{m.source}</p>
                 )}
               </div>
             ))}
@@ -280,13 +280,13 @@ export default async function WeightLossPage() {
       <section id="how-it-works" className="py-20 sm:py-28 bg-[#F8F9F6] border-b border-black/5">
         <div className="max-w-medvi mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-16">
-            <span className="text-xs sm:text-sm font-bold tracking-widest uppercase text-[#779B7C] block mb-3">
+            <span className="text-xs sm:text-sm font-bold tracking-widest uppercase text-[#5C775F] block mb-3">
               YOUR JOURNEY
             </span>
             <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#242824] mb-4">
               How the Care Process Works
             </h2>
-            <p className="text-base sm:text-lg text-[#6F7770]">
+            <p className="text-base sm:text-lg text-[#6A716B]">
               From digital intake to continuous clinical support in three transparent steps.
             </p>
           </div>
@@ -320,7 +320,7 @@ export default async function WeightLossPage() {
                 >
                   <div>
                     <div className="flex items-center justify-between mb-8">
-                      <span className="text-4xl font-extrabold text-[#779B7C]/40">
+                      <span className="text-4xl font-extrabold text-[#5C775F]/80">
                         {s.step}
                       </span>
                       <div className="w-12 h-12 rounded-2xl bg-[#E9F1E8] text-[#104D38] flex items-center justify-center">
@@ -330,7 +330,7 @@ export default async function WeightLossPage() {
                     <h3 className="text-xl font-bold text-[#242824] mb-3">
                       {s.title}
                     </h3>
-                    <p className="text-sm sm:text-base text-[#6F7770] leading-relaxed">
+                    <p className="text-sm sm:text-base text-[#6A716B] leading-relaxed">
                       {s.desc}
                     </p>
                   </div>
@@ -363,6 +363,6 @@ export default async function WeightLossPage() {
         settings={settings}
         footerNav={footerNav.map((n) => ({ label: n.label, href: n.href }))}
       />
-    </div>
+    </main>
   );
 }

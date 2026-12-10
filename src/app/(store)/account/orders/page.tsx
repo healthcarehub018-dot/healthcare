@@ -59,7 +59,7 @@ export default async function AccountOrdersPage() {
                     <Badge tone="gray">{order.status}</Badge>
                     <Badge tone="sand">{order.paymentStatus}</Badge>
                   </div>
-                  <p className="text-xs text-[#6F7770]">
+                  <p className="text-xs text-[#6A716B]">
                     Placed on {new Date(order.createdAt).toLocaleDateString()} · {order.itemCount}{" "}
                     item(s)
                   </p>

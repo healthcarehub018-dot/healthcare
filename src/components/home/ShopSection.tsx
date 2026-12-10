@@ -94,7 +94,7 @@ export async function ShopSection() {
                 />
               </span>
             </h2>
-            <p className="mt-4 text-base text-[#6F7770] leading-relaxed max-w-2xl">
+            <p className="mt-4 text-base text-[#6A716B] leading-relaxed max-w-2xl">
               Order chef-prepared, calorie-counted meals and pharmacist-checked
               essentials in one cart — the same care team, one checkout.
             </p>
@@ -208,7 +208,7 @@ export async function ShopSection() {
               <ShoppingBag className="w-6 h-6" />
             </div>
             <h3 className="text-xl font-bold text-[#242824]">Shop coming soon</h3>
-            <p className="text-sm text-[#6F7770] mt-2 max-w-sm mx-auto">
+            <p className="text-sm text-[#6A716B] mt-2 max-w-sm mx-auto">
               Fresh meals and pharmacy essentials are on the way. Check back shortly.
             </p>
             <Link

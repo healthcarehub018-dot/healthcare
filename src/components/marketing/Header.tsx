@@ -146,7 +146,7 @@ export function Header({
               href={ctaHref}
               className={`px-6 py-2.5 rounded-full text-sm font-semibold transition-all shadow-sm flex items-center gap-2 ${
                 isLightText || isScrolled
-                  ? "bg-[#779B7C] text-white hover:bg-[#688A6D] hover:shadow-md"
+                  ? "bg-[#5C775F] text-white hover:bg-[#4E6853] hover:shadow-md"
                   : "bg-[#104D38] text-white hover:bg-[#175840] hover:shadow-md"
               }`}
             >
@@ -223,13 +223,13 @@ export function Header({
               <Link
                 href={ctaHref}
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full py-3.5 px-4 rounded-full bg-[#779B7C] hover:bg-[#688A6D] text-white font-semibold text-center flex items-center justify-center gap-2 shadow-lg"
+                className="w-full py-3.5 px-4 rounded-full bg-[#5C775F] hover:bg-[#4E6853] text-white font-semibold text-center flex items-center justify-center gap-2 shadow-lg"
               >
                 <span>{ctaLabel}</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <div className="flex items-center justify-center gap-1.5 text-xs text-white/60 pt-2">
-                <ShieldCheck className="w-4 h-4 text-[#779B7C]" />
+                <ShieldCheck className="w-4 h-4 text-[#5C775F]" />
                 <span>Confidential Healthcare Inquiry</span>
               </div>
             </div>

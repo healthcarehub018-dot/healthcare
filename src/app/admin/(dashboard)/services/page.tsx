@@ -16,13 +16,13 @@ export default async function AdminServicesPage() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/5">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
             CLINICAL PORTFOLIO
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight">
             Services & Specialty Care
           </h1>
-          <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
             Configure clinical categories, landing sections, hero media, and program associations.
           </p>
         </div>
@@ -36,7 +36,7 @@ export default async function AdminServicesPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F8F9F6] text-[#6F7770] uppercase font-bold border-b border-black/5">
+            <thead className="bg-[#F8F9F6] text-[#6A716B] uppercase font-bold border-b border-black/5">
               <tr>
                 <th className="py-3 px-6">Service Title</th>
                 <th className="py-3 px-6">Slug</th>
@@ -58,10 +58,10 @@ export default async function AdminServicesPage() {
                     )}
                     <div>
                       <span className="block">{s.title}</span>
-                      <span className="text-[10px] text-[#6F7770] font-normal">{s.eyebrow}</span>
+                      <span className="text-[10px] text-[#6A716B] font-normal">{s.eyebrow}</span>
                     </div>
                   </td>
-                  <td className="py-4 px-6 font-mono text-[#6F7770]">{s.slug}</td>
+                  <td className="py-4 px-6 font-mono text-[#6A716B]">{s.slug}</td>
                   <td className="py-4 px-6">
                     <span
                       className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
@@ -120,7 +120,7 @@ export default async function AdminServicesPage() {
           </div>
           <div>
             <h3 className="text-lg font-bold text-[#242824]">Add New Clinical Service</h3>
-            <p className="text-xs text-[#6F7770]">Expand the clinic with a new category</p>
+            <p className="text-xs text-[#6A716B]">Expand the clinic with a new category</p>
           </div>
         </div>
 

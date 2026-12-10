@@ -74,13 +74,13 @@ export function TestimonialsCarousel({
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16">
           <div className="max-w-2xl">
-            <span className="text-xs sm:text-sm font-bold tracking-widest uppercase text-[#779B7C] block mb-3">
+            <span className="text-xs sm:text-sm font-bold tracking-widest uppercase text-[#5C775F] block mb-3">
               MEMBER VOICES
             </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#242824] leading-tight">
               {heading}
             </h2>
-            <p className="text-base sm:text-lg text-[#6F7770] mt-3">
+            <p className="text-base sm:text-lg text-[#6A716B] mt-3">
               {subheading}
             </p>
           </div>
@@ -130,7 +130,7 @@ export function TestimonialsCarousel({
                     )}
                   </div>
 
-                  <Quote className="w-8 h-8 text-[#779B7C]/40 mb-3" />
+                  <Quote className="w-8 h-8 text-[#5C775F]/40 mb-3" />
 
                   <p className="text-base text-[#242824] leading-relaxed italic mb-8">
                     "{t.quote}"
@@ -153,9 +153,9 @@ export function TestimonialsCarousel({
                     </div>
                   )}
                   <div>
-                    <h4 className="text-sm font-bold text-[#242824]">{t.name}</h4>
-                    <div className="flex items-center gap-1 text-xs text-[#6F7770]">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#779B7C]" />
+                    <h3 className="text-sm font-bold text-[#242824]">{t.name}</h3>
+                    <div className="flex items-center gap-1 text-xs text-[#6A716B]">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#5C775F]" />
                       <span>{t.roleOrLocation || "Verified Patient"}</span>
                     </div>
                   </div>
@@ -166,7 +166,7 @@ export function TestimonialsCarousel({
         </div>
 
         {/* Transparency note */}
-        <p className="text-center text-xs text-[#6F7770] mt-10">
+        <p className="text-center text-xs text-[#6A716B] mt-10">
           Individual outcomes vary based on personal health profile, adherence, and physician evaluation. Patient experiences reflect authentic testimonials obtained with consent.
         </p>
       </div>

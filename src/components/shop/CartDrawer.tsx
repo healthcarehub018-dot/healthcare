@@ -94,7 +94,7 @@ export function CartDrawer() {
             <ShoppingBag className="w-5 h-5 text-[#104D38]" />
             Your Cart
             {cart && (
-              <span className="text-xs font-bold text-[#6F7770] tabular-nums">
+              <span className="text-xs font-bold text-[#6A716B] tabular-nums">
                 ({cart.totals.itemCount} item{cart.totals.itemCount === 1 ? "" : "s"})
               </span>
             )}
@@ -135,7 +135,7 @@ export function CartDrawer() {
               </div>
               <div>
                 <p className="font-semibold text-[#242824]">Your cart is empty</p>
-                <p className="text-sm text-[#6F7770] mt-1">
+                <p className="text-sm text-[#6A716B] mt-1">
                   Add meals or pharmacy essentials to get started.
                 </p>
               </div>
@@ -183,7 +183,7 @@ export function CartDrawer() {
                       type="button"
                       disabled={isPendingLine}
                       onClick={() => handleRemove(item.itemType, item.itemId)}
-                      className="p-1.5 -mt-1 -mr-1 text-[#6F7770] hover:text-red-700 disabled:opacity-40 shrink-0"
+                      className="p-1.5 -mt-1 -mr-1 text-[#6A716B] hover:text-red-700 disabled:opacity-40 shrink-0"
                       aria-label={`Remove ${item.name}`}
                       title={isPendingLine ? "Adding…" : "Remove item"}
                     >
@@ -234,7 +234,7 @@ export function CartDrawer() {
         {/* Footer */}
         <div className="border-t border-black/5 bg-white px-5 py-4 space-y-3">
           <div className="flex items-center justify-between text-sm">
-            <span className="text-[#6F7770]">
+            <span className="text-[#6A716B]">
               Subtotal ({cart?.totals.itemCount ?? 0} item
               {(cart?.totals.itemCount ?? 0) === 1 ? "" : "s"})
             </span>
@@ -243,7 +243,7 @@ export function CartDrawer() {
               className="font-semibold text-[#242824]"
             />
           </div>
-          <p className="text-xs text-[#6F7770]">
+          <p className="text-xs text-[#6A716B]">
             Delivery fee is calculated at checkout based on your PIN code.
           </p>
 
@@ -269,7 +269,7 @@ export function CartDrawer() {
           <Link
             href="/cart"
             onClick={closeCart}
-            className="w-full block text-center text-xs font-semibold text-[#6F7770] hover:text-[#104D38] py-1"
+            className="w-full block text-center text-xs font-semibold text-[#6A716B] hover:text-[#104D38] py-1"
           >
             View full cart
             <span className="sr-only"> (opens the cart page)</span>

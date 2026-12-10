@@ -124,9 +124,9 @@ export function FeatureSection({
               />
             </div>
 
-            <h4 className="mt-10 text-[22px] font-semibold leading-[32px] tracking-[-0.44px] text-ink lg:mt-12">
+            <h2 className="mt-10 text-[22px] font-semibold leading-[32px] tracking-[-0.44px] text-ink lg:mt-12">
               {listTitle}
-            </h4>
+            </h2>
 
             <ul className="mt-5 space-y-[13px]">
               {benefits.map((benefit) => (

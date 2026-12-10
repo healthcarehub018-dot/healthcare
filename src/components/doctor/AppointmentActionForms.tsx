@@ -70,7 +70,7 @@ export function AppointmentStatusForm({
 
   if (allowed.length === 0) {
     return (
-      <p className="text-xs text-[#6F7770]">
+      <p className="text-xs text-[#6A716B]">
         This appointment is {APPOINTMENT_STATUS_LABELS[currentStatus as keyof typeof APPOINTMENT_STATUS_LABELS] ?? currentStatus.toLowerCase()} and cannot be changed.
       </p>
     );

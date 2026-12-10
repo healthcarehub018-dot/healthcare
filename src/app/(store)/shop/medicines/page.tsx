@@ -137,7 +137,7 @@ export default async function MedicinesPage({
         </div>
 
         <div className="flex items-center gap-2 pb-1 mb-8">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#6F7770] shrink-0 pr-1">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#6A716B] shrink-0 pr-1">
             Type
           </span>
           <FilterPill active={!searchParams.rx} href={buildHref(searchParams, { rx: "", page: "1" })}>
@@ -160,7 +160,7 @@ export default async function MedicinesPage({
           />
         ) : (
           <>
-            <p className="text-sm text-[#6F7770] mb-5" aria-live="polite">
+            <p className="text-sm text-[#6A716B] mb-5" aria-live="polite">
               {products.total} product{products.total === 1 ? "" : "s"}
               {searchParams.q ? ` for “${searchParams.q}”` : ""}
             </p>
@@ -217,7 +217,7 @@ export default async function MedicinesPage({
 
         <div className="mt-12 rounded-3xl bg-white border border-black/5 p-6 sm:p-8">
           <h2 className="font-bold text-[#242824]">How pharmacy ordering works</h2>
-          <ol className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm text-[#6F7770]">
+          <ol className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm text-[#6A716B]">
             <li className="rounded-2xl bg-[#F8F9F6] p-4">
               <span className="block text-[10px] font-bold tracking-widest uppercase text-[#104D38] mb-1.5">
                 Step 1

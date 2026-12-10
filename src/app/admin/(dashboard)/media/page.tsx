@@ -14,13 +14,13 @@ export default async function AdminMediaPage() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/5">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
             VISUAL ASSETS
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight">
             Media Library
           </h1>
-          <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
             Store and manage medical photography, product stills, lifestyle portraits, and banners.
           </p>
         </div>
@@ -45,7 +45,7 @@ export default async function AdminMediaPage() {
               <p className="font-bold text-[#242824] truncate" title={asset.filename}>
                 {asset.filename}
               </p>
-              <p className="text-[#6F7770] text-[10px]">
+              <p className="text-[#6A716B] text-[10px]">
                 {Math.round(asset.sizeBytes / 1024)} KB • {asset.mimeType}
               </p>
 
@@ -80,7 +80,7 @@ export default async function AdminMediaPage() {
         ))}
 
         {media.length === 0 && (
-          <div className="col-span-full py-16 bg-white rounded-2xl border border-black/5 text-center text-[#6F7770] text-xs">
+          <div className="col-span-full py-16 bg-white rounded-2xl border border-black/5 text-center text-[#6A716B] text-xs">
             No media assets in library yet. Add your first clinical photo below.
           </div>
         )}
@@ -94,7 +94,7 @@ export default async function AdminMediaPage() {
           </div>
           <div>
             <h3 className="text-lg font-bold text-[#242824]">Register Media Asset</h3>
-            <p className="text-xs text-[#6F7770]">Add an optimized image URL to the library</p>
+            <p className="text-xs text-[#6A716B]">Add an optimized image URL to the library</p>
           </div>
         </div>
 

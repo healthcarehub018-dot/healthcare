@@ -61,7 +61,7 @@ export default async function AccountPrescriptionsPage() {
                     {rx.status}
                   </Badge>
                 </div>
-                <p className="text-xs text-[#6F7770]">
+                <p className="text-xs text-[#6A716B]">
                   Uploaded {new Date(rx.createdAt).toLocaleString()}
                 </p>
                 {rx.reviewNotes && (

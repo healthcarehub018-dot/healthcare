@@ -90,8 +90,8 @@ export function HomeHeader({
       />
 
       <aside
-        className={`fixed inset-y-0 right-0 z-[61] flex w-full max-w-[400px] flex-col bg-white shadow-2xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          open ? "translate-x-0" : "translate-x-full"
+        className={`fixed inset-y-0 right-0 z-[61] flex w-full max-w-[400px] flex-col bg-white shadow-2xl transition-[transform,visibility] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          open ? "translate-x-0" : "translate-x-full invisible"
         }`}
         aria-hidden={!open}
         aria-label="Main menu"

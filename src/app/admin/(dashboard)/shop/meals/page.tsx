@@ -25,17 +25,17 @@ export default async function AdminMealsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/5">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
             STOREFRONT
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight flex items-center gap-3">
             <UtensilsCrossed className="w-6 h-6 text-[#104D38]" /> Meals
           </h1>
-          <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
             {meals.length} meal{meals.length === 1 ? "" : "s"} in the catalogue.
           </p>
         </div>
-        <span className="text-xs text-[#6F7770] max-w-xs">
+        <span className="text-xs text-[#6A716B] max-w-xs">
           Full meal editing lives in the catalogue seed / database for now;
           toggle visibility and availability here.
         </span>
@@ -45,7 +45,7 @@ export default async function AdminMealsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-[10px] font-bold uppercase tracking-wider text-[#6F7770] border-b border-black/5">
+              <tr className="text-left text-[10px] font-bold uppercase tracking-wider text-[#6A716B] border-b border-black/5">
                 <th className="px-5 py-3.5">Meal</th>
                 <th className="px-5 py-3.5">Category</th>
                 <th className="px-5 py-3.5 text-right">Price</th>
@@ -67,7 +67,7 @@ export default async function AdminMealsPage() {
                       </div>
                       <div className="min-w-0">
                         <p className="font-bold text-[#242824] truncate">{meal.name}</p>
-                        <p className="text-xs text-[#6F7770]">
+                        <p className="text-xs text-[#6A716B]">
                           /shop/meals/{meal.slug}
                           {meal.featured && (
                             <Badge tone="sand" className="ml-2">
@@ -78,7 +78,7 @@ export default async function AdminMealsPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-5 py-4 text-[#6F7770]">
+                  <td className="px-5 py-4 text-[#6A716B]">
                     {meal.category?.name ?? "—"}
                   </td>
                   <td className="px-5 py-4 text-right">
@@ -113,7 +113,7 @@ export default async function AdminMealsPage() {
                       <Link
                         href={`/shop/meals/${meal.slug}`}
                         target="_blank"
-                        className="p-2 rounded-full hover:bg-[#E9F1E8] text-[#6F7770] hover:text-[#104D38]"
+                        className="p-2 rounded-full hover:bg-[#E9F1E8] text-[#6A716B] hover:text-[#104D38]"
                         title="View on storefront"
                       >
                         <Eye className="w-4 h-4" />

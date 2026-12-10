@@ -46,7 +46,7 @@ export default async function MealDetailPage({
 
   return (
     <div className="max-w-medvi mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
-      <nav className="text-xs font-medium text-[#6F7770] flex items-center gap-2">
+      <nav className="text-xs font-medium text-[#6A716B] flex items-center gap-2">
         <Link href="/shop" className="hover:text-[#104D38]">Shop</Link>
         <span>/</span>
         <Link href="/shop/meals" className="hover:text-[#104D38]">Meals</Link>
@@ -75,7 +75,7 @@ export default async function MealDetailPage({
           </h1>
 
           {meal.servingSize && (
-            <p className="text-sm text-[#6F7770]">Serving: {meal.servingSize}</p>
+            <p className="text-sm text-[#6A716B]">Serving: {meal.servingSize}</p>
           )}
 
           <div className="pt-2">
@@ -86,19 +86,19 @@ export default async function MealDetailPage({
             <div className="grid grid-cols-4 gap-3 bg-white rounded-2xl p-4 border border-black/5">
               <div className="text-center">
                 <div className="text-lg font-semibold text-[#104D38]">{meal.calories ?? "—"}</div>
-                <div className="text-[11px] uppercase tracking-wider text-[#6F7770]">Calories</div>
+                <div className="text-[11px] uppercase tracking-wider text-[#6A716B]">Calories</div>
               </div>
               <div className="text-center">
                 <div className="text-lg font-semibold text-[#242824]">{meal.proteinG ? `${meal.proteinG}g` : "—"}</div>
-                <div className="text-[11px] uppercase tracking-wider text-[#6F7770]">Protein</div>
+                <div className="text-[11px] uppercase tracking-wider text-[#6A716B]">Protein</div>
               </div>
               <div className="text-center">
                 <div className="text-lg font-semibold text-[#242824]">{meal.carbsG ? `${meal.carbsG}g` : "—"}</div>
-                <div className="text-[11px] uppercase tracking-wider text-[#6F7770]">Carbs</div>
+                <div className="text-[11px] uppercase tracking-wider text-[#6A716B]">Carbs</div>
               </div>
               <div className="text-center">
                 <div className="text-lg font-semibold text-[#242824]">{meal.fatG ? `${meal.fatG}g` : "—"}</div>
-                <div className="text-[11px] uppercase tracking-wider text-[#6F7770]">Fats</div>
+                <div className="text-[11px] uppercase tracking-wider text-[#6A716B]">Fats</div>
               </div>
             </div>
           )}
@@ -133,7 +133,7 @@ export default async function MealDetailPage({
               <h2 className="text-sm font-semibold uppercase tracking-wider text-[#104D38]">
                 Ingredients
               </h2>
-              <p className="text-sm text-[#6F7770]">{ingredients.join(", ")}</p>
+              <p className="text-sm text-[#6A716B]">{ingredients.join(", ")}</p>
             </div>
           )}
 

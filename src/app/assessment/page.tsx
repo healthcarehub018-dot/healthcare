@@ -142,13 +142,13 @@ function AssessmentWizardContent() {
       {/* Progress Bar & Header */}
       <div className="mb-10 text-center">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E9F1E8] text-[#104D38] text-xs font-bold uppercase tracking-wider mb-3">
-          <ShieldCheck className="w-3.5 h-3.5 text-[#779B7C]" />
+          <ShieldCheck className="w-3.5 h-3.5 text-[#5C775F]" />
           <span>Non-Clinical Care Intake</span>
         </div>
         <h1 className="text-2xl sm:text-4xl font-extrabold text-[#242824] tracking-tight mb-2">
           Personalized Health Intake
         </h1>
-        <p className="text-sm text-[#6F7770]">
+        <p className="text-sm text-[#6A716B]">
           Step {step} of {totalSteps}
         </p>
 
@@ -177,7 +177,7 @@ function AssessmentWizardContent() {
               <h2 className="text-xl sm:text-2xl font-bold text-[#242824] mb-2">
                 What would you like support with?
               </h2>
-              <p className="text-sm text-[#6F7770]">
+              <p className="text-sm text-[#6A716B]">
                 Choose the primary health category you would like to explore.
               </p>
             </div>
@@ -217,7 +217,7 @@ function AssessmentWizardContent() {
                     </div>
                     <div>
                       <h3 className="font-bold text-sm text-[#242824] mb-0.5">{opt.title}</h3>
-                      <p className="text-xs text-[#6F7770]">{opt.desc}</p>
+                      <p className="text-xs text-[#6A716B]">{opt.desc}</p>
                     </div>
                   </button>
                 );
@@ -233,7 +233,7 @@ function AssessmentWizardContent() {
               <h2 className="text-xl sm:text-2xl font-bold text-[#242824] mb-2">
                 What is your main priority?
               </h2>
-              <p className="text-sm text-[#6F7770]">
+              <p className="text-sm text-[#6A716B]">
                 Let us know what outcome or guidance matters most to you right now.
               </p>
             </div>
@@ -276,7 +276,7 @@ function AssessmentWizardContent() {
               <h2 className="text-xl sm:text-2xl font-bold text-[#242824] mb-2">
                 How would you prefer our care team to follow up?
               </h2>
-              <p className="text-sm text-[#6F7770]">
+              <p className="text-sm text-[#6A716B]">
                 We respect your time and privacy.
               </p>
             </div>
@@ -300,7 +300,7 @@ function AssessmentWizardContent() {
                     }`}
                   >
                     <span className="font-bold text-sm text-[#242824] mb-1">{c.label}</span>
-                    <p className="text-xs text-[#6F7770]">{c.desc}</p>
+                    <p className="text-xs text-[#6A716B]">{c.desc}</p>
                   </button>
                 );
               })}
@@ -315,7 +315,7 @@ function AssessmentWizardContent() {
               <h2 className="text-xl sm:text-2xl font-bold text-[#242824] mb-2">
                 Your Contact Information
               </h2>
-              <p className="text-sm text-[#6F7770]">
+              <p className="text-sm text-[#6A716B]">
                 We use this information solely to coordinate your care review.
               </p>
             </div>
@@ -387,7 +387,7 @@ function AssessmentWizardContent() {
               <h2 className="text-xl sm:text-2xl font-bold text-[#242824] mb-2">
                 Any specific questions for the care team?
               </h2>
-              <p className="text-sm text-[#6F7770]">
+              <p className="text-sm text-[#6A716B]">
                 Optional: Share anything specific about your schedule, past experience, or goals.
               </p>
             </div>
@@ -411,30 +411,30 @@ function AssessmentWizardContent() {
               <h2 className="text-xl sm:text-2xl font-bold text-[#242824] mb-2">
                 Review & Confirm Consent
               </h2>
-              <p className="text-sm text-[#6F7770]">
+              <p className="text-sm text-[#6A716B]">
                 Please review your selected inquiry before final transmission to our clinical desk.
               </p>
             </div>
 
             <div className="p-5 rounded-2xl bg-[#F8F9F6] border border-black/5 space-y-3 text-sm">
               <div className="flex justify-between py-1 border-b border-black/5">
-                <span className="text-[#6F7770]">Interest:</span>
+                <span className="text-[#6A716B]">Interest:</span>
                 <span className="font-bold text-[#242824]">{formData.areaOfInterest}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-black/5">
-                <span className="text-[#6F7770]">Goal:</span>
+                <span className="text-[#6A716B]">Goal:</span>
                 <span className="font-bold text-[#242824] text-right max-w-xs">{formData.mainGoal}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-black/5">
-                <span className="text-[#6F7770]">Name:</span>
+                <span className="text-[#6A716B]">Name:</span>
                 <span className="font-bold text-[#242824]">{formData.firstName} {formData.lastName}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-black/5">
-                <span className="text-[#6F7770]">Email:</span>
+                <span className="text-[#6A716B]">Email:</span>
                 <span className="font-bold text-[#242824]">{formData.email}</span>
               </div>
               <div className="flex justify-between py-1">
-                <span className="text-[#6F7770]">Contact Preference:</span>
+                <span className="text-[#6A716B]">Contact Preference:</span>
                 <span className="font-bold text-[#242824] capitalize">{formData.preferredContact}</span>
               </div>
             </div>
@@ -498,12 +498,12 @@ function AssessmentWizardContent() {
 
 export default function AssessmentPage() {
   return (
-    <div className="min-h-screen bg-[#F8F9F6] text-[#242824] flex flex-col font-sans">
+    <main className="min-h-screen bg-[#F8F9F6] text-[#242824] flex flex-col font-sans">
       <Header transparentOnHero={false} />
-      <Suspense fallback={<div className="p-12 text-center text-[#6F7770]">Loading assessment...</div>}>
+      <Suspense fallback={<div className="p-12 text-center text-[#6A716B]">Loading assessment...</div>}>
         <AssessmentWizardContent />
       </Suspense>
       <Footer />
-    </div>
+    </main>
   );
 }

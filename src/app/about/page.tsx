@@ -24,7 +24,7 @@ export default async function AboutPage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-[#F8F9F6] text-[#242824] flex flex-col font-sans">
+    <main className="min-h-screen bg-[#F8F9F6] text-[#242824] flex flex-col font-sans">
       <Header
         navItems={headerNav.map((n) => ({ label: n.label, href: n.href }))}
         siteName={settings.site_name}
@@ -34,7 +34,7 @@ export default async function AboutPage() {
       {/* Hero */}
       <div className="bg-[#104D38] text-white py-20 sm:py-28">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="text-xs font-bold tracking-widest uppercase text-[#779B7C] block mb-3">
+          <span className="text-xs font-bold tracking-widest uppercase text-[#A7D9AE] block mb-3">
             OUR PURPOSE
           </span>
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight mb-6">
@@ -60,26 +60,26 @@ export default async function AboutPage() {
               />
             </div>
             <div className="lg:col-span-6">
-              <span className="text-xs font-bold tracking-widest uppercase text-[#779B7C] block mb-2">
+              <span className="text-xs font-bold tracking-widest uppercase text-[#5C775F] block mb-2">
                 FOUNDATIONAL PRINCIPLES
               </span>
               <h2 className="text-3xl sm:text-4xl font-bold text-[#242824] mb-6">
                 Redefining the telehealth standard.
               </h2>
-              <p className="text-base sm:text-lg text-[#6F7770] leading-relaxed mb-6">
+              <p className="text-base sm:text-lg text-[#6A716B] leading-relaxed mb-6">
                 Traditional healthcare is frequently fragmented, rushed, and reactive. Patients spend weeks waiting for brief ten-minute appointments that fail to address the root causes of metabolic friction, hormonal transitions, and chronic fatigue.
               </p>
-              <p className="text-base sm:text-lg text-[#6F7770] leading-relaxed mb-8">
+              <p className="text-base sm:text-lg text-[#6A716B] leading-relaxed mb-8">
                 At Suzzmed, our clinical protocols prioritize proactive wellness. We combine detailed biomarker evaluations with accessible digital communication, allowing you to partner with licensed physicians and registered dietitians continuously.
               </p>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-4 rounded-2xl bg-[#E9F1E8]">
-                  <h4 className="font-bold text-[#104D38] text-lg mb-1">Board-Certified</h4>
+                  <h3 className="font-bold text-[#104D38] text-lg mb-1">Board-Certified</h3>
                   <p className="text-xs text-[#242824]">Experienced clinicians licensed across state medical jurisdictions.</p>
                 </div>
                 <div className="p-4 rounded-2xl bg-[#E9F1E8]">
-                  <h4 className="font-bold text-[#104D38] text-lg mb-1">Whole-Life Care</h4>
+                  <h3 className="font-bold text-[#104D38] text-lg mb-1">Whole-Life Care</h3>
                   <p className="text-xs text-[#242824]">Metabolic, hormonal, nutritional, and restorative longevity protocols.</p>
                 </div>
               </div>
@@ -98,23 +98,23 @@ export default async function AboutPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="p-8 rounded-3xl bg-white/10 backdrop-blur-md border border-white/10">
-              <ShieldCheck className="w-8 h-8 text-[#779B7C] mb-4" />
+              <ShieldCheck className="w-8 h-8 text-[#5C775F] mb-4" />
               <h3 className="text-xl font-bold mb-2">Clinical Rigor</h3>
-              <p className="text-sm text-white/75 leading-relaxed">
+              <p className="text-sm text-white/80 leading-relaxed">
                 We never rush or rubber-stamp treatments. All prescriptions require thorough clinical evaluation by licensed medical providers.
               </p>
             </div>
             <div className="p-8 rounded-3xl bg-white/10 backdrop-blur-md border border-white/10">
-              <Award className="w-8 h-8 text-[#779B7C] mb-4" />
+              <Award className="w-8 h-8 text-[#5C775F] mb-4" />
               <h3 className="text-xl font-bold mb-2">Absolute Transparency</h3>
-              <p className="text-sm text-white/75 leading-relaxed">
+              <p className="text-sm text-white/80 leading-relaxed">
                 Clear ingredient disclosures, explicit medication sources, and honest discussions about realistic expectations and timelines.
               </p>
             </div>
             <div className="p-8 rounded-3xl bg-white/10 backdrop-blur-md border border-white/10">
-              <Heart className="w-8 h-8 text-[#779B7C] mb-4" />
+              <Heart className="w-8 h-8 text-[#5C775F] mb-4" />
               <h3 className="text-xl font-bold mb-2">Compassionate Guidance</h3>
-              <p className="text-sm text-white/75 leading-relaxed">
+              <p className="text-sm text-white/80 leading-relaxed">
                 Health is personal. Our care concierges and clinicians listen intently, creating supportive and judgment-free clinical experiences.
               </p>
             </div>
@@ -124,6 +124,6 @@ export default async function AboutPage() {
 
       <FinalCTA />
       <Footer settings={settings} footerNav={footerNav.map((n) => ({ label: n.label, href: n.href }))} />
-    </div>
+    </main>
   );
 }

@@ -28,7 +28,7 @@ export default function Error({
         <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">
           We hit a temporary problem
         </h1>
-        <p className="text-sm sm:text-base text-[#6F7770] leading-relaxed">
+        <p className="text-sm sm:text-base text-[#6A716B] leading-relaxed">
           Please try again — this is usually temporary. If it keeps happening, our team is
           happy to help.
         </p>

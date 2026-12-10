@@ -33,7 +33,7 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#104D38] flex items-center justify-center p-4">
+    <main className="min-h-screen bg-[#104D38] flex items-center justify-center p-4">
       <div className="max-w-md w-full bg-white rounded-3xl p-8 sm:p-10 shadow-2xl border border-white/10">
         {/* Brand Icon & Heading */}
         <div className="text-center mb-8">
@@ -43,7 +43,7 @@ export default function AdminLoginPage() {
           <h1 className="text-2xl font-bold text-[#242824] tracking-tight">
             Suzzmed Clinical Console
           </h1>
-          <p className="text-xs text-[#6F7770] mt-1">
+          <p className="text-xs text-[#6A716B] mt-1">
             Secure administrative and care coordination access
           </p>
         </div>
@@ -90,7 +90,8 @@ export default function AdminLoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-3.5 text-gray-400 hover:text-gray-600"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-1.5 top-1.5 p-2 text-gray-400 hover:text-gray-600"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -108,6 +109,6 @@ export default function AdminLoginPage() {
         </form>
 
       </div>
-    </div>
+    </main>
   );
 }

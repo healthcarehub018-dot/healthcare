@@ -37,7 +37,7 @@ export function CustomerAuthForm() {
             setError(null);
           }}
           className={`flex-1 py-2 rounded-full text-sm font-semibold transition-colors ${
-            mode === "login" ? "bg-[#104D38] text-white" : "text-[#6F7770]"
+            mode === "login" ? "bg-[#104D38] text-white" : "text-[#6A716B]"
           }`}
         >
           Sign In
@@ -49,7 +49,7 @@ export function CustomerAuthForm() {
             setError(null);
           }}
           className={`flex-1 py-2 rounded-full text-sm font-semibold transition-colors ${
-            mode === "register" ? "bg-[#104D38] text-white" : "text-[#6F7770]"
+            mode === "register" ? "bg-[#104D38] text-white" : "text-[#6A716B]"
           }`}
         >
           Create Account

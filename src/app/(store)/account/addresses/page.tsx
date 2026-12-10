@@ -49,14 +49,14 @@ export default async function AccountAddressesPage() {
                 <span className="font-semibold text-[#242824]">{addr.fullName}</span>
                 {addr.isDefault && <Badge tone="gray">Default</Badge>}
               </div>
-              <p className="text-sm text-[#6F7770]">
+              <p className="text-sm text-[#6A716B]">
                 {addr.line1}
                 {addr.line2 ? `, ${addr.line2}` : ""}
               </p>
-              <p className="text-sm text-[#6F7770]">
+              <p className="text-sm text-[#6A716B]">
                 {addr.city}, {addr.state} — {addr.pincode}
               </p>
-              <p className="text-xs text-[#6F7770]">Phone: {addr.phone}</p>
+              <p className="text-xs text-[#6A716B]">Phone: {addr.phone}</p>
               <form
                 action={async () => {
                   "use server";

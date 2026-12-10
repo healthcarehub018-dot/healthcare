@@ -47,13 +47,13 @@ export default async function AdminPrescriptionsPage({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/5">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
             STOREFRONT
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight flex items-center gap-3">
             <FileText className="w-6 h-6 text-[#104D38]" /> Prescriptions
           </h1>
-          <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
             Every prescription is reviewed by a human. Approving here is the only
             way an Rx order can be confirmed.
           </p>
@@ -100,7 +100,7 @@ export default async function AdminPrescriptionsPage({
               <div className="px-5 py-4 border-b border-black/5 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-[#242824] truncate">{rx.filename}</p>
-                  <p className="text-xs text-[#6F7770]">
+                  <p className="text-xs text-[#6A716B]">
                     {new Date(rx.createdAt).toLocaleString("en-IN")} ·{" "}
                     {Math.max(1, Math.round(rx.sizeBytes / 1024))} KB
                   </p>
@@ -109,7 +109,7 @@ export default async function AdminPrescriptionsPage({
               </div>
 
               <div className="p-5 space-y-4 text-sm">
-                <div className="space-y-1 text-xs text-[#6F7770]">
+                <div className="space-y-1 text-xs text-[#6A716B]">
                   {rx.order && (
                     <p>
                       Order:{" "}
@@ -140,7 +140,7 @@ export default async function AdminPrescriptionsPage({
                 </a>
 
                 {rx.reviewNotes && (
-                  <p className="rounded-2xl bg-[#F8F9F6] p-3 text-xs text-[#6F7770]">
+                  <p className="rounded-2xl bg-[#F8F9F6] p-3 text-xs text-[#6A716B]">
                     Previous notes: {rx.reviewNotes}
                   </p>
                 )}
@@ -204,7 +204,7 @@ export default async function AdminPrescriptionsPage({
               ← Prev
             </Link>
           )}
-          <span className="text-xs text-[#6F7770]">
+          <span className="text-xs text-[#6A716B]">
             Page {result.page} of {result.totalPages} ({result.total} total)
           </span>
           {result.page < result.totalPages && (

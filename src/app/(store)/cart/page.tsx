@@ -70,7 +70,7 @@ export default function CartPage() {
             type="button"
             onClick={() => handleClear()}
             disabled={clearBusy}
-            className="text-xs font-semibold text-[#6F7770] hover:text-red-700 self-start sm:self-auto disabled:opacity-50"
+            className="text-xs font-semibold text-[#6A716B] hover:text-red-700 self-start sm:self-auto disabled:opacity-50"
           >
             Clear cart
           </button>
@@ -141,7 +141,7 @@ export default function CartPage() {
                     >
                       {item.name}
                     </Link>
-                    <Price paise={item.unitPricePaise} className="text-sm text-[#6F7770]" />
+                    <Price paise={item.unitPricePaise} className="text-sm text-[#6A716B]" />
                   </div>
 
                   <div className="flex items-center justify-between sm:justify-end gap-4">
@@ -174,7 +174,7 @@ export default function CartPage() {
                     <button
                       type="button"
                       onClick={() => handleRemove(item.itemType, item.itemId)}
-                      className="p-2 text-[#6F7770] hover:text-red-700"
+                      className="p-2 text-[#6A716B] hover:text-red-700"
                       aria-label="Remove item"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -192,11 +192,11 @@ export default function CartPage() {
             </h2>
 
             <div className="space-y-2 text-sm border-b border-black/5 pb-4">
-              <div className="flex justify-between text-[#6F7770]">
+              <div className="flex justify-between text-[#6A716B]">
                 <span>Items ({cart?.totals.itemCount ?? 0})</span>
                 <Price paise={cart?.totals.sellableSubtotalPaise ?? 0} />
               </div>
-              <div className="flex justify-between text-[#6F7770]">
+              <div className="flex justify-between text-[#6A716B]">
                 <span>Delivery</span>
                 <span>Calculated at checkout</span>
               </div>

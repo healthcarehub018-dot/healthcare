@@ -52,7 +52,7 @@ export default async function AccountPage() {
         >
           <Package className="w-6 h-6 text-[#104D38]" />
           <h2 className="text-lg font-semibold text-[#242824]">Orders</h2>
-          <p className="text-sm text-[#6F7770]">
+          <p className="text-sm text-[#6A716B]">
             View order history, payment status, and delivery updates.
           </p>
         </Link>
@@ -63,7 +63,7 @@ export default async function AccountPage() {
         >
           <MapPin className="w-6 h-6 text-[#104D38]" />
           <h2 className="text-lg font-semibold text-[#242824]">Saved Addresses</h2>
-          <p className="text-sm text-[#6F7770]">
+          <p className="text-sm text-[#6A716B]">
             Manage your delivery locations and default PIN codes.
           </p>
         </Link>
@@ -74,7 +74,7 @@ export default async function AccountPage() {
         >
           <FileText className="w-6 h-6 text-[#104D38]" />
           <h2 className="text-lg font-semibold text-[#242824]">Prescriptions</h2>
-          <p className="text-sm text-[#6F7770]">
+          <p className="text-sm text-[#6A716B]">
             Check verification status of uploaded prescriptions.
           </p>
         </Link>

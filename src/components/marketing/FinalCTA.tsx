@@ -31,7 +31,7 @@ export function FinalCTA({
     >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 text-[#E9F1E8] text-xs font-semibold uppercase tracking-wider mb-6">
-          <Clock className="w-4 h-4 text-[#779B7C]" />
+          <Clock className="w-4 h-4 text-[#A7D9AE]" />
           <span>Quick 2-Minute Intake</span>
         </div>
 
@@ -45,7 +45,7 @@ export function FinalCTA({
 
         <p
           className={`text-base sm:text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed ${
-            isDark ? "text-white/80" : "text-[#6F7770]"
+            isDark ? "text-white/80" : "text-[#6A716B]"
           }`}
         >
           {body}
@@ -54,7 +54,7 @@ export function FinalCTA({
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link
             href={primaryCtaHref}
-            className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#779B7C] hover:bg-[#688A6D] text-white font-semibold text-base transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 flex items-center justify-center gap-2 group"
+            className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#5C775F] hover:bg-[#4E6853] text-white font-semibold text-base transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 flex items-center justify-center gap-2 group"
           >
             <span>{primaryCtaLabel}</span>
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -73,7 +73,7 @@ export function FinalCTA({
         </div>
 
         <div className="mt-8 flex items-center justify-center gap-2 text-xs text-white/60">
-          <ShieldCheck className="w-4 h-4 text-[#779B7C]" />
+          <ShieldCheck className="w-4 h-4 text-[#A7D9AE]" />
           <span>Private & Secure • No Initial Obligation • Board-Certified Clinicians</span>
         </div>
       </div>

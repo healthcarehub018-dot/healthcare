@@ -73,7 +73,7 @@ export function LeadCard({ config }: { config: PublicChatbotConfig }) {
                 ? "We already have your recent enquiry"
                 : `Thanks, ${firstName.trim()}. Your enquiry has been sent.`}
             </p>
-            <p className="mt-1 text-[12.5px] leading-[19px] text-[#6F7770]">
+            <p className="mt-1 text-[12.5px] leading-[19px] text-[#6A716B]">
               {duplicate
                 ? "There's no need to send it again — the Suzzmed team already has your details on file."
                 : "The Suzzmed care team has your details and can follow up by email."}
@@ -138,7 +138,7 @@ export function LeadCard({ config }: { config: PublicChatbotConfig }) {
             type="button"
             onClick={() => setStep("form")}
             disabled={submitting}
-            className="flex items-center gap-1.5 rounded-full border border-black/[0.1] px-3.5 py-2 text-[12px] font-semibold text-[#6F7770] transition-colors hover:bg-[#F8F9F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2E936F] disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-full border border-black/[0.1] px-3.5 py-2 text-[12px] font-semibold text-[#6A716B] transition-colors hover:bg-[#F8F9F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2E936F] disabled:opacity-50"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
             Back
@@ -166,7 +166,7 @@ export function LeadCard({ config }: { config: PublicChatbotConfig }) {
       <p className="text-[13.5px] font-semibold text-[#242824]">
         Connect with the Suzzmed team
       </p>
-      <p className="mt-1 text-[12px] leading-[18px] text-[#6F7770]">
+      <p className="mt-1 text-[12px] leading-[18px] text-[#6A716B]">
         Share your contact details and our care team can follow up. Please don't include
         medical information.
       </p>
@@ -246,7 +246,7 @@ export function LeadCard({ config }: { config: PublicChatbotConfig }) {
           />
         </div>
 
-        <label className="flex cursor-pointer items-start gap-2 text-[11.5px] leading-4 text-[#6F7770]">
+        <label className="flex cursor-pointer items-start gap-2 text-[11.5px] leading-4 text-[#6A716B]">
           <input
             type="checkbox"
             checked={consent}

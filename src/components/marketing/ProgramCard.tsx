@@ -68,11 +68,11 @@ export function ProgramCard({ program }: ProgramCardProps) {
         )}
 
         <div className="p-6 sm:p-8">
-          <h3 className="text-2xl font-bold text-[#242824] mb-2 tracking-tight group-hover:text-[#104D38] transition-colors">
+          <h2 className="text-2xl font-bold text-[#242824] mb-2 tracking-tight group-hover:text-[#104D38] transition-colors">
             {program.title}
-          </h3>
+          </h2>
 
-          <p className="text-sm text-[#6F7770] leading-relaxed mb-6">
+          <p className="text-sm text-[#6A716B] leading-relaxed mb-6">
             {program.description}
           </p>
 
@@ -85,7 +85,7 @@ export function ProgramCard({ program }: ProgramCardProps) {
                 </span>
               </div>
               {program.priceNote && (
-                <p className="text-xs text-[#6F7770] mt-1">{program.priceNote}</p>
+                <p className="text-xs text-[#6A716B] mt-1">{program.priceNote}</p>
               )}
             </div>
           )}

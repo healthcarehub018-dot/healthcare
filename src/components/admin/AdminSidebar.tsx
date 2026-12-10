@@ -114,7 +114,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
           </div>
           <div>
             <span className="font-bold text-base tracking-tight block">Suzzmed Portal</span>
-            <span className="text-[10px] text-[#779B7C] font-semibold tracking-wider uppercase block">
+            <span className="text-[10px] text-[#A7D9AE] font-semibold tracking-wider uppercase block">
               Clinical Admin
             </span>
           </div>
@@ -136,7 +136,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-bold text-white truncate">{user.name}</p>
-          <span className="inline-block text-[10px] uppercase font-semibold tracking-wider px-2 py-0.5 rounded-full bg-[#779B7C] text-white mt-0.5">
+          <span className="inline-block text-[10px] uppercase font-semibold tracking-wider px-2 py-0.5 rounded-full bg-[#5C775F] text-white mt-0.5">
             {user.role}
           </span>
         </div>
@@ -157,7 +157,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
 
           return (
             <div key={group.title}>
-              <h4 className="text-[10px] font-bold tracking-widest text-[#779B7C] uppercase px-3 mb-2">
+              <h4 className="text-[10px] font-bold tracking-widest text-[#A7D9AE] uppercase px-3 mb-2">
                 {group.title}
               </h4>
               <div className="space-y-1">
@@ -175,7 +175,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
                           : "text-white/80 hover:text-white hover:bg-white/10"
                       }`}
                     >
-                      <Icon className={`w-4 h-4 ${isActive ? "text-[#104D38]" : "text-[#779B7C]"}`} />
+                      <Icon className={`w-4 h-4 ${isActive ? "text-[#104D38]" : "text-[#A7D9AE]"}`} />
                       <span>{item.label}</span>
                     </Link>
                   );

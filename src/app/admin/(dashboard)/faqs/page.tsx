@@ -14,13 +14,13 @@ export default async function AdminFaqsPage() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/5">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
             PATIENT EDUCATION
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight">
             Frequently Asked Questions
           </h1>
-          <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
             Manage clinical transparency, pricing explanations, and intake answers.
           </p>
         </div>
@@ -40,7 +40,7 @@ export default async function AdminFaqsPage() {
                   <span className="px-2 py-0.5 rounded bg-[#E9F1E8] text-[#104D38] font-bold text-[10px] uppercase">
                     {faq.category || "General"}
                   </span>
-                  <span className="text-[10px] text-[#6F7770]">Page: {faq.pageKey}</span>
+                  <span className="text-[10px] text-[#6A716B]">Page: {faq.pageKey}</span>
                   {faq.published ? (
                     <span className="text-emerald-700 font-semibold text-[10px]">● Published</span>
                   ) : (
@@ -48,7 +48,7 @@ export default async function AdminFaqsPage() {
                   )}
                 </div>
                 <h4 className="font-bold text-sm text-[#242824]">{faq.question}</h4>
-                <p className="text-[#6F7770] leading-relaxed line-clamp-2">{faq.answer}</p>
+                <p className="text-[#6A716B] leading-relaxed line-clamp-2">{faq.answer}</p>
               </div>
 
               <form
@@ -78,7 +78,7 @@ export default async function AdminFaqsPage() {
           </div>
           <div>
             <h3 className="text-lg font-bold text-[#242824]">Add FAQ Entry</h3>
-            <p className="text-xs text-[#6F7770]">Provide clear answers for prospective members</p>
+            <p className="text-xs text-[#6A716B]">Provide clear answers for prospective members</p>
           </div>
         </div>
 

@@ -42,7 +42,7 @@ export function GoalSelector() {
   return (
     <section className="py-20 sm:py-28 bg-[#104D38] text-white">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <span className="text-xs sm:text-sm font-bold tracking-widest uppercase text-[#779B7C] block mb-3">
+        <span className="text-xs sm:text-sm font-bold tracking-widest uppercase text-[#A7D9AE] block mb-3">
           PERSONALIZED DIRECTION
         </span>
         <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-4">
@@ -72,7 +72,7 @@ export function GoalSelector() {
                     className={`w-10 h-10 rounded-2xl flex items-center justify-center ${
                       isSelected
                         ? "bg-[#E9F1E8] text-[#104D38]"
-                        : "bg-white/10 text-[#779B7C]"
+                        : "bg-white/10 text-[#A7D9AE]"
                     }`}
                   >
                     <Icon className="w-5 h-5" />
@@ -98,7 +98,7 @@ export function GoalSelector() {
                   </h3>
                   <p
                     className={`text-xs sm:text-sm leading-relaxed ${
-                      isSelected ? "text-[#6F7770]" : "text-white/70"
+                      isSelected ? "text-[#6A716B]" : "text-white/70"
                     }`}
                   >
                     {goal.desc}
@@ -112,7 +112,7 @@ export function GoalSelector() {
         <button
           type="button"
           onClick={handleContinue}
-          className="inline-flex items-center justify-center gap-2 px-10 py-4 rounded-full bg-[#779B7C] hover:bg-[#688A6D] text-white font-semibold text-base transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
+          className="inline-flex items-center justify-center gap-2 px-10 py-4 rounded-full bg-[#5C775F] hover:bg-[#4E6853] text-white font-semibold text-base transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
         >
           <span>Continue to Assessment</span>
           <ArrowRight className="w-4 h-4" />

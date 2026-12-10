@@ -21,13 +21,13 @@ export default async function AdminDeliveryPage() {
   return (
     <div className="space-y-8">
       <div className="pb-6 border-b border-black/5">
-        <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+        <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
           STOREFRONT
         </span>
         <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight">
           Delivery &amp; Discounts
         </h1>
-        <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+        <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
           PIN-code serviceability, fees, minimum order values and coupon codes.
         </p>
       </div>
@@ -108,7 +108,7 @@ export default async function AdminDeliveryPage() {
           <div className="bg-white rounded-3xl border border-black/5 shadow-sm overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-[10px] font-bold uppercase tracking-wider text-[#6F7770] border-b border-black/5">
+                <tr className="text-left text-[10px] font-bold uppercase tracking-wider text-[#6A716B] border-b border-black/5">
                   <th className="px-5 py-3.5">PIN</th>
                   <th className="px-5 py-3.5">Area</th>
                   <th className="px-5 py-3.5 text-right">Fee</th>
@@ -124,14 +124,14 @@ export default async function AdminDeliveryPage() {
                     <td className="px-5 py-4 font-mono font-bold text-[#242824]">
                       {zone.pincode}
                     </td>
-                    <td className="px-5 py-4 text-[#6F7770]">{zone.area ?? "—"}</td>
+                    <td className="px-5 py-4 text-[#6A716B]">{zone.area ?? "—"}</td>
                     <td className="px-5 py-4 text-right">
                       <Price paise={zone.deliveryFeePaise} className="text-sm" />
                     </td>
                     <td className="px-5 py-4 text-right">
                       <Price paise={zone.minOrderPaise} className="text-sm" />
                     </td>
-                    <td className="px-5 py-4 text-[#6F7770]">{zone.etaDays} d</td>
+                    <td className="px-5 py-4 text-[#6A716B]">{zone.etaDays} d</td>
                     <td className="px-5 py-4">
                       <div className="flex gap-1.5">
                         {zone.mealsEnabled && <Badge tone="green">Meals</Badge>}
@@ -231,7 +231,7 @@ export default async function AdminDeliveryPage() {
           <div className="bg-white rounded-3xl border border-black/5 shadow-sm overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-[10px] font-bold uppercase tracking-wider text-[#6F7770] border-b border-black/5">
+                <tr className="text-left text-[10px] font-bold uppercase tracking-wider text-[#6A716B] border-b border-black/5">
                   <th className="px-5 py-3.5">Code</th>
                   <th className="px-5 py-3.5">Value</th>
                   <th className="px-5 py-3.5 text-right">Used</th>
@@ -250,17 +250,17 @@ export default async function AdminDeliveryPage() {
                         ? `${discount.value}% off`
                         : `${discount.value} paise off`}
                       {discount.minOrderPaise > 0 && (
-                        <span className="text-xs text-[#6F7770]">
+                        <span className="text-xs text-[#6A716B]">
                           {" "}
                           · min <Price paise={discount.minOrderPaise} className="text-xs font-normal" />
                         </span>
                       )}
                     </td>
-                    <td className="px-5 py-4 text-right text-[#6F7770]">
+                    <td className="px-5 py-4 text-right text-[#6A716B]">
                       {discount.usedCount}
                       {discount.maxUses ? ` / ${discount.maxUses}` : ""}
                     </td>
-                    <td className="px-5 py-4 text-xs text-[#6F7770]">
+                    <td className="px-5 py-4 text-xs text-[#6A716B]">
                       {discount.startsAt
                         ? new Date(discount.startsAt).toLocaleDateString("en-IN")
                         : "anytime"}

@@ -27,14 +27,14 @@ export default async function NewDoctorPage() {
       </Link>
 
       <div className="pb-5 border-b border-black/5">
-        <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+        <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
           USERS &amp; ACCESS
         </span>
         <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight flex items-center gap-2">
           <Stethoscope className="w-6 h-6 text-[#104D38]" />
           Add doctor
         </h1>
-        <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+        <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
           Create the sign-in account and the professional profile. Only verified
           qualifications and registration numbers should be entered.
         </p>

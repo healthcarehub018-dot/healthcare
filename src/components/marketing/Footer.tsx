@@ -54,14 +54,14 @@ export function Footer({
               Care designed around you. Modern evidence-informed telemedicine connecting patients with dedicated clinicians, metabolic insights, and sustainable wellness protocols.
             </p>
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 text-xs text-[#E9F1E8]">
-              <ShieldCheck className="w-4 h-4 text-[#779B7C]" />
+              <ShieldCheck className="w-4 h-4 text-[#A7D9AE]" />
               <span>Confidential & Physician-Supervised</span>
             </div>
           </div>
 
           {/* Column 2: Clinical Programs */}
           <div>
-            <h3 className="text-sm font-semibold tracking-wider uppercase text-[#779B7C] mb-4">
+            <h3 className="text-sm font-semibold tracking-wider uppercase text-[#A7D9AE] mb-4">
               Clinical Programs
             </h3>
             <ul className="space-y-2.5">
@@ -80,7 +80,7 @@ export function Footer({
 
           {/* Column 3: Useful Links */}
           <div>
-            <h3 className="text-sm font-semibold tracking-wider uppercase text-[#779B7C] mb-4">
+            <h3 className="text-sm font-semibold tracking-wider uppercase text-[#A7D9AE] mb-4">
               Company & Process
             </h3>
             <ul className="space-y-2.5">
@@ -99,26 +99,26 @@ export function Footer({
 
           {/* Column 4: Contact & Coordination */}
           <div>
-            <h3 className="text-sm font-semibold tracking-wider uppercase text-[#779B7C] mb-4">
+            <h3 className="text-sm font-semibold tracking-wider uppercase text-[#A7D9AE] mb-4">
               Care Coordination
             </h3>
             <div className="space-y-3 text-sm text-white/75">
               <div className="flex items-start gap-2.5">
-                <Mail className="w-4 h-4 text-[#779B7C] mt-0.5 shrink-0" />
+                <Mail className="w-4 h-4 text-[#A7D9AE] mt-0.5 shrink-0" />
                 <a href={`mailto:${contactEmail}`} className="hover:text-white transition-colors">
                   {contactEmail}
                 </a>
               </div>
               <div className="flex items-start gap-2.5">
-                <Phone className="w-4 h-4 text-[#779B7C] mt-0.5 shrink-0" />
+                <Phone className="w-4 h-4 text-[#A7D9AE] mt-0.5 shrink-0" />
                 <span>{contactPhone}</span>
               </div>
               <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#779B7C] mt-0.5 shrink-0" />
+                <MapPin className="w-4 h-4 text-[#A7D9AE] mt-0.5 shrink-0" />
                 <span>{contactAddress}</span>
               </div>
               <div className="flex items-start gap-2.5">
-                <Clock className="w-4 h-4 text-[#779B7C] mt-0.5 shrink-0" />
+                <Clock className="w-4 h-4 text-[#A7D9AE] mt-0.5 shrink-0" />
                 <span>{contactHours}</span>
               </div>
             </div>
@@ -150,7 +150,7 @@ export function Footer({
             <Link href="/medical-disclaimer" className="hover:text-white transition-colors">
               Medical Disclaimer
             </Link>
-            <Link href="/admin/login" className="text-white/40 hover:text-white transition-colors">
+            <Link href="/admin/login" className="text-white/60 hover:text-white transition-colors">
               Clinician Portal
             </Link>
           </div>

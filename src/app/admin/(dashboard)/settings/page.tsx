@@ -16,13 +16,13 @@ export default async function AdminSettingsPage() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/5">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
             CONFIGURATION
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight">
             Clinic & Platform Settings
           </h1>
-          <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
             Configure contact details, promotional banners, theme color tokens, and business hours.
           </p>
         </div>

@@ -59,7 +59,7 @@ export default async function ServiceDetailPage({
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F9F6] text-[#242824] flex flex-col font-sans">
+    <main className="min-h-screen bg-[#F8F9F6] text-[#242824] flex flex-col font-sans">
       <Header
         navItems={headerNav.map((n) => ({ label: n.label, href: n.href }))}
         siteName={settings.site_name}
@@ -71,7 +71,7 @@ export default async function ServiceDetailPage({
         <div className="max-w-medvi mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             {service.eyebrow && (
-              <span className="text-xs font-bold tracking-widest uppercase text-[#779B7C] block mb-3">
+              <span className="text-xs font-bold tracking-widest uppercase text-[#A7D9AE] block mb-3">
                 {service.eyebrow}
               </span>
             )}
@@ -84,7 +84,7 @@ export default async function ServiceDetailPage({
             <div className="flex flex-wrap items-center gap-4">
               <Link
                 href={`/assessment?interest=${service.slug}`}
-                className="px-8 py-3.5 rounded-full bg-[#779B7C] hover:bg-[#688A6D] text-white font-semibold text-base transition-all shadow-md"
+                className="px-8 py-3.5 rounded-full bg-[#5C775F] hover:bg-[#4E6853] text-white font-semibold text-base transition-all shadow-md"
               >
                 Start Assessment
               </Link>
@@ -111,13 +111,13 @@ export default async function ServiceDetailPage({
             )}
 
             <div className={service.heroImage ? "lg:col-span-6" : "lg:col-span-10 mx-auto"}>
-              <span className="text-xs font-bold tracking-widest uppercase text-[#779B7C] block mb-2">
+              <span className="text-xs font-bold tracking-widest uppercase text-[#5C775F] block mb-2">
                 CLINICAL PROTOCOL
               </span>
               <h2 className="text-3xl sm:text-4xl font-bold text-[#242824] mb-6">
                 Comprehensive care centered around you.
               </h2>
-              <p className="text-base sm:text-lg text-[#6F7770] leading-relaxed mb-8">
+              <p className="text-base sm:text-lg text-[#6A716B] leading-relaxed mb-8">
                 {service.description}
               </p>
 
@@ -136,8 +136,8 @@ export default async function ServiceDetailPage({
                 </div>
               )}
 
-              <div className="flex items-center gap-2 text-xs text-[#6F7770]">
-                <ShieldCheck className="w-4 h-4 text-[#779B7C]" />
+              <div className="flex items-center gap-2 text-xs text-[#6A716B]">
+                <ShieldCheck className="w-4 h-4 text-[#5C775F]" />
                 <span>Physician-Evaluated Telehealth Protocol</span>
               </div>
             </div>
@@ -153,7 +153,7 @@ export default async function ServiceDetailPage({
               <h2 className="text-3xl font-bold text-[#242824] mb-3">
                 Available Programs for {service.title}
               </h2>
-              <p className="text-sm sm:text-base text-[#6F7770]">
+              <p className="text-sm sm:text-base text-[#6A716B]">
                 Select a pathway below to view detailed features and clinical components.
               </p>
             </div>
@@ -175,6 +175,6 @@ export default async function ServiceDetailPage({
       />
 
       <Footer settings={settings} footerNav={footerNav.map((n) => ({ label: n.label, href: n.href }))} />
-    </div>
+    </main>
   );
 }

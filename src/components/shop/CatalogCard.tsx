@@ -62,7 +62,7 @@ export function CatalogCard({
 
       <div className="p-5 sm:p-6 flex flex-col flex-1">
         {item.subtitle && (
-          <span className="text-[11px] font-bold tracking-wider uppercase text-[#6F7770] mb-1.5">
+          <span className="text-[11px] font-bold tracking-wider uppercase text-[#6A716B] mb-1.5">
             {item.subtitle}
           </span>
         )}
@@ -72,7 +72,7 @@ export function CatalogCard({
           </h3>
         </Link>
         {item.meta && (
-          <div className="text-xs text-[#6F7770] mt-2 leading-relaxed">{item.meta}</div>
+          <div className="text-xs text-[#6A716B] mt-2 leading-relaxed">{item.meta}</div>
         )}
 
         <div className="mt-4 mb-4 flex items-baseline gap-2">

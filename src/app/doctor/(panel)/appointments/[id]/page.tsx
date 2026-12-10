@@ -87,31 +87,31 @@ export default async function DoctorAppointmentDetailPage({
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F7770]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6A716B]">
                   Name
                 </p>
                 <p className="font-semibold text-[#242824]">{appointment.name}</p>
               </div>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F7770]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6A716B]">
                   Email
                 </p>
                 <p className="font-semibold text-[#242824] break-all inline-flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-[#779B7C]" />
+                  <Mail className="w-3.5 h-3.5 text-[#5C775F]" />
                   {appointment.email}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F7770]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6A716B]">
                   Phone
                 </p>
                 <p className="font-semibold text-[#242824] inline-flex items-center gap-1.5">
-                  <Phone className="w-3.5 h-3.5 text-[#779B7C]" />
+                  <Phone className="w-3.5 h-3.5 text-[#5C775F]" />
                   {appointment.phone}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F7770]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6A716B]">
                   Patient record
                 </p>
                 {appointment.patientId ? (
@@ -122,7 +122,7 @@ export default async function DoctorAppointmentDetailPage({
                     Open patient profile
                   </Link>
                 ) : (
-                  <p className="text-[#6F7770]">Not linked by an administrator yet</p>
+                  <p className="text-[#6A716B]">Not linked by an administrator yet</p>
                 )}
               </div>
             </div>
@@ -135,7 +135,7 @@ export default async function DoctorAppointmentDetailPage({
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F7770]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6A716B]">
                   Date
                 </p>
                 <p className="font-semibold text-[#242824]">
@@ -143,16 +143,16 @@ export default async function DoctorAppointmentDetailPage({
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F7770]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6A716B]">
                   Time
                 </p>
                 <p className="font-semibold text-[#242824] inline-flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-[#779B7C]" />
+                  <Clock className="w-3.5 h-3.5 text-[#5C775F]" />
                   {formatTimeValue(appointment.preferredTime)}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F7770]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6A716B]">
                   Service
                 </p>
                 <p className="font-semibold text-[#242824]">
@@ -160,11 +160,11 @@ export default async function DoctorAppointmentDetailPage({
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F7770]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6A716B]">
                   Doctor
                 </p>
                 <p className="font-semibold text-[#242824] inline-flex items-center gap-1.5">
-                  <Stethoscope className="w-3.5 h-3.5 text-[#779B7C]" />
+                  <Stethoscope className="w-3.5 h-3.5 text-[#5C775F]" />
                   {appointment.doctor?.name || "Unassigned"}
                 </p>
               </div>
@@ -176,7 +176,7 @@ export default async function DoctorAppointmentDetailPage({
               <FileText className="w-4 h-4 text-[#104D38]" />
               Clinical notes
             </h2>
-            <p className="text-xs text-[#6F7770] mb-4">
+            <p className="text-xs text-[#6A716B] mb-4">
               Notes are visible only to the authoring doctor and super administrators.
             </p>
 
@@ -194,7 +194,7 @@ export default async function DoctorAppointmentDetailPage({
                     className="rounded-xl border border-black/5 bg-[#F8F9F6] p-4"
                   >
                     <p className="text-sm text-[#242824] whitespace-pre-wrap">{note.content}</p>
-                    <p className="text-[10px] text-[#6F7770] mt-2">
+                    <p className="text-[10px] text-[#6A716B] mt-2">
                       {note.doctor?.name || note.authorName} ·{" "}
                       {new Date(note.createdAt).toLocaleString()}
                     </p>
@@ -241,13 +241,13 @@ export default async function DoctorAppointmentDetailPage({
               <h2 className="text-sm font-bold text-[#242824]">Activity</h2>
             </div>
             {activity.length === 0 ? (
-              <p className="p-5 text-xs text-[#6F7770]">No activity recorded yet.</p>
+              <p className="p-5 text-xs text-[#6A716B]">No activity recorded yet.</p>
             ) : (
               <ul className="divide-y divide-black/5">
                 {activity.map((entry) => (
                   <li key={entry.id} className="p-4">
                     <p className="text-xs font-semibold text-[#242824]">{entry.summary}</p>
-                    <p className="text-[10px] text-[#6F7770] mt-0.5">
+                    <p className="text-[10px] text-[#6A716B] mt-0.5">
                       {entry.adminName || "System"} ·{" "}
                       {new Date(entry.createdAt).toLocaleString()}
                     </p>

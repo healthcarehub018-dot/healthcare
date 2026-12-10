@@ -33,7 +33,7 @@ export default async function ProgramsPage() {
   const serviceOptions = services.map((s) => ({ slug: s.slug, title: s.title }));
 
   return (
-    <div className="min-h-screen bg-[#F8F9F6] text-[#242824] flex flex-col font-sans">
+    <main className="min-h-screen bg-[#F8F9F6] text-[#242824] flex flex-col font-sans">
       <Header
         navItems={headerNav.map((n) => ({ label: n.label, href: n.href }))}
         siteName={settings.site_name}
@@ -42,7 +42,7 @@ export default async function ProgramsPage() {
 
       <div className="bg-[#104D38] text-white py-16 sm:py-20">
         <div className="max-w-medvi mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="text-xs font-bold tracking-widest uppercase text-[#779B7C] block mb-3">
+          <span className="text-xs font-bold tracking-widest uppercase text-[#A7D9AE] block mb-3">
             CLINICAL EXCELLENCE
           </span>
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight mb-4">
@@ -60,6 +60,6 @@ export default async function ProgramsPage() {
 
       <FinalCTA />
       <Footer settings={settings} footerNav={footerNav.map((n) => ({ label: n.label, href: n.href }))} />
-    </div>
+    </main>
   );
 }

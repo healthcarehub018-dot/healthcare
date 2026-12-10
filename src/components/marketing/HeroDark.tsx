@@ -54,7 +54,7 @@ export function HeroDark({
   const formattedTitle = title.includes("made for real life") ? (
     <>
       Healthcare, <br />
-      <span className="text-[#779B7C]">made for real life.</span>
+      <span className="text-[#A7D9AE]">made for real life.</span>
     </>
   ) : (
     title
@@ -82,7 +82,7 @@ export function HeroDark({
         <div className="flex flex-wrap items-center justify-center gap-4">
           <Link
             href="/assessment"
-            className="px-8 py-4 rounded-full bg-[#779B7C] hover:bg-[#688A6D] text-white font-semibold text-base transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
+            className="px-8 py-4 rounded-full bg-[#5C775F] hover:bg-[#4E6853] text-white font-semibold text-base transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
           >
             Start Free Assessment
           </Link>
@@ -121,7 +121,7 @@ export function HeroDark({
               <div className="p-5 flex items-center justify-between bg-white text-[#242824]">
                 <div>
                   {item.category && (
-                    <span className="text-[11px] font-semibold tracking-wider uppercase text-[#779B7C] block mb-0.5">
+                    <span className="text-[11px] font-semibold tracking-wider uppercase text-[#A7D9AE] block mb-0.5">
                       {item.category}
                     </span>
                   )}
@@ -156,7 +156,7 @@ export function HeroDark({
               </div>
               <div className="p-4 flex items-center justify-between">
                 <div>
-                  <span className="text-xs text-[#779B7C] font-semibold block">{item.category}</span>
+                  <span className="text-xs text-[#A7D9AE] font-semibold block">{item.category}</span>
                   <h3 className="text-base font-semibold text-[#242824]">{item.title}</h3>
                 </div>
                 <div className="w-9 h-9 rounded-full bg-[#E9F1E8] flex items-center justify-center text-[#104D38]">
@@ -187,13 +187,13 @@ export function HeroDark({
                 />
               </div>
               <div className="flex-1 min-w-0">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-[#779B7C] block truncate">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-[#A7D9AE] block truncate">
                   {item.category || "Care"}
                 </span>
                 <h3 className="text-base font-bold text-[#242824] group-hover:text-[#104D38] truncate">
                   {item.title}
                 </h3>
-                <span className="text-xs text-[#6F7770] block mt-0.5">Explore Program</span>
+                <span className="text-xs text-[#6A716B] block mt-0.5">Explore Program</span>
               </div>
               <div className="w-9 h-9 rounded-full bg-[#E9F1E8] flex items-center justify-center text-[#104D38] shrink-0">
                 <ArrowUpRight className="w-4 h-4" />

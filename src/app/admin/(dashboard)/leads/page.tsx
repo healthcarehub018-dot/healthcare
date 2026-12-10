@@ -78,13 +78,13 @@ export default async function AdminLeadsPage({
       {/* Header & CSV Export */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/5">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
             PATIENT CRM-LITE
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight">
             Leads & Intake Management
           </h1>
-          <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
             Review incoming assessment submissions, clinical inquiry status, and coordination notes.
           </p>
         </div>
@@ -100,7 +100,7 @@ export default async function AdminLeadsPage({
 
       {/* Filter Toolbar */}
       <div className="flex flex-wrap items-center gap-3 bg-white p-4 rounded-2xl border border-black/5 shadow-sm text-xs">
-        <span className="font-bold text-[#6F7770] flex items-center gap-1.5 mr-2">
+        <span className="font-bold text-[#6A716B] flex items-center gap-1.5 mr-2">
           <Filter className="w-3.5 h-3.5" />
           <span>Status Filter:</span>
         </span>
@@ -131,7 +131,7 @@ export default async function AdminLeadsPage({
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F8F9F6] text-[#6F7770] uppercase font-bold border-b border-black/5">
+                <thead className="bg-[#F8F9F6] text-[#6A716B] uppercase font-bold border-b border-black/5">
                   <tr>
                     <th className="py-3 px-4">Ref Code</th>
                     <th className="py-3 px-4">Patient Name</th>
@@ -158,12 +158,12 @@ export default async function AdminLeadsPage({
                         <a href={`/admin/leads?id=${l.id}${statusFilter ? `&status=${statusFilter}` : ""}`}>
                           {l.firstName} {l.lastName}
                         </a>
-                        <span className="block text-[10px] text-[#6F7770] font-normal">{l.email}</span>
+                        <span className="block text-[10px] text-[#6A716B] font-normal">{l.email}</span>
                       </td>
-                      <td className="py-3.5 px-4 text-[#6F7770] max-w-xs truncate">
+                      <td className="py-3.5 px-4 text-[#6A716B] max-w-xs truncate">
                         {l.goalCategory || "General Intake"}
                       </td>
-                      <td className="py-3.5 px-4 capitalize text-[#6F7770]">
+                      <td className="py-3.5 px-4 capitalize text-[#6A716B]">
                         {l.preferredContact}
                       </td>
                       <td className="py-3.5 px-4">
@@ -181,7 +181,7 @@ export default async function AdminLeadsPage({
                           {l.status}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-right text-[#6F7770] whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-right text-[#6A716B] whitespace-nowrap">
                         {new Date(l.createdAt).toLocaleDateString()}
                       </td>
                     </tr>
@@ -207,7 +207,7 @@ export default async function AdminLeadsPage({
                     ← Prev
                   </a>
                 )}
-                <span className="text-xs text-[#6F7770]">
+                <span className="text-xs text-[#6A716B]">
                   Page {effectivePage} of {totalPages} ({total} total)
                 </span>
                 {effectivePage < totalPages && (
@@ -228,7 +228,7 @@ export default async function AdminLeadsPage({
           <div className="lg:col-span-5 bg-white rounded-2xl border border-black/5 shadow-sm p-6 space-y-6">
             <div className="flex items-center justify-between pb-4 border-b border-black/5">
               <div>
-                <span className="text-[10px] uppercase font-bold tracking-wider text-[#779B7C] block">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-[#5C775F] block">
                   Lead Details
                 </span>
                 <h3 className="text-lg font-bold text-[#242824]">
@@ -240,7 +240,7 @@ export default async function AdminLeadsPage({
               </div>
               <a
                 href="/admin/leads"
-                className="text-xs text-[#6F7770] hover:text-[#242824] underline"
+                className="text-xs text-[#6A716B] hover:text-[#242824] underline"
               >
                 Close
               </a>
@@ -248,23 +248,23 @@ export default async function AdminLeadsPage({
 
             <div className="space-y-3 text-xs">
               <div className="flex items-center gap-2 text-[#242824]">
-                <Mail className="w-4 h-4 text-[#779B7C]" />
+                <Mail className="w-4 h-4 text-[#5C775F]" />
                 <a href={`mailto:${selectedLead.email}`} className="text-[#104D38] font-semibold hover:underline">
                   {selectedLead.email}
                 </a>
               </div>
               {selectedLead.phone && (
                 <div className="flex items-center gap-2 text-[#242824]">
-                  <Phone className="w-4 h-4 text-[#779B7C]" />
+                  <Phone className="w-4 h-4 text-[#5C775F]" />
                   <span>{selectedLead.phone}</span>
                 </div>
               )}
-              <div className="flex items-center gap-2 text-[#6F7770]">
-                <Clock className="w-4 h-4 text-[#779B7C]" />
+              <div className="flex items-center gap-2 text-[#6A716B]">
+                <Clock className="w-4 h-4 text-[#5C775F]" />
                 <span>Submitted: {new Date(selectedLead.createdAt).toLocaleString()}</span>
               </div>
-              <div className="flex items-center gap-2 text-[#6F7770]">
-                <ShieldCheck className="w-4 h-4 text-[#779B7C]" />
+              <div className="flex items-center gap-2 text-[#6A716B]">
+                <ShieldCheck className="w-4 h-4 text-[#5C775F]" />
                 <span>Source: {selectedLead.source}</span>
               </div>
             </div>
@@ -272,7 +272,7 @@ export default async function AdminLeadsPage({
             {selectedLead.message && (
               <div className="p-4 rounded-xl bg-[#F8F9F6] border border-black/5 text-xs">
                 <span className="font-bold text-[#242824] block mb-1">Patient Note:</span>
-                <p className="text-[#6F7770] leading-relaxed">{selectedLead.message}</p>
+                <p className="text-[#6A716B] leading-relaxed">{selectedLead.message}</p>
               </div>
             )}
 

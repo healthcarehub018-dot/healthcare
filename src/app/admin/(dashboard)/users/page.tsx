@@ -29,13 +29,13 @@ export default async function AdminUsersPage() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/5">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
             ACCESS CONTROL
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight">
             Administrative Staff & Clinicians
           </h1>
-          <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
             Manage administrative personnel, clinical editors, and care support accounts.
             Doctor accounts are managed separately.
           </p>
@@ -57,7 +57,7 @@ export default async function AdminUsersPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F8F9F6] text-[#6F7770] uppercase font-bold border-b border-black/5">
+            <thead className="bg-[#F8F9F6] text-[#6A716B] uppercase font-bold border-b border-black/5">
               <tr>
                 <th className="py-3 px-6">Name</th>
                 <th className="py-3 px-6">Email</th>
@@ -76,7 +76,7 @@ export default async function AdminUsersPage() {
                     </div>
                     <span>{u.name}</span>
                   </td>
-                  <td className="py-4 px-6 font-mono text-[#6F7770]">{u.email}</td>
+                  <td className="py-4 px-6 font-mono text-[#6A716B]">{u.email}</td>
                   <td className="py-4 px-6">
                     <span
                       className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
@@ -97,12 +97,12 @@ export default async function AdminUsersPage() {
                       ● Active
                     </span>
                   </td>
-                  <td className="py-4 px-6 text-right text-[#6F7770]">
+                  <td className="py-4 px-6 text-right text-[#6A716B]">
                     {new Date(u.createdAt).toLocaleDateString()}
                   </td>
                   <td className="py-4 px-6 text-right">
                     {u.id === currentAdmin.id ? (
-                      <span className="text-[10px] font-semibold text-[#6F7770] uppercase tracking-wider">
+                      <span className="text-[10px] font-semibold text-[#6A716B] uppercase tracking-wider">
                         (You)
                       </span>
                     ) : (
@@ -181,7 +181,7 @@ export default async function AdminUsersPage() {
           </div>
           <div>
             <h3 className="text-lg font-bold text-[#242824]">Add Administrator Account</h3>
-            <p className="text-xs text-[#6F7770]">Grant administrative or coordinator portal access</p>
+            <p className="text-xs text-[#6A716B]">Grant administrative or coordinator portal access</p>
           </div>
         </div>
 

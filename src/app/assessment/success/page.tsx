@@ -25,7 +25,7 @@ function SuccessContent({ searchParams }: { searchParams?: { ref?: string; inter
           <CheckCircle2 className="w-10 h-10 text-[#104D38]" />
         </div>
 
-        <span className="text-xs font-bold tracking-widest uppercase text-[#779B7C] block mb-2">
+        <span className="text-xs font-bold tracking-widest uppercase text-[#5C775F] block mb-2">
           INQUIRY RECEIVED
         </span>
 
@@ -33,17 +33,17 @@ function SuccessContent({ searchParams }: { searchParams?: { ref?: string; inter
           Thank you for trusting Suzzmed.
         </h1>
 
-        <p className="text-base text-[#6F7770] leading-relaxed mb-8">
+        <p className="text-base text-[#6A716B] leading-relaxed mb-8">
           Your initial care intake has been securely transmitted to our clinical desk. A care concierge will review your goals and reach out with next steps.
         </p>
 
         {/* Reference Code Box */}
         <div className="p-4 rounded-2xl bg-[#F8F9F6] border border-black/5 mb-8">
-          <span className="text-xs text-[#6F7770] block uppercase font-semibold">Your Reference Code</span>
+          <span className="text-xs text-[#6A716B] block uppercase font-semibold">Your Reference Code</span>
           <span className="text-xl sm:text-2xl font-mono font-bold text-[#104D38] tracking-wider block mt-1">
             {reference}
           </span>
-          <span className="text-[11px] text-[#6F7770] block mt-1">
+          <span className="text-[11px] text-[#6A716B] block mt-1">
             Keep this reference code for future communications.
           </span>
         </div>
@@ -89,12 +89,12 @@ export default function AssessmentSuccessPage({
   searchParams?: { ref?: string; interest?: string };
 }) {
   return (
-    <div className="min-h-screen bg-[#F8F9F6] text-[#242824] flex flex-col font-sans">
+    <main className="min-h-screen bg-[#F8F9F6] text-[#242824] flex flex-col font-sans">
       <Header transparentOnHero={false} />
-      <Suspense fallback={<div className="p-12 text-center text-[#6F7770]">Loading...</div>}>
+      <Suspense fallback={<div className="p-12 text-center text-[#6A716B]">Loading...</div>}>
         <SuccessContent searchParams={searchParams} />
       </Suspense>
       <Footer />
-    </div>
+    </main>
   );
 }

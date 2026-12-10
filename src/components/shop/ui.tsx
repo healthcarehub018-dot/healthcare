@@ -120,7 +120,7 @@ export function Badge({
     red: "bg-red-100 text-red-700",
     gray: "bg-gray-100 text-gray-700",
     blue: "bg-[#EAF2F5] text-[#1B6549]",
-    sand: "bg-[#F5EDE6] text-[#8a6d4b]",
+    sand: "bg-[#F5EDE6] text-[#806546]",
   };
   return (
     <span
@@ -170,7 +170,7 @@ export function SectionHeading({
           {title}
         </h2>
         {description && (
-          <p className="text-base text-[#6F7770] leading-relaxed mt-3 max-w-2xl">
+          <p className="text-base text-[#6A716B] leading-relaxed mt-3 max-w-2xl">
             {description}
           </p>
         )}
@@ -207,7 +207,7 @@ export function Field({
       {error ? (
         <p className="text-xs text-red-600 mt-1.5">{error}</p>
       ) : hint ? (
-        <p className="text-xs text-[#6F7770] mt-1.5">{hint}</p>
+        <p className="text-xs text-[#6A716B] mt-1.5">{hint}</p>
       ) : null}
     </div>
   );
@@ -273,7 +273,7 @@ export function Price({
     <span
       className={cn(
         "font-extrabold text-[#104D38] tabular-nums",
-        strikethrough && "line-through font-semibold text-[#6F7770]",
+        strikethrough && "line-through font-semibold text-[#6A716B]",
         className
       )}
     >
@@ -307,7 +307,7 @@ export function EmptyState({
       </div>
       <h3 className="text-lg font-bold text-[#242824]">{title}</h3>
       {description && (
-        <p className="text-sm text-[#6F7770] mt-2 max-w-md mx-auto">{description}</p>
+        <p className="text-sm text-[#6A716B] mt-2 max-w-md mx-auto">{description}</p>
       )}
       {action && <div className="mt-6 flex justify-center">{action}</div>}
     </div>

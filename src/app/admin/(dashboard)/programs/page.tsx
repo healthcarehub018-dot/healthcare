@@ -20,13 +20,13 @@ export default async function AdminProgramsPage() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/5">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
             CLINICAL OFFERINGS
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight">
             Programs & Pricing Management
           </h1>
-          <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
             Manage membership tiers, starting pricing, availability indicators, and feature checklists.
           </p>
         </div>
@@ -40,7 +40,7 @@ export default async function AdminProgramsPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F8F9F6] text-[#6F7770] uppercase font-bold border-b border-black/5">
+            <thead className="bg-[#F8F9F6] text-[#6A716B] uppercase font-bold border-b border-black/5">
               <tr>
                 <th className="py-3 px-6">Program Title</th>
                 <th className="py-3 px-6">Associated Service</th>
@@ -62,10 +62,10 @@ export default async function AdminProgramsPage() {
                     )}
                     <div>
                       <span className="block">{p.title}</span>
-                      <span className="text-[10px] text-[#6F7770] font-mono">{p.slug}</span>
+                      <span className="text-[10px] text-[#6A716B] font-mono">{p.slug}</span>
                     </div>
                   </td>
-                  <td className="py-4 px-6 text-[#6F7770]">
+                  <td className="py-4 px-6 text-[#6A716B]">
                     {p.service?.title || "Standalone"}
                   </td>
                   <td className="py-4 px-6 font-extrabold text-[#104D38]">
@@ -113,7 +113,7 @@ export default async function AdminProgramsPage() {
           </div>
           <div>
             <h3 className="text-lg font-bold text-[#242824]">Create Care Program</h3>
-            <p className="text-xs text-[#6F7770]">Add a protocol to the programs catalog</p>
+            <p className="text-xs text-[#6A716B]">Add a protocol to the programs catalog</p>
           </div>
         </div>
 

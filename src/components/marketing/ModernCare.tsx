@@ -37,7 +37,7 @@ export function ModernCare({
     <section className="py-20 sm:py-28 bg-[#175840] text-white">
       <div className="max-w-medvi mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mb-16">
-          <span className="text-xs sm:text-sm font-bold tracking-widest uppercase text-[#779B7C] block mb-3">
+          <span className="text-xs sm:text-sm font-bold tracking-widest uppercase text-[#A7D9AE] block mb-3">
             {eyebrow}
           </span>
           <h2 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-tight mb-6">
@@ -79,7 +79,7 @@ export function ModernCare({
         <div className="mt-14 text-center">
           <Link
             href="/assessment"
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-[#779B7C] hover:bg-[#688A6D] text-white font-semibold text-base transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
+            className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-[#5C775F] hover:bg-[#4E6853] text-white font-semibold text-base transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
           >
             <span>Experience Suzzmed Care</span>
             <ArrowRight className="w-4 h-4" />

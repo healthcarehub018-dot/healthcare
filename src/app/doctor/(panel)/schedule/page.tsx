@@ -125,7 +125,7 @@ export default async function DoctorSchedulePage({
                   day.key === today ? "bg-[#E9F1E8]" : "bg-[#F8F9F6]"
                 }`}
               >
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#6F7770]">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#6A716B]">
                   {relativeDayLabel(day.key)}
                 </p>
                 <p className="text-xs font-bold text-[#242824]">
@@ -133,7 +133,7 @@ export default async function DoctorSchedulePage({
                 </p>
               </div>
               {day.appointments.length === 0 ? (
-                <p className="p-3 text-[10px] text-[#6F7770]">No appointments</p>
+                <p className="p-3 text-[10px] text-[#6A716B]">No appointments</p>
               ) : (
                 <ul className="divide-y divide-black/5">
                   {day.appointments.map((appointment) => (
@@ -150,7 +150,7 @@ export default async function DoctorSchedulePage({
                           {appointment.name}
                         </p>
                         {doctor.isSuperAdmin && appointment.doctor && (
-                          <p className="text-[10px] text-[#6F7770] truncate inline-flex items-center gap-1 mt-0.5">
+                          <p className="text-[10px] text-[#6A716B] truncate inline-flex items-center gap-1 mt-0.5">
                             <Stethoscope className="w-2.5 h-2.5" />
                             {appointment.doctor.name}
                           </p>
@@ -173,7 +173,7 @@ export default async function DoctorSchedulePage({
               <CalendarDays className="w-4 h-4 text-[#104D38]" />
               {relativeDayLabel(schedule.startKey)}
             </h2>
-            <span className="text-xs text-[#6F7770]">
+            <span className="text-xs text-[#6A716B]">
               {schedule.appointments.length} appointment
               {schedule.appointments.length === 1 ? "" : "s"}
             </span>
@@ -200,7 +200,7 @@ export default async function DoctorSchedulePage({
                         <p className="text-sm font-bold text-[#242824]">
                           {formatTimeValue(appointment.preferredTime)} · {appointment.name}
                         </p>
-                        <p className="text-[11px] text-[#6F7770]">
+                        <p className="text-[11px] text-[#6A716B]">
                           {appointment.service || "General Consultation"}
                           {doctor.isSuperAdmin && appointment.doctor
                             ? ` · ${appointment.doctor.name}`
@@ -217,7 +217,7 @@ export default async function DoctorSchedulePage({
         </Card>
       )}
 
-      <p className="text-[11px] text-[#6F7770]">
+      <p className="text-[11px] text-[#6A716B]">
         Schedule slots come from the existing appointment date/time fields. Availability
         configuration is not enabled because the current data model stores preferred
         times as free text rather than managed slots.

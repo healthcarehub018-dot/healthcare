@@ -76,13 +76,13 @@ export default async function DoctorDetailPage({
 
       <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 pb-5 border-b border-black/5">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
             DOCTOR ACCOUNT
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight">
             {doctor.name}
           </h1>
-          <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">{doctor.email}</p>
+          <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">{doctor.email}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <span
@@ -120,19 +120,19 @@ export default async function DoctorDetailPage({
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white rounded-2xl border border-black/5 shadow-sm p-5">
-          <p className="text-xs font-bold text-[#6F7770]">Assigned appointments</p>
+          <p className="text-xs font-bold text-[#6A716B]">Assigned appointments</p>
           <p className="text-3xl font-extrabold text-[#242824] mt-1">
             {doctor._count.doctorAppointments}
           </p>
         </div>
         <div className="bg-white rounded-2xl border border-black/5 shadow-sm p-5">
-          <p className="text-xs font-bold text-[#6F7770]">Open appointments</p>
+          <p className="text-xs font-bold text-[#6A716B]">Open appointments</p>
           <p className="text-3xl font-extrabold text-[#242824] mt-1">
             {upcomingAppointments}
           </p>
         </div>
         <div className="bg-white rounded-2xl border border-black/5 shadow-sm p-5">
-          <p className="text-xs font-bold text-[#6F7770]">Years of experience</p>
+          <p className="text-xs font-bold text-[#6A716B]">Years of experience</p>
           <p className="text-3xl font-extrabold text-[#242824] mt-1">
             {doctor.doctorProfile?.yearsExperience ?? "—"}
           </p>
@@ -142,7 +142,7 @@ export default async function DoctorDetailPage({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 bg-white rounded-2xl border border-black/5 shadow-sm p-6">
           <h2 className="text-lg font-bold text-[#242824] mb-1">Professional profile</h2>
-          <p className="text-xs text-[#6F7770] mb-5">
+          <p className="text-xs text-[#6A716B] mb-5">
             Changes are recorded in the audit log. Role and permissions are not editable here.
           </p>
           <DoctorEditForm
@@ -167,7 +167,7 @@ export default async function DoctorDetailPage({
             <form action={setDoctorActiveFormAction} className="space-y-2">
               <input type="hidden" name="userId" value={doctor.id} />
               <input type="hidden" name="value" value={doctor.active ? "false" : "true"} />
-              <p className="text-[11px] text-[#6F7770]">
+              <p className="text-[11px] text-[#6A716B]">
                 Deactivating blocks sign-in immediately but keeps all historical
                 appointments and notes.
               </p>
@@ -194,7 +194,7 @@ export default async function DoctorDetailPage({
                 name="value"
                 value={doctor.doctorProfile?.accessEnabled ? "false" : "true"}
               />
-              <p className="text-[11px] text-[#6F7770]">
+              <p className="text-[11px] text-[#6A716B]">
                 Revoking panel access keeps the account active but blocks every
                 /doctor page and API immediately.
               </p>
@@ -219,7 +219,7 @@ export default async function DoctorDetailPage({
 
           <div className="bg-white rounded-2xl border border-black/5 shadow-sm p-6 space-y-3">
             <h2 className="text-sm font-bold text-[#242824]">Reset credentials</h2>
-            <p className="text-[11px] text-[#6F7770]">
+            <p className="text-[11px] text-[#6A716B]">
               Set a new password and share it through a secure channel. The
               doctor can change it from their profile after signing in.
             </p>
@@ -231,7 +231,7 @@ export default async function DoctorDetailPage({
               <CalendarDays className="w-4 h-4 text-[#104D38]" />
               Appointments
             </h2>
-            <p className="text-[11px] text-[#6F7770] mt-1">
+            <p className="text-[11px] text-[#6A716B] mt-1">
               Assign or update appointments from{" "}
               <Link href="/admin/appointments" className="font-bold text-[#104D38] hover:underline">
                 Admin → Appointments
@@ -249,7 +249,7 @@ export default async function DoctorDetailPage({
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F8F9F6] text-[#6F7770] uppercase font-bold border-b border-black/5">
+            <thead className="bg-[#F8F9F6] text-[#6A716B] uppercase font-bold border-b border-black/5">
               <tr>
                 <th className="py-3 px-5">Timestamp</th>
                 <th className="py-3 px-5">Actor</th>
@@ -260,7 +260,7 @@ export default async function DoctorDetailPage({
             <tbody className="divide-y divide-black/5 text-[#242824]">
               {auditLogs.map((log) => (
                 <tr key={log.id}>
-                  <td className="py-3 px-5 text-[#6F7770] whitespace-nowrap">
+                  <td className="py-3 px-5 text-[#6A716B] whitespace-nowrap">
                     {new Date(log.createdAt).toLocaleString()}
                   </td>
                   <td className="py-3 px-5 font-semibold">

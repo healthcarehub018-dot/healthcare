@@ -15,13 +15,13 @@ export default async function AdminMessagesPage() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/5">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
             PATIENT INBOX
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight">
             Contact Form Submissions
           </h1>
-          <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
             General patient inquiries, care questions, and communications.
           </p>
         </div>
@@ -36,7 +36,7 @@ export default async function AdminMessagesPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-black/5">
               <div>
                 <span className="text-base font-bold text-[#242824]">{msg.name}</span>
-                <div className="flex items-center gap-3 text-xs text-[#6F7770] mt-0.5">
+                <div className="flex items-center gap-3 text-xs text-[#6A716B] mt-0.5">
                   <a href={`mailto:${msg.email}`} className="text-[#104D38] hover:underline font-semibold">
                     {msg.email}
                   </a>
@@ -80,7 +80,7 @@ export default async function AdminMessagesPage() {
               <h4 className="text-sm font-bold text-[#242824] mb-1">
                 Subject: {msg.subject || "General Inquiry"}
               </h4>
-              <p className="text-sm text-[#6F7770] leading-relaxed bg-[#F8F9F6] p-4 rounded-xl border border-black/5">
+              <p className="text-sm text-[#6A716B] leading-relaxed bg-[#F8F9F6] p-4 rounded-xl border border-black/5">
                 {msg.message}
               </p>
             </div>
@@ -88,7 +88,7 @@ export default async function AdminMessagesPage() {
         ))}
 
         {messages.length === 0 && (
-          <div className="bg-white rounded-2xl p-12 text-center text-[#6F7770] border border-black/5">
+          <div className="bg-white rounded-2xl p-12 text-center text-[#6A716B] border border-black/5">
             No contact messages received yet.
           </div>
         )}

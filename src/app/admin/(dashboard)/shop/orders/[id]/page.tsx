@@ -63,7 +63,7 @@ export default async function AdminOrderDetailPage({
         <div>
           <Link
             href="/admin/shop/orders"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6F7770] hover:text-[#104D38] mb-2"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6A716B] hover:text-[#104D38] mb-2"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> All orders
           </Link>
@@ -71,7 +71,7 @@ export default async function AdminOrderDetailPage({
             {order.orderNumber}
             <StatusPill status={order.status} />
           </h1>
-          <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
             Placed {new Date(order.createdAt).toLocaleString("en-IN")}
           </p>
         </div>
@@ -95,14 +95,14 @@ export default async function AdminOrderDetailPage({
                     <p className="text-sm font-semibold text-[#242824] truncate">
                       {item.name}
                     </p>
-                    <p className="text-xs text-[#6F7770]">
+                    <p className="text-xs text-[#6A716B]">
                       {item.itemType === "MEAL" ? "Meal" : "Product"} · qty {item.quantity}
                     </p>
                   </div>
                   {item.rxRequired && <Badge tone="amber">Rx</Badge>}
                   <div className="text-right shrink-0">
                     <Price paise={item.lineTotalPaise} className="text-sm" />
-                    <p className="text-[11px] text-[#6F7770]">
+                    <p className="text-[11px] text-[#6A716B]">
                       <Price paise={item.unitPricePaise} className="text-[11px]" /> each
                     </p>
                   </div>
@@ -110,7 +110,7 @@ export default async function AdminOrderDetailPage({
               ))}
             </ul>
             <div className="px-5 py-4 border-t border-black/5 bg-[#F8F9F6] space-y-1.5 text-sm">
-              <div className="flex justify-between text-[#6F7770]">
+              <div className="flex justify-between text-[#6A716B]">
                 <span>Subtotal</span>
                 <Price paise={order.subtotalPaise} />
               </div>
@@ -124,7 +124,7 @@ export default async function AdminOrderDetailPage({
                   </span>
                 </div>
               )}
-              <div className="flex justify-between text-[#6F7770]">
+              <div className="flex justify-between text-[#6A716B]">
                 <span>Delivery</span>
                 <Price paise={order.deliveryFeePaise} />
               </div>
@@ -146,7 +146,7 @@ export default async function AdminOrderDetailPage({
               </Badge>
             </div>
             <div className="p-5 space-y-4 text-sm">
-              <p className="text-[#6F7770]">
+              <p className="text-[#6A716B]">
                 Method:{" "}
                 <span className="font-semibold text-[#242824]">
                   {(order.paymentMethod ?? "—").replace(/_/g, " ")}
@@ -156,22 +156,22 @@ export default async function AdminOrderDetailPage({
               {paymentRecord ? (
                 <div className="rounded-2xl bg-[#F8F9F6] p-4 space-y-2">
                   <div className="flex justify-between gap-4">
-                    <span className="text-[#6F7770]">UTR</span>
+                    <span className="text-[#6A716B]">UTR</span>
                     <span className="font-mono font-bold text-[#242824]">
                       {paymentRecord.utr}
                     </span>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <span className="text-[#6F7770]">Amount</span>
+                    <span className="text-[#6A716B]">Amount</span>
                     <Price paise={paymentRecord.amountPaise} />
                   </div>
                   <div className="flex justify-between gap-4">
-                    <span className="text-[#6F7770]">Status</span>
+                    <span className="text-[#6A716B]">Status</span>
                     <span className="font-semibold">{paymentRecord.status}</span>
                   </div>
                   {paymentRecord.verifiedByName && (
                     <div className="flex justify-between gap-4">
-                      <span className="text-[#6F7770]">Verified by</span>
+                      <span className="text-[#6A716B]">Verified by</span>
                       <span className="font-semibold">
                         {paymentRecord.verifiedByName}{" "}
                         {paymentRecord.verifiedAt &&
@@ -220,7 +220,7 @@ export default async function AdminOrderDetailPage({
                   )}
                 </div>
               ) : (
-                <p className="text-[#6F7770]">No payment reference submitted yet.</p>
+                <p className="text-[#6A716B]">No payment reference submitted yet.</p>
               )}
             </div>
           </div>
@@ -258,13 +258,13 @@ export default async function AdminOrderDetailPage({
                     >
                       Open file ↗
                     </a>
-                    <span className="text-xs text-[#6F7770]">
+                    <span className="text-xs text-[#6A716B]">
                       {prescription.filename} · uploaded{" "}
                       {new Date(prescription.createdAt).toLocaleString("en-IN")}
                     </span>
                   </div>
                   {prescription.reviewedByName && (
-                    <p className="text-xs text-[#6F7770]">
+                    <p className="text-xs text-[#6A716B]">
                       Reviewed by {prescription.reviewedByName}
                       {prescription.reviewedAt &&
                         ` · ${new Date(prescription.reviewedAt).toLocaleString("en-IN")}`}
@@ -332,7 +332,7 @@ export default async function AdminOrderDetailPage({
                   This order needs a prescription but none is attached yet.
                 </p>
               ) : (
-                <p className="text-[#6F7770]">No prescription needed for this order.</p>
+                <p className="text-[#6A716B]">No prescription needed for this order.</p>
               )}
             </div>
           </div>
@@ -345,7 +345,7 @@ export default async function AdminOrderDetailPage({
             <h2 className="text-sm font-bold uppercase tracking-wider text-[#242824]">
               Status actions
             </h2>
-            <p className="text-xs text-[#6F7770]">
+            <p className="text-xs text-[#6A716B]">
               Current:{" "}
               <span className="font-bold text-[#242824]">
                 {ORDER_STATUS_META[order.status]?.label ?? order.status}
@@ -354,7 +354,7 @@ export default async function AdminOrderDetailPage({
             </p>
 
             {nextTargets.length === 0 ? (
-              <p className="text-xs text-[#6F7770]">No further transitions available.</p>
+              <p className="text-xs text-[#6A716B]">No further transitions available.</p>
             ) : (
               <div className="flex flex-wrap gap-2">
                 {nextTargets.map((target) => (
@@ -399,10 +399,10 @@ export default async function AdminOrderDetailPage({
             </h2>
             <div className="space-y-2.5 text-sm">
               <p className="font-bold text-[#242824]">{order.contactName}</p>
-              <p className="flex items-center gap-2 text-[#6F7770]">
+              <p className="flex items-center gap-2 text-[#6A716B]">
                 <Phone className="w-3.5 h-3.5" /> {order.contactPhone}
               </p>
-              <p className="flex items-center gap-2 text-[#6F7770] break-all">
+              <p className="flex items-center gap-2 text-[#6A716B] break-all">
                 <Mail className="w-3.5 h-3.5" /> {order.contactEmail}
               </p>
             </div>

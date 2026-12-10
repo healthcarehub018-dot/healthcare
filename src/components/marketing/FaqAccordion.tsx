@@ -42,13 +42,13 @@ export function FaqAccordion({
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12 sm:mb-16">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#E9F1E8] text-[#104D38] text-xs font-semibold uppercase tracking-wider mb-3">
-            <HelpCircle className="w-4 h-4 text-[#779B7C]" />
+            <HelpCircle className="w-4 h-4 text-[#5C775F]" />
             <span>CLINICAL TRANSPARENCY</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#242824] leading-tight">
             {title}
           </h2>
-          <p className="text-base sm:text-lg text-[#6F7770] mt-3 max-w-2xl mx-auto">
+          <p className="text-base sm:text-lg text-[#6A716B] mt-3 max-w-2xl mx-auto">
             {subtitle}
           </p>
         </div>
@@ -108,7 +108,7 @@ export function FaqAccordion({
                 </button>
 
                 {isOpen && (
-                  <div className="px-6 sm:px-8 pb-6 pt-1 text-[#6F7770] text-base leading-relaxed border-t border-black/5">
+                  <div className="px-6 sm:px-8 pb-6 pt-1 text-[#6A716B] text-base leading-relaxed border-t border-black/5">
                     <p>{faq.answer}</p>
                   </div>
                 )}

@@ -18,13 +18,13 @@ export default async function AdminProductsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/5">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
             STOREFRONT
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight flex items-center gap-3">
             <Pill className="w-6 h-6 text-[#104D38]" /> Products
           </h1>
-          <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
             {products.length} product{products.length === 1 ? "" : "s"} — manage stock,
             visibility and online-sale eligibility.
           </p>
@@ -35,7 +35,7 @@ export default async function AdminProductsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-[10px] font-bold uppercase tracking-wider text-[#6F7770] border-b border-black/5">
+              <tr className="text-left text-[10px] font-bold uppercase tracking-wider text-[#6A716B] border-b border-black/5">
                 <th className="px-5 py-3.5">Product</th>
                 <th className="px-5 py-3.5">Category</th>
                 <th className="px-5 py-3.5 text-right">Price</th>
@@ -57,20 +57,20 @@ export default async function AdminProductsPage() {
                       </div>
                       <div className="min-w-0">
                         <p className="font-bold text-[#242824] truncate">{product.name}</p>
-                        <p className="text-xs text-[#6F7770]">
+                        <p className="text-xs text-[#6A716B]">
                           {product.brand && `${product.brand} · `}
                           /shop/products/{product.slug}
                         </p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-5 py-4 text-[#6F7770]">
+                  <td className="px-5 py-4 text-[#6A716B]">
                     {product.category?.name ?? "—"}
                   </td>
                   <td className="px-5 py-4 text-right">
                     <Price paise={product.pricePaise} className="text-sm" />
                     {product.mrpPaise && product.mrpPaise > product.pricePaise && (
-                      <p className="text-[11px] text-[#6F7770] line-through">
+                      <p className="text-[11px] text-[#6A716B] line-through">
                         <Price paise={product.mrpPaise} className="text-[11px] font-normal" />
                       </p>
                     )}
@@ -98,7 +98,7 @@ export default async function AdminProductsPage() {
                         </ShopActionForm>
                       </div>
                     ) : (
-                      <span className="text-xs text-[#6F7770]">Not tracked</span>
+                      <span className="text-xs text-[#6A716B]">Not tracked</span>
                     )}
                   </td>
                   <td className="px-5 py-4">
@@ -115,7 +115,7 @@ export default async function AdminProductsPage() {
                       <Link
                         href={`/shop/products/${product.slug}`}
                         target="_blank"
-                        className="p-2 rounded-full hover:bg-[#E9F1E8] text-[#6F7770] hover:text-[#104D38]"
+                        className="p-2 rounded-full hover:bg-[#E9F1E8] text-[#6A716B] hover:text-[#104D38]"
                         title="View on storefront"
                       >
                         <Eye className="w-4 h-4" />

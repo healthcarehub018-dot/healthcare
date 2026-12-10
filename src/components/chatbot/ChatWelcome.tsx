@@ -23,7 +23,7 @@ export function ChatWelcome({ config, onSuggestion, onLead }: ChatWelcomeProps) 
       <h2 className="text-[19px] font-semibold leading-tight tracking-[-0.02em] text-[#242824] text-balance">
         {config.greeting}
       </h2>
-      <p className="mt-1.5 text-[13px] leading-relaxed text-[#6F7770]">
+      <p className="mt-1.5 text-[13px] leading-relaxed text-[#6A716B]">
         {config.welcomeMessage}
       </p>
 

@@ -35,7 +35,7 @@ export function DoctorLoginForm({ nextPath }: { nextPath: string }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#104D38] flex items-center justify-center p-4">
+    <main className="min-h-screen bg-[#104D38] flex items-center justify-center p-4">
       <div className="max-w-md w-full bg-white rounded-3xl p-8 sm:p-10 shadow-2xl border border-white/10">
         <div className="text-center mb-8">
           <div className="w-14 h-14 rounded-full bg-[#779B7C] text-white flex items-center justify-center font-bold text-2xl mx-auto mb-4 shadow-md">
@@ -44,7 +44,7 @@ export function DoctorLoginForm({ nextPath }: { nextPath: string }) {
           <h1 className="text-2xl font-bold text-[#242824] tracking-tight">
             Suzzmed Doctor Workspace
           </h1>
-          <p className="text-xs text-[#6F7770] mt-1">
+          <p className="text-xs text-[#6A716B] mt-1">
             Secure sign-in for doctors and super administrators
           </p>
         </div>
@@ -105,7 +105,7 @@ export function DoctorLoginForm({ nextPath }: { nextPath: string }) {
                 type="button"
                 onClick={() => setShowPassword((value) => !value)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-3.5 top-3.5 text-gray-400 hover:text-gray-600"
+                className="absolute right-1.5 top-1.5 p-2 text-gray-400 hover:text-gray-600"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -122,7 +122,7 @@ export function DoctorLoginForm({ nextPath }: { nextPath: string }) {
           </button>
         </form>
 
-        <p className="text-center text-[11px] text-[#6F7770] mt-6">
+        <p className="text-center text-[11px] text-[#6A716B] mt-6">
           Administrators use the{" "}
           <a href="/admin/login" className="font-bold text-[#104D38] hover:underline">
             admin console
@@ -130,6 +130,6 @@ export function DoctorLoginForm({ nextPath }: { nextPath: string }) {
           . Doctors without access should contact their administrator.
         </p>
       </div>
-    </div>
+    </main>
   );
 }

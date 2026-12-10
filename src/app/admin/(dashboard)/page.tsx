@@ -100,13 +100,13 @@ export default async function AdminDashboardPage() {
       {/* Top Banner & Quick Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/5">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
             CLINICAL DASHBOARD
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight">
             Welcome back, {admin?.name}
           </h1>
-          <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
             Real-time management overview of patient inquiries, clinical services, and website content.
           </p>
         </div>
@@ -139,7 +139,7 @@ export default async function AdminDashboardPage() {
               className="bg-white rounded-2xl p-5 border border-black/5 shadow-sm hover:shadow-md transition-all group"
             >
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-[#6F7770] tracking-tight truncate">
+                <span className="text-xs font-bold text-[#6A716B] tracking-tight truncate">
                   {stat.label}
                 </span>
                 <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${stat.badgeColor}`}>
@@ -149,7 +149,7 @@ export default async function AdminDashboardPage() {
               <div className="text-3xl font-extrabold text-[#242824] tracking-tight mb-1">
                 {stat.value}
               </div>
-              <p className="text-[11px] text-[#6F7770] truncate">{stat.sub}</p>
+              <p className="text-[11px] text-[#6A716B] truncate">{stat.sub}</p>
             </Link>
           );
         })}
@@ -162,7 +162,7 @@ export default async function AdminDashboardPage() {
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="text-lg font-bold text-[#242824]">Recent Inquiries</h2>
-              <p className="text-xs text-[#6F7770]">Latest assessment and telehealth submissions</p>
+              <p className="text-xs text-[#6A716B]">Latest assessment and telehealth submissions</p>
             </div>
             <Link
               href="/admin/leads"
@@ -188,7 +188,7 @@ export default async function AdminDashboardPage() {
                       {lead.referenceCode}
                     </span>
                   </div>
-                  <p className="text-xs text-[#6F7770] mt-0.5">
+                  <p className="text-xs text-[#6A716B] mt-0.5">
                     {lead.email} • {lead.goalCategory || "General Intake"}
                   </p>
                 </div>
@@ -216,7 +216,7 @@ export default async function AdminDashboardPage() {
             ))}
 
             {recentLeads.length === 0 && (
-              <div className="text-center py-8 text-xs text-[#6F7770]">
+              <div className="text-center py-8 text-xs text-[#6A716B]">
                 No leads recorded yet.
               </div>
             )}
@@ -230,7 +230,7 @@ export default async function AdminDashboardPage() {
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-base font-bold text-[#242824]">Recent Messages</h3>
-                <p className="text-xs text-[#6F7770]">Contact form submissions</p>
+                <p className="text-xs text-[#6A716B]">Contact form submissions</p>
               </div>
               <Link
                 href="/admin/messages"
@@ -245,17 +245,17 @@ export default async function AdminDashboardPage() {
                 <div key={msg.id} className="p-3.5 rounded-xl bg-[#F8F9F6] border border-black/5 text-xs">
                   <div className="flex items-center justify-between mb-1">
                     <span className="font-bold text-[#242824]">{msg.name}</span>
-                    <span className="text-[10px] text-[#6F7770]">
+                    <span className="text-[10px] text-[#6A716B]">
                       {new Date(msg.createdAt).toLocaleDateString()}
                     </span>
                   </div>
                   <p className="text-[#242824] font-medium truncate">{msg.subject || "No subject"}</p>
-                  <p className="text-[#6F7770] line-clamp-1 mt-0.5">{msg.message}</p>
+                  <p className="text-[#6A716B] line-clamp-1 mt-0.5">{msg.message}</p>
                 </div>
               ))}
 
               {recentMessages.length === 0 && (
-                <div className="text-center py-6 text-xs text-[#6F7770]">
+                <div className="text-center py-6 text-xs text-[#6A716B]">
                   No messages received yet.
                 </div>
               )}
@@ -267,7 +267,7 @@ export default async function AdminDashboardPage() {
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-base font-bold text-[#242824]">Security & Audit Activity</h3>
-                <p className="text-xs text-[#6F7770]">Sensitive administrative actions</p>
+                <p className="text-xs text-[#6A716B]">Sensitive administrative actions</p>
               </div>
               <Link
                 href="/admin/audit"
@@ -282,9 +282,9 @@ export default async function AdminDashboardPage() {
                 <div key={a.id} className="flex items-start justify-between gap-2 py-1.5 border-b border-black/5">
                   <div>
                     <span className="font-semibold text-[#242824] block">{a.summary}</span>
-                    <span className="text-[10px] text-[#6F7770]">{a.adminName || "System"}</span>
+                    <span className="text-[10px] text-[#6A716B]">{a.adminName || "System"}</span>
                   </div>
-                  <span className="text-[10px] text-[#6F7770] shrink-0">
+                  <span className="text-[10px] text-[#6A716B] shrink-0">
                     {new Date(a.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                   </span>
                 </div>

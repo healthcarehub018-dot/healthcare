@@ -25,7 +25,7 @@ export default async function DoctorUnauthorizedPage() {
         <h1 className="text-2xl font-bold text-[#242824] tracking-tight">
           Doctor Panel access unavailable
         </h1>
-        <p className="text-sm text-[#6F7770] mt-2 leading-6">
+        <p className="text-sm text-[#6A716B] mt-2 leading-6">
           {isDoctorAccount
             ? "Your Doctor Panel access may be deactivated or revoked. Please contact your administrator."
             : isAdmin
@@ -62,7 +62,7 @@ export default async function DoctorUnauthorizedPage() {
               </button>
             </form>
           )}
-          <Link href="/" className="text-xs font-semibold text-[#6F7770] hover:text-[#104D38] mt-2">
+          <Link href="/" className="text-xs font-semibold text-[#6A716B] hover:text-[#104D38] mt-2">
             Return to Suzzmed Healthcare
           </Link>
         </div>

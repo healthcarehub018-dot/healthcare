@@ -71,7 +71,7 @@ export function MessageBubble({ message, assistantName, onRetry }: MessageBubble
     <div className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}>
       {!isUser && (
         <div className="mb-1 flex items-center gap-2 text-[10.5px] text-[#8B928C]">
-          <span className="font-semibold text-[#6F7770]">{assistantName}</span>
+          <span className="font-semibold text-[#6A716B]">{assistantName}</span>
           {message.mode === "demo" && (
             <span className="rounded-full bg-[#E9F1E8] px-1.5 py-[1px] text-[9px] font-semibold uppercase tracking-[0.1em] text-[#1B6549]">
               Demo answer

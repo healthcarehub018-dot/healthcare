@@ -50,19 +50,19 @@ export default async function AdminOrdersPage({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/5">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
             STOREFRONT
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight">
             Orders
           </h1>
-          <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
             {result.total} order{result.total === 1 ? "" : "s"} total.
           </p>
         </div>
 
         <form action="/admin/shop/orders" method="GET" className="relative w-full sm:w-72">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6F7770]" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6A716B]" />
           <input
             type="search"
             name="q"
@@ -78,7 +78,7 @@ export default async function AdminOrdersPage({
 
       {/* Status filters */}
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-        <Filter className="w-4 h-4 text-[#6F7770] shrink-0" />
+        <Filter className="w-4 h-4 text-[#6A716B] shrink-0" />
         {STATUS_FILTERS.map((filter) => (
           <Link
             key={filter.value}
@@ -107,7 +107,7 @@ export default async function AdminOrdersPage({
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-[10px] font-bold uppercase tracking-wider text-[#6F7770] border-b border-black/5">
+                <tr className="text-left text-[10px] font-bold uppercase tracking-wider text-[#6A716B] border-b border-black/5">
                   <th className="px-5 py-3.5">Order</th>
                   <th className="px-5 py-3.5">Customer</th>
                   <th className="px-5 py-3.5">Items</th>
@@ -122,7 +122,7 @@ export default async function AdminOrdersPage({
                   <tr key={order.id} className="hover:bg-[#F8F9F6] transition-colors">
                     <td className="px-5 py-4">
                       <p className="font-bold text-[#242824]">{order.orderNumber}</p>
-                      <p className="text-xs text-[#6F7770]">
+                      <p className="text-xs text-[#6A716B]">
                         {new Date(order.createdAt).toLocaleDateString("en-IN", {
                           day: "numeric",
                           month: "short",
@@ -132,7 +132,7 @@ export default async function AdminOrdersPage({
                     </td>
                     <td className="px-5 py-4">
                       <p className="font-semibold text-[#242824]">{order.contactName}</p>
-                      <p className="text-xs text-[#6F7770]">
+                      <p className="text-xs text-[#6A716B]">
                         {order.contactPhone} · {order.pincode}
                       </p>
                     </td>
@@ -148,7 +148,7 @@ export default async function AdminOrdersPage({
                       <Price paise={order.totalPaise} className="text-sm" />
                     </td>
                     <td className="px-5 py-4">
-                      <span className="text-xs font-bold uppercase tracking-wider text-[#6F7770]">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#6A716B]">
                         {order.paymentStatus}
                       </span>
                     </td>
@@ -181,7 +181,7 @@ export default async function AdminOrdersPage({
               ← Prev
             </Link>
           )}
-          <span className="text-xs text-[#6F7770]">
+          <span className="text-xs text-[#6A716B]">
             Page {result.page} of {result.totalPages}
           </span>
           {page < result.totalPages && (

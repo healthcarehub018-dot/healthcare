@@ -15,13 +15,13 @@ export default async function AdminLandingPageEditor() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/5">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
             CONVERSION CMS
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight">
             Weight Loss Landing Page Editor
           </h1>
-          <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
             Manage headlines, trust badges, and conversion copy on the /weight-loss route.
           </p>
         </div>
@@ -38,7 +38,7 @@ export default async function AdminLandingPageEditor() {
 
       <div className="bg-white rounded-2xl p-6 sm:p-8 border border-black/5 shadow-sm space-y-6">
         <h3 className="text-lg font-bold text-[#242824]">Hero & Value Proposition</h3>
-        <p className="text-xs text-[#6F7770]">
+        <p className="text-xs text-[#6A716B]">
           The high-converting light-background hero section tailored to metabolic care.
         </p>
 

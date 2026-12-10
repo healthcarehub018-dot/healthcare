@@ -102,7 +102,7 @@ export default async function ShopHomePage() {
             <ShopLinkButton
               href="/shop/medicines"
               size="lg"
-              className="bg-[#779B7C] hover:bg-[#6a8f70] text-white border border-white/20"
+              className="bg-[#5C775F] hover:bg-[#557359] text-white border border-white/20"
             >
               Browse pharmacy
             </ShopLinkButton>
@@ -160,7 +160,7 @@ export default async function ShopHomePage() {
                   <h3 className="text-lg font-bold text-[#242824] group-hover:text-[#104D38] transition-colors">
                     {category.title}
                   </h3>
-                  <p className="text-sm text-[#6F7770] mt-1.5 leading-relaxed">
+                  <p className="text-sm text-[#6A716B] mt-1.5 leading-relaxed">
                     {category.description}
                   </p>
                   <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#104D38] mt-4">
@@ -273,7 +273,7 @@ export default async function ShopHomePage() {
                   <h2 className="text-2xl font-extrabold text-[#242824] mt-3">
                     {weeklyMenu.title}
                   </h2>
-                  <p className="text-sm text-[#6F7770] mt-1">
+                  <p className="text-sm text-[#6A716B] mt-1">
                     {new Date(weeklyMenu.weekStart).toLocaleDateString("en-IN", {
                       day: "numeric",
                       month: "short",
@@ -298,7 +298,7 @@ export default async function ShopHomePage() {
                     key={`${item.day}-${item.meal.slug}`}
                     className="px-6 py-4 flex items-center gap-3"
                   >
-                    <span className="text-[10px] font-bold tracking-widest uppercase text-[#779B7C] w-16 shrink-0">
+                    <span className="text-[10px] font-bold tracking-widest uppercase text-[#5C775F] w-16 shrink-0">
                       {item.day ?? "—"}
                     </span>
                     <Link
@@ -345,7 +345,7 @@ export default async function ShopHomePage() {
                   </div>
                   {plan.schedule && (
                     <p
-                      className={`text-sm mt-1.5 ${plan.featured ? "text-white/70" : "text-[#6F7770]"}`}
+                      className={`text-sm mt-1.5 ${plan.featured ? "text-white/70" : "text-[#6A716B]"}`}
                     >
                       {plan.schedule}
                     </p>
@@ -358,7 +358,7 @@ export default async function ShopHomePage() {
                     >
                       {formatINR(plan.pricePaise)}
                     </span>
-                    <span className={`text-sm ${plan.featured ? "text-white/70" : "text-[#6F7770]"}`}>
+                    <span className={`text-sm ${plan.featured ? "text-white/70" : "text-[#6A716B]"}`}>
                       / plan
                     </span>
                   </div>
@@ -408,7 +408,7 @@ export default async function ShopHomePage() {
         )}
 
         <section className="pb-16 text-center">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#779B7C] mb-4">
+          <p className="text-xs font-bold uppercase tracking-widest text-[#5C775F] mb-4">
             Policies
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-semibold">
@@ -449,12 +449,12 @@ export default async function ShopHomePage() {
                   <item.icon className="w-5 h-5" />
                 </span>
                 <h3 className="font-bold text-[#242824]">{item.title}</h3>
-                <p className="text-sm text-[#6F7770] mt-1.5 leading-relaxed">{item.description}</p>
+                <p className="text-sm text-[#6A716B] mt-1.5 leading-relaxed">{item.description}</p>
               </div>
             ))}
           </div>
           {rxNote && (
-            <p className="text-xs text-[#6F7770] mt-6 text-center">{rxNote}</p>
+            <p className="text-xs text-[#6A716B] mt-6 text-center">{rxNote}</p>
           )}
         </section>
       </div>

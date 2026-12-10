@@ -27,12 +27,12 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F9F6] text-[#242824] flex flex-col font-sans">
+    <main className="min-h-screen bg-[#F8F9F6] text-[#242824] flex flex-col font-sans">
       <Header transparentOnHero={false} />
 
       <div className="bg-[#104D38] text-white py-16 sm:py-24 text-center">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <span className="text-xs font-bold tracking-widest uppercase text-[#779B7C] block mb-3">
+          <span className="text-xs font-bold tracking-widest uppercase text-[#A7D9AE] block mb-3">
             GET IN TOUCH
           </span>
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight mb-4">
@@ -49,13 +49,13 @@ export default function ContactPage() {
           {/* Left Column: Contact info */}
           <div className="lg:col-span-5 space-y-8">
             <div>
-              <span className="text-xs font-bold tracking-widest uppercase text-[#779B7C] block mb-2">
+              <span className="text-xs font-bold tracking-widest uppercase text-[#5C775F] block mb-2">
                 COORDINATION CHANNELS
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#242824] mb-4">
                 We are here to assist your care journey.
               </h2>
-              <p className="text-base text-[#6F7770] leading-relaxed">
+              <p className="text-base text-[#6A716B] leading-relaxed">
                 Our care concierges and patient coordination specialists respond to all non-emergency inquiries within 24 business hours.
               </p>
             </div>
@@ -66,11 +66,11 @@ export default function ContactPage() {
                   <Mail className="w-5 h-5 text-[#104D38]" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-[#242824]">Email Us</h4>
+                  <h3 className="text-sm font-bold text-[#242824]">Email Us</h3>
                   <a href="mailto:care@suzzmed.local" className="text-sm text-[#104D38] hover:underline font-medium">
                     care@suzzmed.local
                   </a>
-                  <p className="text-xs text-[#6F7770] mt-0.5">Average reply time: under 4 hours</p>
+                  <p className="text-xs text-[#6A716B] mt-0.5">Average reply time: under 4 hours</p>
                 </div>
               </div>
 
@@ -79,9 +79,9 @@ export default function ContactPage() {
                   <Phone className="w-5 h-5 text-[#104D38]" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-[#242824]">Call Our Care Team</h4>
+                  <h3 className="text-sm font-bold text-[#242824]">Call Our Care Team</h3>
                   <p className="text-sm text-[#242824] font-medium">+1 (800) 492-SUZZ</p>
-                  <p className="text-xs text-[#6F7770] mt-0.5">Toll-free nationwide</p>
+                  <p className="text-xs text-[#6A716B] mt-0.5">Toll-free nationwide</p>
                 </div>
               </div>
 
@@ -90,9 +90,9 @@ export default function ContactPage() {
                   <Clock className="w-5 h-5 text-[#104D38]" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-[#242824]">Support Hours</h4>
+                  <h3 className="text-sm font-bold text-[#242824]">Support Hours</h3>
                   <p className="text-sm text-[#242824]">Mon – Fri: 8:00 AM – 8:00 PM EST</p>
-                  <p className="text-xs text-[#6F7770]">Saturday: 9:00 AM – 5:00 PM EST</p>
+                  <p className="text-xs text-[#6A716B]">Saturday: 9:00 AM – 5:00 PM EST</p>
                 </div>
               </div>
             </div>
@@ -109,14 +109,14 @@ export default function ContactPage() {
           <div className="lg:col-span-7">
             <div className="bg-white rounded-3xl p-8 sm:p-10 border border-black/5 shadow-sm">
               <h3 className="text-2xl font-bold text-[#242824] mb-2">Send a Message</h3>
-              <p className="text-sm text-[#6F7770] mb-8">
+              <p className="text-sm text-[#6A716B] mb-8">
                 Please complete all required fields. We will follow up via your preferred channel.
               </p>
 
               {status === "success" ? (
                 <div className="p-8 rounded-2xl bg-[#E9F1E8] text-center space-y-4">
                   <div className="w-14 h-14 rounded-full bg-[#104D38] text-white flex items-center justify-center mx-auto">
-                    <CheckCircle2 className="w-8 h-8 text-[#779B7C]" />
+                    <CheckCircle2 className="w-8 h-8 text-[#5C775F]" />
                   </div>
                   <h4 className="text-xl font-bold text-[#104D38]">Thank you for reaching out!</h4>
                   <p className="text-sm text-[#242824] max-w-md mx-auto leading-relaxed">
@@ -213,7 +213,7 @@ export default function ContactPage() {
                       required
                       className="mt-1 h-4 w-4 rounded border-gray-300 text-[#104D38] focus:ring-[#104D38]"
                     />
-                    <label htmlFor="consent" className="text-xs text-[#6F7770] leading-relaxed">
+                    <label htmlFor="consent" className="text-xs text-[#6A716B] leading-relaxed">
                       I consent to Suzzmed contacting me regarding my healthcare inquiry at the email or phone number provided. I acknowledge that this form is not intended for medical emergencies.
                     </label>
                   </div>
@@ -234,6 +234,6 @@ export default function ContactPage() {
       </div>
 
       <Footer />
-    </div>
+    </main>
   );
 }

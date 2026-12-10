@@ -32,7 +32,7 @@ export function Pagination({
           <ChevronLeft className="w-4 h-4" /> Prev
         </Link>
       ) : (
-        <span className="inline-flex items-center gap-1 px-4 py-2.5 rounded-full bg-white border border-black/5 text-sm font-semibold text-gray-300 cursor-not-allowed">
+        <span className="inline-flex items-center gap-1 px-4 py-2.5 rounded-full bg-white border border-black/5 text-sm font-semibold text-gray-500 cursor-not-allowed">
           <ChevronLeft className="w-4 h-4" /> Prev
         </span>
       )}
@@ -45,7 +45,7 @@ export function Pagination({
           >
             1
           </Link>
-          {start > 2 && <span className="px-1 text-[#6F7770]">…</span>}
+          {start > 2 && <span className="px-1 text-[#6A716B]">…</span>}
         </>
       )}
 
@@ -71,7 +71,7 @@ export function Pagination({
 
       {end < totalPages && (
         <>
-          {end < totalPages - 1 && <span className="px-1 text-[#6F7770]">…</span>}
+          {end < totalPages - 1 && <span className="px-1 text-[#6A716B]">…</span>}
           <Link
             href={hrefFor(totalPages)}
             className="w-10 h-10 rounded-full bg-white border border-black/5 text-sm font-bold flex items-center justify-center hover:border-[#104D38] hover:text-[#104D38] transition-colors"
@@ -89,7 +89,7 @@ export function Pagination({
           Next <ChevronRight className="w-4 h-4" />
         </Link>
       ) : (
-        <span className="inline-flex items-center gap-1 px-4 py-2.5 rounded-full bg-white border border-black/5 text-sm font-semibold text-gray-300 cursor-not-allowed">
+        <span className="inline-flex items-center gap-1 px-4 py-2.5 rounded-full bg-white border border-black/5 text-sm font-semibold text-gray-500 cursor-not-allowed">
           Next <ChevronRight className="w-4 h-4" />
         </span>
       )}

@@ -25,13 +25,13 @@ export default async function AdminPaymentsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/5">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
             STOREFRONT
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight flex items-center gap-3">
             <CreditCard className="w-6 h-6 text-[#104D38]" /> Payments
           </h1>
-          <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
             {pending.length} reference{pending.length === 1 ? "" : "s"} waiting for
             verification.
           </p>
@@ -48,7 +48,7 @@ export default async function AdminPaymentsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-[10px] font-bold uppercase tracking-wider text-[#6F7770] border-b border-black/5">
+                <tr className="text-left text-[10px] font-bold uppercase tracking-wider text-[#6A716B] border-b border-black/5">
                   <th className="px-5 py-3.5">UTR</th>
                   <th className="px-5 py-3.5">Order</th>
                   <th className="px-5 py-3.5 text-right">Amount</th>
@@ -62,7 +62,7 @@ export default async function AdminPaymentsPage() {
                   <tr key={payment.id} className="hover:bg-[#F8F9F6] transition-colors align-top">
                     <td className="px-5 py-4">
                       <p className="font-mono font-bold text-[#242824]">{payment.utr}</p>
-                      <p className="text-xs text-[#6F7770]">
+                      <p className="text-xs text-[#6A716B]">
                         {payment.submittedAt
                           ? new Date(payment.submittedAt).toLocaleString("en-IN")
                           : "—"}
@@ -75,14 +75,14 @@ export default async function AdminPaymentsPage() {
                       >
                         {payment.order?.orderNumber ?? "—"}
                       </Link>
-                      <p className="text-xs text-[#6F7770]">
+                      <p className="text-xs text-[#6A716B]">
                         {payment.order?.contactName} · {payment.order?.contactPhone}
                       </p>
                     </td>
                     <td className="px-5 py-4 text-right">
                       <Price paise={payment.amountPaise} className="text-sm" />
                     </td>
-                    <td className="px-5 py-4 text-xs font-bold uppercase tracking-wider text-[#6F7770]">
+                    <td className="px-5 py-4 text-xs font-bold uppercase tracking-wider text-[#6A716B]">
                       {payment.method.replace(/_/g, " ")}
                     </td>
                     <td className="px-5 py-4">
@@ -103,7 +103,7 @@ export default async function AdminPaymentsPage() {
                         </p>
                       )}
                       {payment.verifiedByName && (
-                        <p className="text-xs text-[#6F7770] mt-1">
+                        <p className="text-xs text-[#6A716B] mt-1">
                           by {payment.verifiedByName}
                         </p>
                       )}

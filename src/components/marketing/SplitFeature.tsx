@@ -67,7 +67,7 @@ export function SplitFeature({
             {/* Micro badge cards (Supporting features like "Everything in One Place") */}
             {microBadges && microBadges.length > 0 && (
               <div className="absolute -bottom-6 -right-4 sm:right-6 bg-white/95 backdrop-blur-md p-4 rounded-2xl shadow-xl border border-black/5 max-w-xs">
-                <p className="text-xs uppercase tracking-wider font-bold text-[#779B7C]">
+                <p className="text-xs uppercase tracking-wider font-bold text-[#5C775F]">
                   {microBadges[0].title}
                 </p>
                 {microBadges[0].subtitle && (
@@ -86,7 +86,7 @@ export function SplitFeature({
             } flex flex-col items-start`}
           >
             {eyebrow && (
-              <span className="text-xs sm:text-sm font-bold tracking-widest uppercase text-[#779B7C] mb-3 block">
+              <span className="text-xs sm:text-sm font-bold tracking-widest uppercase text-[#5C775F] mb-3 block">
                 {eyebrow}
               </span>
             )}
@@ -95,7 +95,7 @@ export function SplitFeature({
               {title}
             </h2>
 
-            <p className="text-base sm:text-lg text-[#6F7770] leading-relaxed mb-8 max-w-xl">
+            <p className="text-base sm:text-lg text-[#6A716B] leading-relaxed mb-8 max-w-xl">
               {body}
             </p>
 

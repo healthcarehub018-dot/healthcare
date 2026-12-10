@@ -251,7 +251,7 @@ export function Markdown({ content, className = "" }: { content: string; classNa
             return (
               <blockquote
                 key={key}
-                className="border-l-2 border-[#779D7C]/60 pl-3 text-[13px] italic text-[#6F7770]"
+                className="border-l-2 border-[#779D7C]/60 pl-3 text-[13px] italic text-[#6A716B]"
               >
                 {block.lines.map((line, lineIndex) => (
                   <React.Fragment key={`${key}_${lineIndex}`}>

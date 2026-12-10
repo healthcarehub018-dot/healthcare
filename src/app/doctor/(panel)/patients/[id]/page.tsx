@@ -57,25 +57,25 @@ export default async function DoctorPatientDetailPage({
             <h2 className="text-base font-bold text-[#242824] mb-4">Contact details</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F7770]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6A716B]">
                   Email
                 </p>
                 <p className="font-semibold text-[#242824] break-all inline-flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-[#779B7C]" />
+                  <Mail className="w-3.5 h-3.5 text-[#5C775F]" />
                   {patient.email}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F7770]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6A716B]">
                   Phone
                 </p>
                 <p className="font-semibold text-[#242824] inline-flex items-center gap-1.5">
-                  <Phone className="w-3.5 h-3.5 text-[#779B7C]" />
+                  <Phone className="w-3.5 h-3.5 text-[#5C775F]" />
                   {patient.phone || "Not recorded"}
                 </p>
               </div>
             </div>
-            <p className="mt-4 text-[11px] text-[#6F7770] bg-[#F8F9F6] border border-black/5 rounded-xl p-3 flex items-start gap-2">
+            <p className="mt-4 text-[11px] text-[#6A716B] bg-[#F8F9F6] border border-black/5 rounded-xl p-3 flex items-start gap-2">
               <ShieldCheck className="w-4 h-4 text-[#104D38] shrink-0 mt-0.5" />
               You can only see patients linked to appointments assigned to you.
               Do not copy patient information into URLs, chat messages, or external tools.
@@ -106,7 +106,7 @@ export default async function DoctorPatientDetailPage({
                           {formatDateValue(appointment.preferredDate)} ·{" "}
                           {formatTimeValue(appointment.preferredTime)}
                         </p>
-                        <p className="text-[11px] text-[#6F7770]">
+                        <p className="text-[11px] text-[#6A716B]">
                           {appointment.service || "General Consultation"}
                           {doctor.isSuperAdmin && appointment.doctor
                             ? ` · ${appointment.doctor.name}`
@@ -115,7 +115,7 @@ export default async function DoctorPatientDetailPage({
                       </div>
                       <div className="flex items-center gap-3">
                         <StatusBadge status={appointment.status} />
-                        <ArrowRight className="w-4 h-4 text-[#6F7770]" />
+                        <ArrowRight className="w-4 h-4 text-[#6A716B]" />
                       </div>
                     </Link>
                   </li>
@@ -129,7 +129,7 @@ export default async function DoctorPatientDetailPage({
               <FileText className="w-4 h-4 text-[#104D38]" />
               Clinical notes
             </h2>
-            <p className="text-xs text-[#6F7770] mb-4">
+            <p className="text-xs text-[#6A716B] mb-4">
               Only notes you authored (or all notes, for a super administrator) are shown.
             </p>
 
@@ -147,7 +147,7 @@ export default async function DoctorPatientDetailPage({
                     className="rounded-xl border border-black/5 bg-[#F8F9F6] p-4"
                   >
                     <p className="text-sm text-[#242824] whitespace-pre-wrap">{note.content}</p>
-                    <p className="text-[10px] text-[#6F7770] mt-2">
+                    <p className="text-[10px] text-[#6A716B] mt-2">
                       {note.doctor?.name || note.authorName} ·{" "}
                       {new Date(note.createdAt).toLocaleString()}
                       {note.appointmentId ? " · linked to appointment" : ""}
@@ -166,15 +166,15 @@ export default async function DoctorPatientDetailPage({
             <h2 className="text-sm font-bold text-[#242824] mb-3">Patient summary</h2>
             <dl className="space-y-3 text-xs">
               <div className="flex items-center justify-between gap-3">
-                <dt className="text-[#6F7770]">Appointments</dt>
+                <dt className="text-[#6A716B]">Appointments</dt>
                 <dd className="font-bold text-[#242824]">{patient.appointments.length}</dd>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <dt className="text-[#6F7770]">Notes</dt>
+                <dt className="text-[#6A716B]">Notes</dt>
                 <dd className="font-bold text-[#242824]">{patient.notes.length}</dd>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <dt className="text-[#6F7770]">Customer account</dt>
+                <dt className="text-[#6A716B]">Customer account</dt>
                 <dd className="font-bold text-[#242824]">
                   {patient.customerId ? "Linked" : "Guest"}
                 </dd>
@@ -184,7 +184,7 @@ export default async function DoctorPatientDetailPage({
 
           <Card className="p-6">
             <h2 className="text-sm font-bold text-[#242824] mb-2">Privacy reminder</h2>
-            <p className="text-[11px] leading-5 text-[#6F7770]">
+            <p className="text-[11px] leading-5 text-[#6A716B]">
               Patient information is sensitive. Use it only for care coordination.
               Notes are not sent to WhatsApp or any external messaging service.
             </p>

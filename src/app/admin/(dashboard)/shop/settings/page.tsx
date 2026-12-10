@@ -15,13 +15,13 @@ export default async function AdminStoreSettingsPage() {
   return (
     <div className="space-y-6 max-w-3xl">
       <div className="pb-6 border-b border-black/5">
-        <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+        <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
           STOREFRONT
         </span>
         <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight flex items-center gap-3">
           <Settings className="w-6 h-6 text-[#104D38]" /> Store settings
         </h1>
-        <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+        <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
           Availability switches, payment instructions shown at checkout, and order
           thresholds.
         </p>
@@ -68,7 +68,7 @@ export default async function AdminStoreSettingsPage() {
               Prescription (Rx) checkout enabled
             </label>
           </div>
-          <p className="text-xs text-[#6F7770]">
+          <p className="text-xs text-[#6A716B]">
             Disable Rx only if the drug licence lapses — orders containing
             prescription items will be blocked at checkout.
           </p>
@@ -115,7 +115,7 @@ export default async function AdminStoreSettingsPage() {
           <h2 className="text-sm font-bold uppercase tracking-wider text-[#242824]">
             Manual payment details
           </h2>
-          <p className="text-xs text-[#6F7770]">
+          <p className="text-xs text-[#6A716B]">
             Shown to the customer on the order confirmation screen after checkout.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -151,7 +151,7 @@ export default async function AdminStoreSettingsPage() {
                 placeholder="916386520232"
                 className={inputClass}
               />
-              <p className="text-[11px] text-[#6F7770] mt-1.5">
+              <p className="text-[11px] text-[#6A716B] mt-1.5">
                 After checkout customers are redirected here with their full order
                 pre-filled. Digits with country code (e.g. 91XXXXXXXXXX).
               </p>

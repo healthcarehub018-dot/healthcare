@@ -155,7 +155,7 @@ export function DoctorCreateForm() {
       </div>
 
       <div className="flex items-center justify-between gap-3 pt-2">
-        <p className="text-[11px] text-[#6F7770]">
+        <p className="text-[11px] text-[#6A716B]">
           The account is created with the DOCTOR role and Doctor Panel access enabled.
         </p>
         <button
@@ -208,9 +208,9 @@ export function DoctorEditForm({ doctor }: { doctor: DoctorFormValues }) {
             id="email-readonly"
             value={doctor.email}
             readOnly
-            className={`${inputClass} bg-gray-50 text-[#6F7770]`}
+            className={`${inputClass} bg-gray-50 text-[#6A716B]`}
           />
-          <p className="text-[10px] text-[#6F7770] mt-1">
+          <p className="text-[10px] text-[#6A716B] mt-1">
             Contact a SUPER_ADMIN to change the sign-in email.
           </p>
         </div>

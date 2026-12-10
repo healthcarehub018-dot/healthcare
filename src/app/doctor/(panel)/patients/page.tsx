@@ -77,7 +77,7 @@ export default async function DoctorPatientsPage({
       <Card className="p-4">
         <form className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[#6F7770] absolute left-3.5 top-3" />
+            <Search className="w-4 h-4 text-[#6A716B] absolute left-3.5 top-3" />
             <label className="sr-only" htmlFor="patient-search">
               Search patients
             </label>
@@ -104,7 +104,7 @@ export default async function DoctorPatientsPage({
           <h2 className="text-sm font-bold text-[#242824]">
             {result.total} patient{result.total === 1 ? "" : "s"}
           </h2>
-          <span className="text-[11px] text-[#6F7770]">
+          <span className="text-[11px] text-[#6A716B]">
             Page {result.page} of {result.pageCount}
           </span>
         </div>
@@ -119,7 +119,7 @@ export default async function DoctorPatientsPage({
           <>
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F8F9F6] text-[#6F7770] uppercase font-bold border-b border-black/5">
+                <thead className="bg-[#F8F9F6] text-[#6A716B] uppercase font-bold border-b border-black/5">
                   <tr>
                     <th className="py-3 px-5">Patient</th>
                     <th className="py-3 px-5">Contact</th>
@@ -136,7 +136,7 @@ export default async function DoctorPatientsPage({
                         <td className="py-4 px-5 font-bold text-[#242824]">
                           {patient.name}
                         </td>
-                        <td className="py-4 px-5 text-[#6F7770]">
+                        <td className="py-4 px-5 text-[#6A716B]">
                           <div>{patient.email}</div>
                           <div className="text-[10px]">{patient.phone || "No phone"}</div>
                         </td>
@@ -149,7 +149,7 @@ export default async function DoctorPatientsPage({
                               <StatusBadge status={summary.last.status} />
                             </div>
                           ) : (
-                            <span className="text-[#6F7770]">None</span>
+                            <span className="text-[#6A716B]">None</span>
                           )}
                         </td>
                         <td className="py-4 px-5">
@@ -161,7 +161,7 @@ export default async function DoctorPatientsPage({
                               <StatusBadge status={summary.next.status} />
                             </div>
                           ) : (
-                            <span className="text-[#6F7770]">None scheduled</span>
+                            <span className="text-[#6A716B]">None scheduled</span>
                           )}
                         </td>
                         <td className="py-4 px-5 text-right">
@@ -193,10 +193,10 @@ export default async function DoctorPatientsPage({
                           <p className="text-sm font-bold text-[#242824] truncate">
                             {patient.name}
                           </p>
-                          <p className="text-[11px] text-[#6F7770] truncate">
+                          <p className="text-[11px] text-[#6A716B] truncate">
                             {patient.email}
                           </p>
-                          <p className="text-[11px] text-[#6F7770] mt-1 inline-flex items-center gap-1">
+                          <p className="text-[11px] text-[#6A716B] mt-1 inline-flex items-center gap-1">
                             <CalendarDays className="w-3 h-3" />
                             {summary.next
                               ? `Next: ${formatDateValue(summary.next.preferredDate)}`

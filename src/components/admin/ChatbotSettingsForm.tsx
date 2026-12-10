@@ -28,7 +28,7 @@ export function ChatbotSettingsForm({ settings }: { settings: ChatbotSettings })
   const labelClass = "block text-xs font-bold uppercase tracking-wider text-[#242824] mb-1.5";
   const inputClass =
     "w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm text-[#242824] focus:outline-none focus:ring-2 focus:ring-[#104D38]";
-  const hintClass = "mt-1 text-[11px] text-[#6F7770]";
+  const hintClass = "mt-1 text-[11px] text-[#6A716B]";
 
   const toggle = (
     name: "enabled" | "demo_mode" | "lead_generation",
@@ -46,7 +46,7 @@ export function ChatbotSettingsForm({ settings }: { settings: ChatbotSettings })
       />
       <span>
         <span className="block text-sm font-semibold text-[#242824]">{label}</span>
-        <span className="block text-[11.5px] leading-4 text-[#6F7770]">{hint}</span>
+        <span className="block text-[11.5px] leading-4 text-[#6A716B]">{hint}</span>
       </span>
     </label>
   );
@@ -250,7 +250,7 @@ export function ChatbotSettingsForm({ settings }: { settings: ChatbotSettings })
           </p>
         </div>
 
-        <p className="rounded-xl bg-[#F8F9F6] border border-black/5 px-4 py-3 text-[11.5px] leading-5 text-[#6F7770]">
+        <p className="rounded-xl bg-[#F8F9F6] border border-black/5 px-4 py-3 text-[11.5px] leading-5 text-[#6A716B]">
           AI provider credentials (AI_PROVIDER, AI_API_KEY, AI_MODEL, AI_BASE_URL) are
           environment variables only. They are never shown or stored on this page.
         </p>

@@ -97,7 +97,7 @@ function QuoteCard({
       <div>
         <div className="flex items-start justify-between gap-4">
           <h3 className="text-[14px] font-semibold leading-[20px] text-ink">{item.name}</h3>
-          <div className="flex shrink-0 gap-0.5 text-[#2E936F]" aria-label={`${item.rating || 5} out of 5 stars`}>
+          <div className="flex shrink-0 gap-0.5 text-[#2E936F]" role="img" aria-label={`${item.rating || 5} out of 5 stars`}>
             {Array.from({ length: item.rating || 5 }).map((_, index) => (
               <Star key={index} className="h-3 w-3 fill-current" />
             ))}

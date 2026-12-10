@@ -744,13 +744,13 @@ export default function CheckoutPage() {
               </ul>
             )}
             {typeof order.subtotalPaise === "number" && (
-              <div className="flex justify-between text-[#6F7770]">
+              <div className="flex justify-between text-[#6A716B]">
                 <span>Subtotal</span>
                 <Price paise={order.subtotalPaise} />
               </div>
             )}
             {typeof order.deliveryFeePaise === "number" && (
-              <div className="flex justify-between text-[#6F7770]">
+              <div className="flex justify-between text-[#6A716B]">
                 <span>Delivery</span>
                 <Price paise={order.deliveryFeePaise} />
               </div>
@@ -780,7 +780,7 @@ export default function CheckoutPage() {
               Continue on WhatsApp — order details are pre-filled
             </a>
           )}
-          <p className="text-xs text-[#6F7770] text-center -mt-3">
+          <p className="text-xs text-[#6A716B] text-center -mt-3">
             We are opening WhatsApp with your order ID, items, totals, name, mobile and PIN
             code. Send the message to confirm your order with our team — nothing is sent
             automatically.
@@ -789,7 +789,7 @@ export default function CheckoutPage() {
           {/* Payment instructions + actions */}
           <div className="space-y-3 text-sm text-[#242824]">
             <h2 className="font-semibold text-[#104D38]">Payment instructions</h2>
-            <p className="text-[#6F7770] text-xs leading-relaxed">
+            <p className="text-[#6A716B] text-xs leading-relaxed">
               Complete your transfer using the details below, then submit your UTR /
               transaction reference. Payment stays pending until our team verifies the
               actual credit — a reference alone is not confirmation.
@@ -832,7 +832,7 @@ export default function CheckoutPage() {
             )}
             {!order.paymentInstructions?.upiId &&
               !order.paymentInstructions?.bankDetails && (
-              <p className="text-[#6F7770]">
+              <p className="text-[#6A716B]">
                 Payment details will be shared by our team — please contact support with
                 your order number.
               </p>
@@ -859,7 +859,7 @@ export default function CheckoutPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmitUtr} className="space-y-3 pt-2 border-t border-black/5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#6F7770]">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A716B]">
                 Submit UTR / transaction reference
               </label>
               <div className="flex flex-col sm:flex-row gap-3">
@@ -997,7 +997,7 @@ export default function CheckoutPage() {
                 onClick={() => index < step && setStep(index)}
                 disabled={index > step}
                 aria-current={active ? "step" : undefined}
-                className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full text-xs font-bold transition-colors ${active ? "bg-[#104D38] text-white shadow-sm" : done ? "bg-[#E9F1E8] text-[#104D38]" : "bg-white border border-black/5 text-[#6F7770]"}${index > step ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
+                className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full text-xs font-bold transition-colors ${active ? "bg-[#104D38] text-white shadow-sm" : done ? "bg-[#E9F1E8] text-[#104D38]" : "bg-white border border-black/5 text-[#6A716B]"}${index > step ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
               >
                 <span
                   className={`w-4 h-4 rounded-full text-[9px] flex items-center justify-center ${active ? "bg-white text-[#104D38]" : done ? "bg-[#104D38] text-white" : "bg-black/5"}`}
@@ -1031,11 +1031,11 @@ export default function CheckoutPage() {
               <MapPin className="w-5 h-5 text-[#104D38]" />
               <div>
                 <p className="font-semibold text-[#242824]">Search address</p>
-                <p className="text-xs text-[#6F7770]">
+                <p className="text-xs text-[#6A716B]">
                   Type area, landmark or PIN code
                 </p>
               </div>
-              <MapPin className="w-4 h-4 text-[#6F7770]" />
+              <MapPin className="w-4 h-4 text-[#6A716B]" />
             </div>
           </div>
 
@@ -1051,11 +1051,11 @@ export default function CheckoutPage() {
               <Truck className="w-5 h-5 text-[#104D38]" />
               <div>
                 <p className="font-semibold text-[#242824]">Use current location</p>
-                <p className="text-xs text-[#6F7770]">
+                <p className="text-xs text-[#6A716B]">
                   Let us detect your location
                 </p>
               </div>
-              <MapPin className="w-4 h-4 text-[#6F7770]" />
+              <MapPin className="w-4 h-4 text-[#6A716B]" />
             </div>
           </div>
 
@@ -1071,11 +1071,11 @@ export default function CheckoutPage() {
               <Edit className="w-5 h-5 text-[#104D38]" />
               <div>
                 <p className="font-semibold text-[#242824]">Enter address manually</p>
-                <p className="text-xs text-[#6F7770]">
+                <p className="text-xs text-[#6A716B]">
                   Fill in the form below
                 </p>
               </div>
-              <Edit className="w-4 h-4 text-[#6F7770]" />
+              <Edit className="w-4 h-4 text-[#6A716B]" />
             </div>
           </div>
         </div>
@@ -1105,7 +1105,7 @@ export default function CheckoutPage() {
               </div>
 
               {searchLoading && (
-                <p className="text-sm text-[#6F7770]">Checking delivery area…</p>
+                <p className="text-sm text-[#6A716B]">Checking delivery area…</p>
               )}
 
               {searchSuggestions.length > 0 && (
@@ -1121,7 +1121,7 @@ export default function CheckoutPage() {
                           </span>
                         </div>
                         {suggestion.area && (
-                          <p className="text-xs text-[#6F7770]">
+                          <p className="text-xs text-[#6A716B]">
                             {suggestion.area}
                           </p>
                         )}
@@ -1137,7 +1137,7 @@ export default function CheckoutPage() {
               )}
 
               {searchSuggestions.length === 0 && pincode.trim() && (
-                <p className="text-sm text-[#6F7770]">
+                <p className="text-sm text-[#6A716B]">
                   No suggestions found. Try a PIN code, area name, or landmark.
                 </p>
               )}
@@ -1200,7 +1200,7 @@ export default function CheckoutPage() {
               </label>
               <div className="relative">
                 <MapPin
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6F7770]"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6A716B]"
                   width={16}
                   height={16}
                 />
@@ -1361,7 +1361,7 @@ export default function CheckoutPage() {
 
             {/* PIN code hint */}
             {pincode && (
-              <div className="mt-2 text-sm text-[#6F7770]">
+              <div className="mt-2 text-sm text-[#6A716B]">
                 <span className="font-medium">PIN code:</span> {pincode}
                 {quote?.serviceable && (
                   <span className="ml-2 text-xs text-[#104D38]">
@@ -1430,7 +1430,7 @@ export default function CheckoutPage() {
                   <p className="text-sm font-semibold text-[#242824] truncate">
                     {item.name}
                   </p>
-                  <p className="text-xs text-[#6F7770]">
+                  <p className="text-xs text-[#6A716B]">
                     {item.itemType === "MEAL" ? "Meal" : "Pharmacy"} · qty{" "}
                     {item.quantity}
                     {item.rxRequired && " · Rx item"}
@@ -1486,7 +1486,7 @@ export default function CheckoutPage() {
           </div>
 
           {quoteLoading && (
-            <p className="text-sm text-[#6F7770]">Checking delivery…</p>
+            <p className="text-sm text-[#6A716B]">Checking delivery…</p>
           )}
           {quoteError && (
             <div className="rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800">
@@ -1534,7 +1534,7 @@ export default function CheckoutPage() {
 
           {hasRx ? (
             <>
-              <p className="text-xs text-[#6F7770]">
+              <p className="text-xs text-[#6A716B]">
                 This order contains prescription-only items. Upload a clear photo or
                 PDF of a valid prescription. Our pharmacist reviews every prescription
                 manually — uploading never auto-approves your order.
@@ -1562,7 +1562,7 @@ export default function CheckoutPage() {
               {rxError && <p className="text-xs text-red-700">{rxError}</p>}
             </>
           ) : (
-            <p className="text-sm text-[#6F7770]">
+            <p className="text-sm text-[#6A716B]">
               No prescription items in this cart — nothing to upload.
             </p>
           )}
@@ -1573,7 +1573,7 @@ export default function CheckoutPage() {
       {step === 4 && (
         <div className="bg-white rounded-3xl p-6 border border-black/5 shadow-sm space-y-4">
           <h2 className="text-lg font-semibold text-[#242824]">5. Payment method</h2>
-          <p className="text-xs text-[#6F7770]">
+          <p className="text-xs text-[#6A716B]">
             All payments are manual: you transfer first, submit your UTR, and our team
             verifies the credit before your order is confirmed.
           </p>
@@ -1599,21 +1599,21 @@ export default function CheckoutPage() {
 
           <div className="rounded-2xl bg-[#F8F9F6] p-4 text-sm space-y-2">
             <div className="flex justify-between gap-4">
-              <span className="text-[#6F7770]">Deliver to</span>
+              <span className="text-[#6A716B]">Deliver to</span>
               <span className="text-right font-medium text-[#242824]">
                 {fullName}, {line1}
                 {line2 ? `, ${line2}` : ""}, {city}, {stateName} — {pincode}
               </span>
             </div>
             <div className="flex justify-between gap-4">
-              <span className="text-[#6F7770]">Contact</span>
+              <span className="text-[#6A716B]">Contact</span>
               <span className="font-medium text-[#242824]">
                 {phone} · {email}
               </span>
             </div>
             {hasRx && (
               <div className="flex justify-between gap-4">
-                <span className="text-[#6F7770]">Prescription</span>
+                <span className="text-[#6A716B]">Prescription</span>
                 <span className="font-medium text-[#242824]">
                   {prescriptionId ? "Attached" : "Missing"}
                 </span>
@@ -1647,7 +1647,7 @@ export default function CheckoutPage() {
       <div className="bg-white rounded-3xl p-6 border border-black/5 shadow-sm space-y-5 lg:sticky lg:top-24">
         <h2 className="text-lg font-semibold text-[#242824]">Order summary</h2>
         <div className="space-y-2 text-sm border-b border-black/5 pb-4">
-          <div className="flex justify-between text-[#6F7770]">
+          <div className="flex justify-between text-[#6A716B]">
             <span>Subtotal ({cart?.totals.itemCount ?? 0} items)</span>
             <Price paise={totals?.subtotalPaise ?? subtotalPaise} />
           </div>
@@ -1659,7 +1659,7 @@ export default function CheckoutPage() {
               </span>
             </div>
           )}
-          <div className="flex justify-between text-[#6F7770]">
+          <div className="flex justify-between text-[#6A716B]">
             <span>Delivery</span>
             {totals ? (
               <Price paise={totals.deliveryFeePaise} />
@@ -1710,7 +1710,7 @@ export default function CheckoutPage() {
           )}
         </div>
 
-        <p className="text-[11px] text-[#6F7770] text-center leading-relaxed">
+        <p className="text-[11px] text-[#6A716B] text-center leading-relaxed">
           Totals are re-verified on the server when you place the order.
         </p>
       </div>

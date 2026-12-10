@@ -35,13 +35,13 @@ export default async function AdminChatbotPage() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/5">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
             DIGITAL ASSISTANT
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight">
             Chatbot Settings
           </h1>
-          <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
             Control availability, welcome copy, suggested questions and abuse limits for the
             website assistant.
           </p>
@@ -72,7 +72,7 @@ export default async function AdminChatbotPage() {
             <Gauge className="w-4 h-4" />
           </div>
           <div>
-            <p className="text-[11px] uppercase tracking-wider font-bold text-[#6F7770]">
+            <p className="text-[11px] uppercase tracking-wider font-bold text-[#6A716B]">
               Rate limit
             </p>
             <p className="text-sm font-bold text-[#242824]">
@@ -85,7 +85,7 @@ export default async function AdminChatbotPage() {
             <CircleCheck className="w-4 h-4" />
           </div>
           <div>
-            <p className="text-[11px] uppercase tracking-wider font-bold text-[#6F7770]">
+            <p className="text-[11px] uppercase tracking-wider font-bold text-[#6A716B]">
               Lead capture
             </p>
             <p className="text-sm font-bold text-[#242824]">
@@ -98,7 +98,7 @@ export default async function AdminChatbotPage() {
             <AlertTriangle className="w-4 h-4" />
           </div>
           <div>
-            <p className="text-[11px] uppercase tracking-wider font-bold text-[#6F7770]">
+            <p className="text-[11px] uppercase tracking-wider font-bold text-[#6A716B]">
               Max message
             </p>
             <p className="text-sm font-bold text-[#242824]">

@@ -103,7 +103,7 @@ export default async function DoctorOverviewPage() {
           <div className="p-5 border-b border-black/5 flex items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold text-[#242824]">Today&apos;s schedule</h2>
-              <p className="text-xs text-[#6F7770]">
+              <p className="text-xs text-[#6A716B]">
                 {relativeDayLabel(today)} · {dashboard.todayAppointments.length} appointment
                 {dashboard.todayAppointments.length === 1 ? "" : "s"}
               </p>
@@ -138,7 +138,7 @@ export default async function DoctorOverviewPage() {
                         <p className="text-sm font-bold text-[#242824] truncate">
                           {appointment.name}
                         </p>
-                        <p className="text-xs text-[#6F7770] truncate">
+                        <p className="text-xs text-[#6A716B] truncate">
                           {formatTimeValue(appointment.preferredTime)}
                           {appointment.service ? ` · ${appointment.service}` : ""}
                         </p>
@@ -155,7 +155,7 @@ export default async function DoctorOverviewPage() {
         <Card className="overflow-hidden">
           <div className="p-5 border-b border-black/5">
             <h2 className="text-lg font-bold text-[#242824]">Upcoming</h2>
-            <p className="text-xs text-[#6F7770]">Next scheduled appointments</p>
+            <p className="text-xs text-[#6A716B]">Next scheduled appointments</p>
           </div>
           {dashboard.upcomingAppointments.length === 0 ? (
             <EmptyState
@@ -182,7 +182,7 @@ export default async function DoctorOverviewPage() {
                       <p className="text-sm font-bold text-[#242824] mt-1 truncate">
                         {appointment.name}
                       </p>
-                      <p className="text-[11px] text-[#6F7770]">
+                      <p className="text-[11px] text-[#6A716B]">
                         {formatTimeValue(appointment.preferredTime)}
                         {appointment.service ? ` · ${appointment.service}` : ""}
                       </p>
@@ -201,7 +201,7 @@ export default async function DoctorOverviewPage() {
             <History className="w-4 h-4 text-[#104D38]" />
             <div>
               <h2 className="text-base font-bold text-[#242824]">Recent activity</h2>
-              <p className="text-xs text-[#6F7770]">Real appointment events from the audit log</p>
+              <p className="text-xs text-[#6A716B]">Real appointment events from the audit log</p>
             </div>
           </div>
           {dashboard.activity.length === 0 ? (
@@ -216,11 +216,11 @@ export default async function DoctorOverviewPage() {
                 <li key={entry.id} className="p-4 flex items-start justify-between gap-4">
                   <div>
                     <p className="text-xs font-semibold text-[#242824]">{entry.summary}</p>
-                    <p className="text-[10px] text-[#6F7770] mt-0.5">
+                    <p className="text-[10px] text-[#6A716B] mt-0.5">
                       {entry.adminName || "System"} · {entry.action}
                     </p>
                   </div>
-                  <span className="text-[10px] text-[#6F7770] whitespace-nowrap">
+                  <span className="text-[10px] text-[#6A716B] whitespace-nowrap">
                     {new Date(entry.createdAt).toLocaleString()}
                   </span>
                 </li>
@@ -231,7 +231,7 @@ export default async function DoctorOverviewPage() {
 
         <Card className="p-5">
           <h2 className="text-base font-bold text-[#242824]">Quick actions</h2>
-          <p className="text-xs text-[#6F7770] mb-4">Common daily tasks</p>
+          <p className="text-xs text-[#6A716B] mb-4">Common daily tasks</p>
           <div className="space-y-2">
             {[
               { label: "View today's appointments", href: "/doctor/schedule", icon: CalendarDays },

@@ -82,13 +82,13 @@ export default async function AdminAppointmentsPage({
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/5">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
             SCHEDULING &amp; INTAKE
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight">
             Consultation Requests
           </h1>
-          <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
             Assign appointments to doctors and manage their status. Doctors only
             see appointments assigned to them.
           </p>
@@ -97,7 +97,7 @@ export default async function AdminAppointmentsPage({
 
       <form className="bg-white rounded-2xl border border-black/5 shadow-sm p-4 flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#6F7770] absolute left-3.5 top-3" />
+          <Search className="w-4 h-4 text-[#6A716B] absolute left-3.5 top-3" />
           <input
             type="search"
             name="q"
@@ -131,14 +131,14 @@ export default async function AdminAppointmentsPage({
           <h2 className="text-sm font-bold text-[#242824]">
             Appointments ({total})
           </h2>
-          <span className="text-[11px] text-[#6F7770]">
+          <span className="text-[11px] text-[#6A716B]">
             Page {page} of {pageCount}
           </span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F8F9F6] text-[#6F7770] uppercase font-bold border-b border-black/5">
+            <thead className="bg-[#F8F9F6] text-[#6A716B] uppercase font-bold border-b border-black/5">
               <tr>
                 <th className="py-3 px-4">Patient</th>
                 <th className="py-3 px-4">Date &amp; time</th>
@@ -153,7 +153,7 @@ export default async function AdminAppointmentsPage({
                 <tr key={apt.id} className="hover:bg-gray-50/80 transition-colors align-top">
                   <td className="py-4 px-4 font-semibold">
                     <div>{apt.name}</div>
-                    <div className="text-[10px] text-[#6F7770]">
+                    <div className="text-[10px] text-[#6A716B]">
                       {apt.email} • {apt.phone}
                     </div>
                   </td>
@@ -162,12 +162,12 @@ export default async function AdminAppointmentsPage({
                       <Calendar className="w-3.5 h-3.5 text-[#104D38]" />
                       <span>{apt.preferredDate}</span>
                     </div>
-                    <div className="flex items-center gap-1 text-[10px] text-[#6F7770]">
+                    <div className="flex items-center gap-1 text-[10px] text-[#6A716B]">
                       <Clock className="w-3 h-3" />
                       {apt.preferredTime}
                     </div>
                   </td>
-                  <td className="py-4 px-4 text-[#6F7770]">
+                  <td className="py-4 px-4 text-[#6A716B]">
                     {apt.service || "General Consultation"}
                   </td>
                   <td className="py-4 px-4">

@@ -47,7 +47,7 @@ export default async function ProductDetailPage({
 
   return (
     <div className="max-w-medvi mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
-      <nav className="text-xs font-medium text-[#6F7770] flex items-center gap-2">
+      <nav className="text-xs font-medium text-[#6A716B] flex items-center gap-2">
         <Link href="/shop" className="hover:text-[#104D38]">Shop</Link>
         <span>/</span>
         <Link href="/shop/medicines" className="hover:text-[#104D38]">Medicines & Products</Link>
@@ -83,7 +83,7 @@ export default async function ProductDetailPage({
           </h1>
 
           {(product.manufacturer || product.packSize) && (
-            <p className="text-sm text-[#6F7770]">
+            <p className="text-sm text-[#6A716B]">
               {product.manufacturer && <span>By {product.manufacturer}</span>}
               {product.manufacturer && product.packSize && <span> · </span>}
               {product.packSize && <span>Pack: {product.packSize}</span>}
@@ -93,7 +93,7 @@ export default async function ProductDetailPage({
           <div className="pt-2 flex items-baseline gap-3">
             <Price paise={product.pricePaise} className="text-2xl font-semibold text-[#104D38]" />
             {product.mrpPaise && product.mrpPaise > product.pricePaise && (
-              <Price paise={product.mrpPaise} strikethrough className="text-sm text-[#6F7770]" />
+              <Price paise={product.mrpPaise} strikethrough className="text-sm text-[#6A716B]" />
             )}
           </div>
 

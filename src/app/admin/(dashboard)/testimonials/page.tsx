@@ -14,13 +14,13 @@ export default async function AdminTestimonialsPage() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/5">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
             PATIENT ADVOCACY & SOCIAL PROOF
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight">
             Member Reviews & Outcomes
           </h1>
-          <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
             Manage authentic, consent-verified patient testimonials and feedback.
           </p>
         </div>
@@ -77,7 +77,7 @@ export default async function AdminTestimonialsPage() {
                 )}
                 <div>
                   <h4 className="text-xs font-bold text-[#242824]">{t.name}</h4>
-                  <span className="text-[10px] text-[#6F7770]">{t.roleOrLocation || "Patient"} • {t.serviceCategory || "General Care"}</span>
+                  <span className="text-[10px] text-[#6A716B]">{t.roleOrLocation || "Patient"} • {t.serviceCategory || "General Care"}</span>
                 </div>
               </div>
             </div>
@@ -110,7 +110,7 @@ export default async function AdminTestimonialsPage() {
           </div>
           <div>
             <h3 className="text-lg font-bold text-[#242824]">Add Patient Testimonial</h3>
-            <p className="text-xs text-[#6F7770]">Add approved feedback with verified written consent</p>
+            <p className="text-xs text-[#6A716B]">Add approved feedback with verified written consent</p>
           </div>
         </div>
 

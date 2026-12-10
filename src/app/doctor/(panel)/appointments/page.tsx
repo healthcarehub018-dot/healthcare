@@ -70,7 +70,7 @@ export default async function DoctorAppointmentsPage({
       <Card className="p-4">
         <form className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-3">
           <div className="relative xl:col-span-2">
-            <Search className="w-4 h-4 text-[#6F7770] absolute left-3.5 top-3" />
+            <Search className="w-4 h-4 text-[#6A716B] absolute left-3.5 top-3" />
             <label className="sr-only" htmlFor="appointment-search">
               Search appointments
             </label>
@@ -147,7 +147,7 @@ export default async function DoctorAppointmentsPage({
           <h2 className="text-sm font-bold text-[#242824]">
             {result.total} appointment{result.total === 1 ? "" : "s"}
           </h2>
-          <span className="text-[11px] text-[#6F7770]">
+          <span className="text-[11px] text-[#6A716B]">
             Page {result.page} of {result.pageCount}
           </span>
         </div>
@@ -162,7 +162,7 @@ export default async function DoctorAppointmentsPage({
           <>
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F8F9F6] text-[#6F7770] uppercase font-bold border-b border-black/5">
+                <thead className="bg-[#F8F9F6] text-[#6A716B] uppercase font-bold border-b border-black/5">
                   <tr>
                     <th className="py-3 px-5">Patient</th>
                     <th className="py-3 px-5">Date &amp; time</th>
@@ -177,7 +177,7 @@ export default async function DoctorAppointmentsPage({
                     <tr key={appointment.id} className="hover:bg-gray-50/80">
                       <td className="py-4 px-5">
                         <div className="font-bold text-[#242824]">{appointment.name}</div>
-                        <div className="text-[10px] text-[#6F7770]">
+                        <div className="text-[10px] text-[#6A716B]">
                           {appointment.email} · {appointment.phone}
                         </div>
                       </td>
@@ -185,15 +185,15 @@ export default async function DoctorAppointmentsPage({
                         <div className="font-semibold">
                           {formatDateValue(appointment.preferredDate)}
                         </div>
-                        <div className="text-[10px] text-[#6F7770]">
+                        <div className="text-[10px] text-[#6A716B]">
                           {formatTimeValue(appointment.preferredTime)}
                         </div>
                       </td>
-                      <td className="py-4 px-5 text-[#6F7770]">
+                      <td className="py-4 px-5 text-[#6A716B]">
                         {appointment.service || "General Consultation"}
                       </td>
                       {doctor.isSuperAdmin && (
-                        <td className="py-4 px-5 text-[#6F7770]">
+                        <td className="py-4 px-5 text-[#6A716B]">
                           {appointment.doctor?.name || "Unassigned"}
                         </td>
                       )}
@@ -226,11 +226,11 @@ export default async function DoctorAppointmentsPage({
                         <p className="text-sm font-bold text-[#242824] truncate">
                           {appointment.name}
                         </p>
-                        <p className="text-[11px] text-[#6F7770] mt-0.5">
+                        <p className="text-[11px] text-[#6A716B] mt-0.5">
                           {formatDateValue(appointment.preferredDate)} ·{" "}
                           {formatTimeValue(appointment.preferredTime)}
                         </p>
-                        <p className="text-[11px] text-[#6F7770] mt-0.5">
+                        <p className="text-[11px] text-[#6A716B] mt-0.5">
                           {appointment.service || "General Consultation"}
                         </p>
                         {doctor.isSuperAdmin && (
@@ -257,7 +257,7 @@ export default async function DoctorAppointmentsPage({
         />
       </Card>
 
-      <p className="text-[11px] text-[#6F7770]">
+      <p className="text-[11px] text-[#6A716B]">
         Showing up to {APPOINTMENT_PAGE_SIZE} appointments per page. A doctor can only open
         appointments assigned to them.
       </p>

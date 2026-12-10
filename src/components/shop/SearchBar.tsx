@@ -118,7 +118,7 @@ export function SearchBar({
         role="search"
       >
         <div className="relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6F7770] pointer-events-none" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6A716B] pointer-events-none" />
           <input
             type="search"
             value={query}
@@ -132,7 +132,7 @@ export function SearchBar({
             placeholder="Search meals, medicines, wellness…"
             aria-label="Search the shop"
             autoComplete="off"
-            className="w-full pl-11 pr-10 py-3.5 rounded-full border border-black/10 bg-white text-sm text-[#242824] placeholder:text-[#6F7770] focus:outline-none focus:ring-2 focus:ring-[#104D38] focus:border-transparent"
+            className="w-full pl-11 pr-10 py-3.5 rounded-full border border-black/10 bg-white text-sm text-[#242824] placeholder:text-[#6A716B] focus:outline-none focus:ring-2 focus:ring-[#104D38] focus:border-transparent"
           />
           {query && (
             <button
@@ -145,7 +145,7 @@ export function SearchBar({
               }}
               className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full hover:bg-black/5 flex items-center justify-center"
             >
-              <X className="w-4 h-4 text-[#6F7770]" />
+              <X className="w-4 h-4 text-[#6A716B]" />
             </button>
           )}
         </div>
@@ -154,7 +154,7 @@ export function SearchBar({
       {open && (suggestions.length > 0 || loading) && (
         <div className="absolute z-50 mt-2 w-full rounded-2xl bg-white border border-black/5 shadow-xl overflow-hidden">
           {loading && suggestions.length === 0 ? (
-            <div className="px-4 py-4 flex items-center gap-2 text-sm text-[#6F7770]">
+            <div className="px-4 py-4 flex items-center gap-2 text-sm text-[#6A716B]">
               <Spinner /> Searching…
             </div>
           ) : (
@@ -184,12 +184,12 @@ export function SearchBar({
                       <span className="block text-sm font-semibold text-[#242824] truncate">
                         {suggestion.name}
                       </span>
-                      <span className="block text-xs text-[#6F7770]">
+                      <span className="block text-xs text-[#6A716B]">
                         {suggestion.type === "MEAL" ? "Meal" : "Product"} ·{" "}
                         {formatINR(suggestion.pricePaise)}
                       </span>
                     </span>
-                    <ArrowRight className="w-4 h-4 text-[#6F7770] shrink-0" />
+                    <ArrowRight className="w-4 h-4 text-[#6A716B] shrink-0" />
                   </button>
                 </li>
               ))}

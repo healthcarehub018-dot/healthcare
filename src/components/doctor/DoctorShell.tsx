@@ -63,7 +63,7 @@ export function DoctorShell({
           </div>
           <div>
             <span className="font-bold text-base tracking-tight block">Suzzmed Care</span>
-            <span className="text-[10px] text-[#779B7C] font-semibold tracking-wider uppercase block">
+            <span className="text-[10px] text-[#A7D9AE] font-semibold tracking-wider uppercase block">
               Doctor Workspace
             </span>
           </div>
@@ -84,7 +84,7 @@ export function DoctorShell({
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-bold text-white truncate">{user.name}</p>
-          <p className="text-[10px] text-[#779B7C] truncate">
+          <p className="text-[10px] text-[#A7D9AE] truncate">
             {user.isSuperAdmin ? "Super Administrator" : user.specialization || "Doctor"}
           </p>
         </div>
@@ -100,7 +100,7 @@ export function DoctorShell({
       )}
 
       <nav className="flex-1 overflow-y-auto px-4 py-4 space-y-1" aria-label="Doctor panel">
-        <h4 className="text-[10px] font-bold tracking-widest text-[#779B7C] uppercase px-3 mb-2">
+        <h4 className="text-[10px] font-bold tracking-widest text-[#A7D9AE] uppercase px-3 mb-2">
           CLINICAL WORKSPACE
         </h4>
         {NAV.map((item) => {
@@ -121,7 +121,7 @@ export function DoctorShell({
               }`}
             >
               <Icon
-                className={`w-4 h-4 ${active ? "text-[#104D38]" : "text-[#779B7C]"}`}
+                className={`w-4 h-4 ${active ? "text-[#104D38]" : "text-[#A7D9AE]"}`}
                 aria-hidden="true"
               />
               <span>{item.label}</span>
@@ -193,12 +193,12 @@ export function DoctorShell({
 
       <div className="flex-1 min-w-0 flex flex-col min-h-screen overflow-x-hidden">
         <header className="hidden lg:flex items-center justify-between gap-4 px-8 py-4 border-b border-black/5 bg-white/70 backdrop-blur">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#6F7770]">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#6A716B]">
             <Stethoscope className="w-4 h-4 text-[#104D38]" aria-hidden="true" />
             <span>Clinical workspace</span>
           </div>
           <div className="flex items-center gap-3 text-xs">
-            <span className="text-[#6F7770]">{user.email}</span>
+            <span className="text-[#6A716B]">{user.email}</span>
             <span className="px-2.5 py-1 rounded-full bg-[#E9F1E8] text-[#104D38] font-bold text-[10px] uppercase tracking-wider">
               {user.isSuperAdmin ? "SUPER_ADMIN" : "DOCTOR"}
             </span>

@@ -48,7 +48,7 @@ export function BenefitStrip({
                     {item.title}
                   </h4>
                   {item.desc && (
-                    <p className="text-sm text-[#6F7770] mt-1.5 leading-relaxed">
+                    <p className="text-sm text-[#6A716B] mt-1.5 leading-relaxed">
                       {item.desc}
                     </p>
                   )}

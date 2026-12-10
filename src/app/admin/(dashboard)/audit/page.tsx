@@ -14,13 +14,13 @@ export default async function AdminAuditPage() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/5">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
             GOVERNANCE & SECURITY
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight">
             Security & Audit Activity Logs
           </h1>
-          <p className="text-xs sm:text-sm text-[#6F7770] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
             Immutable log of administrative mutations, auth events, status changes, and CMS updates.
           </p>
         </div>
@@ -33,7 +33,7 @@ export default async function AdminAuditPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F8F9F6] text-[#6F7770] uppercase font-bold border-b border-black/5">
+            <thead className="bg-[#F8F9F6] text-[#6A716B] uppercase font-bold border-b border-black/5">
               <tr>
                 <th className="py-3 px-6">Timestamp</th>
                 <th className="py-3 px-6">Actor</th>
@@ -45,13 +45,13 @@ export default async function AdminAuditPage() {
             <tbody className="divide-y divide-black/5 text-[#242824]">
               {logs.map((log) => (
                 <tr key={log.id} className="hover:bg-gray-50/80 transition-colors">
-                  <td className="py-3.5 px-6 font-mono text-[#6F7770] whitespace-nowrap">
+                  <td className="py-3.5 px-6 font-mono text-[#6A716B] whitespace-nowrap">
                     {new Date(log.createdAt).toLocaleString()}
                   </td>
                   <td className="py-3.5 px-6 font-semibold">
                     {log.adminName || "System / Automated"}
                   </td>
-                  <td className="py-3.5 px-6 font-mono text-[10px] text-[#779B7C] font-bold">
+                  <td className="py-3.5 px-6 font-mono text-[10px] text-[#5C775F] font-bold">
                     {log.entityType}
                   </td>
                   <td className="py-3.5 px-6">

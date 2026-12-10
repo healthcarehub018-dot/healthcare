@@ -135,7 +135,7 @@ export default async function MealsPage({
 
         {/* Diet pills */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 mb-8">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#6F7770] shrink-0 pr-1">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#6A716B] shrink-0 pr-1">
             Diet
           </span>
           <FilterPill active={!searchParams.diet} href={buildHref(searchParams, { diet: "", page: "1" })}>
@@ -165,7 +165,7 @@ export default async function MealsPage({
           />
         ) : (
           <>
-            <p className="text-sm text-[#6F7770] mb-5" aria-live="polite">
+            <p className="text-sm text-[#6A716B] mb-5" aria-live="polite">
               {meals.total} meal{meals.total === 1 ? "" : "s"}
               {searchParams.q ? ` for “${searchParams.q}”` : ""}
             </p>

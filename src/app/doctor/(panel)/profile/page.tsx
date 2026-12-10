@@ -43,27 +43,27 @@ export default async function DoctorProfilePage() {
               <UserRound className="w-4 h-4 text-[#104D38]" />
               Account details
             </h2>
-            <p className="text-xs text-[#6F7770] mb-4">
+            <p className="text-xs text-[#6A716B] mb-4">
               These fields are read-only in the Doctor Panel.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F7770]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6A716B]">
                   Full name
                 </p>
                 <p className="font-semibold text-[#242824]">{doctor.name}</p>
               </div>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F7770]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6A716B]">
                   Email
                 </p>
                 <p className="font-semibold text-[#242824] break-all inline-flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-[#779B7C]" />
+                  <Mail className="w-3.5 h-3.5 text-[#5C775F]" />
                   {doctor.email}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F7770]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6A716B]">
                   Role
                 </p>
                 <p className="font-semibold text-[#242824]">
@@ -71,7 +71,7 @@ export default async function DoctorProfilePage() {
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F7770]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6A716B]">
                   Account status
                 </p>
                 <p className="font-semibold text-emerald-700 inline-flex items-center gap-1.5">
@@ -82,25 +82,25 @@ export default async function DoctorProfilePage() {
               {!doctor.isSuperAdmin && (
                 <>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F7770]">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#6A716B]">
                       Qualification
                     </p>
                     <p className="font-semibold text-[#242824] inline-flex items-center gap-1.5">
-                      <BadgeCheck className="w-3.5 h-3.5 text-[#779B7C]" />
+                      <BadgeCheck className="w-3.5 h-3.5 text-[#5C775F]" />
                       {profile?.qualification || "Not recorded"}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F7770]">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#6A716B]">
                       Specialization
                     </p>
                     <p className="font-semibold text-[#242824] inline-flex items-center gap-1.5">
-                      <Stethoscope className="w-3.5 h-3.5 text-[#779B7C]" />
+                      <Stethoscope className="w-3.5 h-3.5 text-[#5C775F]" />
                       {profile?.specialization || "Not recorded"}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F7770]">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#6A716B]">
                       Registration / licence
                     </p>
                     <p className="font-semibold text-[#242824]">
@@ -108,7 +108,7 @@ export default async function DoctorProfilePage() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F7770]">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#6A716B]">
                       Years of experience
                     </p>
                     <p className="font-semibold text-[#242824]">
@@ -125,7 +125,7 @@ export default async function DoctorProfilePage() {
               <h2 className="text-base font-bold text-[#242824] mb-2">
                 Super Administrator profile
               </h2>
-              <p className="text-sm text-[#6F7770]">
+              <p className="text-sm text-[#6A716B]">
                 Clinical profile fields belong to doctor accounts. Manage doctor
                 accounts from{" "}
                 <Link
@@ -142,7 +142,7 @@ export default async function DoctorProfilePage() {
               <h2 className="text-base font-bold text-[#242824] mb-1">
                 Editable details
               </h2>
-              <p className="text-xs text-[#6F7770] mb-4">
+              <p className="text-xs text-[#6A716B] mb-4">
                 You can update your phone number, photo URL and professional
                 description. Qualification, specialization and registration are
                 verified by administrators.
@@ -162,7 +162,7 @@ export default async function DoctorProfilePage() {
               <Lock className="w-4 h-4 text-[#104D38]" />
               Password
             </h2>
-            <p className="text-[11px] text-[#6F7770] mb-4">
+            <p className="text-[11px] text-[#6A716B] mb-4">
               Use at least 8 characters. You will stay signed in after changing it.
             </p>
             <DoctorPasswordChangeForm />
@@ -172,7 +172,7 @@ export default async function DoctorProfilePage() {
             <h2 className="text-sm font-bold text-[#242824] mb-2">
               Access and permissions
             </h2>
-            <p className="text-[11px] leading-5 text-[#6F7770]">
+            <p className="text-[11px] leading-5 text-[#6A716B]">
               Your role and Doctor Panel access can only be changed by a super
               administrator. If access is revoked, every /doctor page is blocked
               on the next request.

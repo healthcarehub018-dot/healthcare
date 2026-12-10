@@ -46,7 +46,7 @@ export default async function AccountOrderDetailPage({
             <div key={item.id} className="py-3 flex items-center justify-between gap-4">
               <div>
                 <p className="font-medium text-[#242824]">{item.name}</p>
-                <p className="text-xs text-[#6F7770]">
+                <p className="text-xs text-[#6A716B]">
                   Qty: {item.quantity} × <Price paise={item.unitPricePaise} className="text-sm" />
                 </p>
               </div>
@@ -56,7 +56,7 @@ export default async function AccountOrderDetailPage({
         </div>
 
         <div className="pt-4 border-t border-black/5 space-y-1.5 text-sm">
-          <div className="flex justify-between text-[#6F7770]">
+          <div className="flex justify-between text-[#6A716B]">
             <span>Subtotal</span>
             <Price paise={order.subtotalPaise} className="text-sm" />
           </div>
@@ -66,7 +66,7 @@ export default async function AccountOrderDetailPage({
               <span>-<Price paise={order.discountPaise} className="text-sm" /></span>
             </div>
           )}
-          <div className="flex justify-between text-[#6F7770]">
+          <div className="flex justify-between text-[#6A716B]">
             <span>Delivery</span>
             <Price paise={order.deliveryFeePaise} className="text-sm" />
           </div>

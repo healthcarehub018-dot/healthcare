@@ -41,14 +41,14 @@ export function DoctorPageHeader({
   return (
     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-black/5">
       <div>
-        <span className="text-xs font-bold uppercase tracking-widest text-[#779B7C] block">
+        <span className="text-xs font-bold uppercase tracking-widest text-[#5C775F] block">
           {eyebrow}
         </span>
         <h1 className="text-2xl sm:text-3xl font-bold text-[#242824] tracking-tight">
           {title}
         </h1>
         {description && (
-          <p className="text-xs sm:text-sm text-[#6F7770] mt-1 max-w-2xl">
+          <p className="text-xs sm:text-sm text-[#6A716B] mt-1 max-w-2xl">
             {description}
           </p>
         )}
@@ -74,13 +74,13 @@ export function StatCard({
   const body = (
     <div className="bg-white rounded-2xl p-5 border border-black/5 shadow-sm hover:shadow-md transition-shadow h-full">
       <div className="flex items-center justify-between gap-3 mb-3">
-        <span className="text-xs font-bold text-[#6F7770]">{label}</span>
+        <span className="text-xs font-bold text-[#6A716B]">{label}</span>
         <span className="w-9 h-9 rounded-xl bg-[#E9F1E8] text-[#104D38] flex items-center justify-center shrink-0">
           {icon}
         </span>
       </div>
       <p className="text-3xl font-extrabold text-[#242824] tracking-tight">{value}</p>
-      {hint && <p className="text-[11px] text-[#6F7770] mt-1">{hint}</p>}
+      {hint && <p className="text-[11px] text-[#6A716B] mt-1">{hint}</p>}
     </div>
   );
 
@@ -114,7 +114,7 @@ export function EmptyState({
       )}
       <p className="text-sm font-bold text-[#242824]">{title}</p>
       {description && (
-        <p className="text-xs text-[#6F7770] mt-1 max-w-md mx-auto">{description}</p>
+        <p className="text-xs text-[#6A716B] mt-1 max-w-md mx-auto">{description}</p>
       )}
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -157,7 +157,7 @@ export function Pagination({
       >
         Previous
       </Link>
-      <span className="text-[#6F7770]">
+      <span className="text-[#6A716B]">
         Page {page} of {pageCount}
       </span>
       <Link

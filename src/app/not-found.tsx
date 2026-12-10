@@ -13,7 +13,7 @@ export default function NotFound() {
         <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">
           We couldn&apos;t find that page
         </h1>
-        <p className="text-sm sm:text-base text-[#6F7770] leading-relaxed">
+        <p className="text-sm sm:text-base text-[#6A716B] leading-relaxed">
           The page may have moved, or the link may be out of date. Try one of the options
           below or head back to our homepage.
         </p>
@@ -31,7 +31,7 @@ export default function NotFound() {
             Contact support
           </Link>
         </div>
-        <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 pt-4 text-xs text-[#6F7770]">
+        <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 pt-4 text-xs text-[#6A716B]">
           <Link href="/how-it-works" className="hover:text-[#104D38] hover:underline">
             How It Works
           </Link>

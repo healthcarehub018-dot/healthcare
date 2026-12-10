@@ -28,7 +28,7 @@ export async function LegalPageLayout({ slug }: { slug: string }) {
     if (chunk.startsWith("- ")) {
       const items = chunk.split("\n").map((line) => line.replace("- ", ""));
       return (
-        <ul key={idx} className="list-disc pl-5 space-y-1.5 my-3 text-sm sm:text-base text-[#6F7770]">
+        <ul key={idx} className="list-disc pl-5 space-y-1.5 my-3 text-sm sm:text-base text-[#6A716B]">
           {items.map((it, i) => (
             <li key={i}>{it}</li>
           ))}
@@ -36,14 +36,14 @@ export async function LegalPageLayout({ slug }: { slug: string }) {
       );
     }
     return (
-      <p key={idx} className="text-sm sm:text-base text-[#6F7770] leading-relaxed my-3">
+      <p key={idx} className="text-sm sm:text-base text-[#6A716B] leading-relaxed my-3">
         {chunk}
       </p>
     );
   });
 
   return (
-    <div className="min-h-screen bg-[#F8F9F6] text-[#242824] flex flex-col font-sans">
+    <main className="min-h-screen bg-[#F8F9F6] text-[#242824] flex flex-col font-sans">
       <Header
         navItems={headerNav.map((n) => ({ label: n.label, href: n.href }))}
         siteName={settings.site_name}
@@ -52,7 +52,7 @@ export async function LegalPageLayout({ slug }: { slug: string }) {
 
       <div className="bg-[#104D38] text-white py-16 sm:py-20 text-center">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <span className="text-xs font-bold tracking-widest uppercase text-[#779B7C] block mb-2">
+          <span className="text-xs font-bold tracking-widest uppercase text-[#A7D9AE] block mb-2">
             LEGAL & REGULATORY POLICIES
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-2">
@@ -71,6 +71,6 @@ export async function LegalPageLayout({ slug }: { slug: string }) {
       </div>
 
       <Footer settings={settings} footerNav={footerNav.map((n) => ({ label: n.label, href: n.href }))} />
-    </div>
+    </main>
   );
 }

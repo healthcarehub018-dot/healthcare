@@ -59,7 +59,7 @@ export default async function HowItWorksPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8F9F6] text-[#242824] flex flex-col font-sans">
+    <main className="min-h-screen bg-[#F8F9F6] text-[#242824] flex flex-col font-sans">
       <Header
         navItems={headerNav.map((n) => ({ label: n.label, href: n.href }))}
         siteName={settings.site_name}
@@ -68,7 +68,7 @@ export default async function HowItWorksPage() {
 
       <div className="bg-[#104D38] text-white py-20 sm:py-28 text-center">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <span className="text-xs font-bold tracking-widest uppercase text-[#779B7C] block mb-3">
+          <span className="text-xs font-bold tracking-widest uppercase text-[#A7D9AE] block mb-3">
             THE CARE PATHWAY
           </span>
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight mb-6">
@@ -97,10 +97,10 @@ export default async function HowItWorksPage() {
                     <div className="w-20 h-20 rounded-3xl bg-[#E9F1E8] text-[#104D38] flex items-center justify-center font-extrabold text-3xl mb-6 shadow-sm">
                       {s.num}
                     </div>
-                    <h3 className="text-2xl sm:text-3xl font-bold text-[#242824] mb-3">
+                    <h2 className="text-2xl sm:text-3xl font-bold text-[#242824] mb-3">
                       {s.title}
-                    </h3>
-                    <p className="text-base text-[#6F7770] leading-relaxed">
+                    </h2>
+                    <p className="text-base text-[#6A716B] leading-relaxed">
                       {s.desc}
                     </p>
                   </div>
@@ -111,7 +111,7 @@ export default async function HowItWorksPage() {
                         <div className="w-10 h-10 rounded-2xl bg-[#104D38] text-white flex items-center justify-center">
                           <Icon className="w-5 h-5" />
                         </div>
-                        <span className="text-xs uppercase font-bold tracking-wider text-[#779B7C]">
+                        <span className="text-xs uppercase font-bold tracking-wider text-[#5C775F]">
                           Standard Quality Check
                         </span>
                       </div>
@@ -129,6 +129,6 @@ export default async function HowItWorksPage() {
 
       <FinalCTA />
       <Footer settings={settings} footerNav={footerNav.map((n) => ({ label: n.label, href: n.href }))} />
-    </div>
+    </main>
   );
 }

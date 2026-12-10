@@ -76,10 +76,10 @@ function Grid({ items }: { items: ProgramCatalogItem[] }) {
 
       {items.length === 0 && (
         <div className="text-center py-20 bg-white rounded-3xl border border-black/5 p-8 max-w-md mx-auto">
-          <h3 className="text-xl font-bold text-[#242824] mb-2">
+          <h2 className="text-xl font-bold text-[#242824] mb-2">
             No programs currently found
-          </h3>
-          <p className="text-sm text-[#6F7770] mb-6">
+          </h2>
+          <p className="text-sm text-[#6A716B] mb-6">
             We are continually expanding our clinical portfolio.
           </p>
           <a
