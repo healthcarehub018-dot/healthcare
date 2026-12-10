@@ -338,55 +338,102 @@ export async function clearCart(customerId?: string | null): Promise<CartView> {
 }
 
 /**
+ * Pure merge planner for `claimGuestCart` — decides which owned lines are
+ * increased (capped at MAX_LINE_QUANTITY) and which guest lines are created.
+ * Kept free of I/O so the merge rules are unit-testable
+ * (tests/shop/cart-merge.test.ts); the caller applies the plan atomically.
+ */
+export function planCartMerge(
+  guestItems: readonly { id: string; itemType: string; itemId: string; quantity: number }[],
+  ownedItems: readonly { id: string; itemType: string; itemId: string; quantity: number }[],
+  maxQuantity: number = MAX_LINE_QUANTITY
+): {
+  updates: { id: string; quantity: number }[];
+  creates: { itemType: string; itemId: string; quantity: number }[];
+} {
+  const byKey = new Map(
+    ownedItems.map((item) => [`${item.itemType}:${item.itemId}`, item])
+  );
+  const updates: { id: string; quantity: number }[] = [];
+  const creates: { itemType: string; itemId: string; quantity: number }[] = [];
+
+  for (const item of guestItems) {
+    const quantity = Math.min(Math.max(item.quantity, 1), maxQuantity);
+    const key = `${item.itemType}:${item.itemId}`;
+    const existing = byKey.get(key);
+    if (existing) {
+      const merged = Math.min(existing.quantity + quantity, maxQuantity);
+      if (merged !== existing.quantity) {
+        updates.push({ id: existing.id, quantity: merged });
+      }
+      byKey.set(key, { ...existing, quantity: merged });
+    } else {
+      creates.push({ itemType: item.itemType, itemId: item.itemId, quantity });
+    }
+  }
+  return { updates, creates };
+}
+
+/**
  * Merge/claim a guest cart after login. Items are appended with stock checks;
  * duplicates increase quantity (capped).
+ *
+ * Runs as a single transaction: the reads are batched (2 queries for any cart
+ * size, instead of 1 + 2N per item) and either the whole merge commits —
+ * guest cart deleted, owned cart updated — or nothing does, so a mid-merge
+ * failure can never lose or duplicate items.
  */
 export async function claimGuestCart(customerId: string): Promise<void> {
   const token = readGuestToken();
   if (!token) return;
-  const guest = await prisma.cart.findUnique({ where: { guestToken: token } });
-  if (!guest || guest.customerId) return;
 
-  const owned = await prisma.cart.findFirst({
-    where: { customerId },
-    orderBy: { updatedAt: "desc" },
-  });
+  await prisma.$transaction(async (tx) => {
+    const guest = await tx.cart.findUnique({ where: { guestToken: token } });
+    if (!guest || guest.customerId) return;
 
-  if (!owned) {
-    await prisma.cart.update({
-      where: { id: guest.id },
-      data: { customerId, guestToken: null },
+    const owned = await tx.cart.findFirst({
+      where: { customerId },
+      orderBy: { updatedAt: "desc" },
     });
-    return;
-  }
-  if (owned.id === guest.id) return;
 
-  const guestItems = await prisma.cartItem.findMany({ where: { cartId: guest.id } });
-  for (const item of guestItems) {
-    const existing = await prisma.cartItem.findUnique({
-      where: {
-        cartId_itemType_itemId: {
-          cartId: owned.id,
-          itemType: item.itemType,
-          itemId: item.itemId,
-        },
-      },
-    });
-    if (existing) {
-      await prisma.cartItem.update({
-        where: { id: existing.id },
-        data: { quantity: Math.min(existing.quantity + item.quantity, MAX_LINE_QUANTITY) },
+    if (!owned) {
+      await tx.cart.update({
+        where: { id: guest.id },
+        data: { customerId, guestToken: null },
       });
-    } else {
-      await prisma.cartItem.create({
+      return;
+    }
+    if (owned.id === guest.id) return;
+
+    const guestItems = await tx.cartItem.findMany({ where: { cartId: guest.id } });
+    if (guestItems.length === 0) {
+      await tx.cart.delete({ where: { id: guest.id } });
+      return;
+    }
+    const ownedItems = await tx.cartItem.findMany({ where: { cartId: owned.id } });
+
+    const plan = planCartMerge(guestItems, ownedItems);
+    for (const update of plan.updates) {
+      await tx.cartItem.update({
+        where: { id: update.id },
+        data: { quantity: update.quantity },
+      });
+    }
+    for (const create of plan.creates) {
+      await tx.cartItem.create({
         data: {
           cartId: owned.id,
-          itemType: item.itemType,
-          itemId: item.itemId,
-          quantity: item.quantity,
+          itemType: create.itemType,
+          itemId: create.itemId,
+          quantity: create.quantity,
         },
       });
     }
-  }
-  await prisma.cart.delete({ where: { id: guest.id } });
+
+    await tx.cart.delete({ where: { id: guest.id } });
+    await tx.cart.update({
+      where: { id: owned.id },
+      data: { updatedAt: new Date() },
+    });
+  });
 }
