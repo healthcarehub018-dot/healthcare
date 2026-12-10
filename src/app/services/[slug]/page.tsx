@@ -6,7 +6,7 @@ import { Header } from "@/components/marketing/Header";
 import { Footer } from "@/components/marketing/Footer";
 import { ProgramCard } from "@/components/marketing/ProgramCard";
 import { FinalCTA } from "@/components/marketing/FinalCTA";
-import { Check, ArrowRight, ShieldCheck } from "lucide-react";
+import { Check, ShieldCheck } from "lucide-react";
 import { getServiceBySlug, getServices, getSiteSettings, getNavigation } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";

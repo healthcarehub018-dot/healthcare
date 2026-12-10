@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { FileText, ArrowLeft } from "lucide-react";
+import { FileText} from "lucide-react";
 import { adminListPrescriptions } from "@/lib/shop/prescriptions";
 import { Badge, EmptyState } from "@/components/shop/ui";
 import { ShopActionForm } from "@/components/admin/shop/ShopActionForm";

@@ -80,7 +80,7 @@ export async function saveChatbotSettings(
     revalidatePath("/admin/chatbot");
 
     return { success: true };
-  } catch (error) {
+  } catch (_error) {
     console.error("Failed to save chatbot settings.");
     return { success: false, error: "Could not save settings. Please try again." };
   }

@@ -1,7 +1,6 @@
 import React from "react";
 import { prisma } from "@/lib/db";
 import { revalidatePath } from "next/cache";
-import { MessageSquare, Mail, Phone, Clock, CheckCircle } from "lucide-react";
 
 export const revalidate = 0;
 

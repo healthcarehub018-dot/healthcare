@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Check, ArrowRight, ShieldCheck } from "lucide-react";
+import { Check, ArrowRight} from "lucide-react";
 
 export interface ProgramItem {
   id?: string;

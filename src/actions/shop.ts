@@ -10,6 +10,7 @@
  */
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
+import { logError } from "@/lib/log-error";
 import { getCurrentContentAdmin } from "@/lib/auth";
 import { revalidatePublicContent } from "@/lib/revalidate";
 import {
@@ -19,7 +20,6 @@ import {
 } from "@/lib/shop/orders";
 import { verifyPayment, rejectPayment } from "@/lib/shop/payments";
 import { reviewPrescription, PrescriptionError } from "@/lib/shop/prescriptions";
-import { getStoreSettings } from "@/lib/shop/settings";
 
 export interface ActionResult {
   success: boolean;
@@ -64,7 +64,8 @@ export async function adminSaveOrderNote(
       "NOTE_UPDATED",
       `Updated internal note for order ${orderId}`
     );
-  } catch {
+  } catch (error) {
+    logError("shop.adminSaveOrderNote", error);
     return { success: false, error: "Could not save the note." };
   }
   revalidatePath(`/admin/shop/orders/${orderId}`);
@@ -95,6 +96,7 @@ export async function adminTransitionOrder(
       actorName: admin.name,
     });
   } catch (error) {
+    logError("shop.adminTransitionOrder", error);
     return { success: false, error: messageFor(error, "Could not update the order.") };
   }
 
@@ -138,6 +140,7 @@ export async function adminVerifyPayment(orderId: string): Promise<ActionResult>
   try {
     await verifyPayment(orderId, { id: admin.id, name: admin.name });
   } catch (error) {
+    logError("shop.adminVerifyPayment", error);
     return { success: false, error: messageFor(error, "Could not verify the payment.") };
   }
   revalidatePath("/admin/shop/payments");
@@ -159,6 +162,7 @@ export async function adminRejectPayment(
   try {
     await rejectPayment(orderId, reason, { id: admin.id, name: admin.name });
   } catch (error) {
+    logError("shop.adminRejectPayment", error);
     return { success: false, error: messageFor(error, "Could not reject the payment.") };
   }
   revalidatePath("/admin/shop/payments");
@@ -187,6 +191,7 @@ export async function adminReviewPrescription(
       actor: { id: admin.id, name: admin.name },
     });
   } catch (error) {
+    logError("shop.adminReviewPrescription", error);
     return { success: false, error: messageFor(error, "Could not review the prescription.") };
   }
 
@@ -237,7 +242,8 @@ export async function toggleMealActive(mealId: string): Promise<ActionResult> {
       meal.active ? "MEAL_ENABLED" : "MEAL_DISABLED",
       `${meal.active ? "Enabled" : "Disabled"} meal ${meal.name}`
     );
-  } catch {
+  } catch (error) {
+    logError("shop.toggleMealActive", error);
     return { success: false, error: "Could not update the meal." };
   }
   revalidatePath("/admin/shop/meals");
@@ -268,7 +274,8 @@ export async function setMealAvailability(
       "MEAL_AVAILABILITY",
       `Set ${meal.name} availability to ${availability}`
     );
-  } catch {
+  } catch (error) {
+    logError("shop.setMealAvailability", error);
     return { success: false, error: "Could not update the meal." };
   }
   revalidatePath("/admin/shop/meals");
@@ -298,7 +305,8 @@ export async function toggleProductActive(productId: string): Promise<ActionResu
       product.active ? "PRODUCT_ENABLED" : "PRODUCT_DISABLED",
       `${product.active ? "Enabled" : "Disabled"} product ${product.name}`
     );
-  } catch {
+  } catch (error) {
+    logError("shop.toggleProductActive", error);
     return { success: false, error: "Could not update the product." };
   }
   revalidatePath("/admin/shop/products");
@@ -331,7 +339,8 @@ export async function updateProductStock(
       "PRODUCT_STOCK",
       `Set stock for ${product.name} to ${stock}`
     );
-  } catch {
+  } catch (error) {
+    logError("shop.updateProductStock", error);
     return { success: false, error: "Could not update stock." };
   }
   revalidatePath("/admin/shop/products");
@@ -382,7 +391,8 @@ export async function saveDeliveryZone(formData: FormData): Promise<ActionResult
       existing ? "ZONE_UPDATED" : "ZONE_CREATED",
       `${existing ? "Updated" : "Created"} delivery zone ${pincode}`
     );
-  } catch {
+  } catch (error) {
+    logError("shop.saveDeliveryZone", error);
     return { success: false, error: "Could not save the delivery zone." };
   }
   revalidatePath("/admin/shop/delivery");
@@ -410,7 +420,8 @@ export async function toggleDeliveryZone(pincode: string): Promise<ActionResult>
       "ZONE_TOGGLED",
       `${zone.active ? "Activated" : "Deactivated"} zone ${zone.pincode}`
     );
-  } catch {
+  } catch (error) {
+    logError("shop.toggleDeliveryZone", error);
     return { success: false, error: "Could not update the zone." };
   }
   revalidatePath("/admin/shop/delivery");
@@ -473,6 +484,7 @@ export async function saveDiscount(formData: FormData): Promise<ActionResult> {
     if ((error as { code?: string })?.code === "P2002") {
       return { success: false, error: "A discount with this code already exists." };
     }
+    logError("shop.saveDiscount", error);
     return { success: false, error: "Could not save the discount." };
   }
   revalidatePath("/admin/shop/delivery");
@@ -500,7 +512,8 @@ export async function toggleDiscount(code: string): Promise<ActionResult> {
       "DISCOUNT_TOGGLED",
       `${discount.active ? "Activated" : "Deactivated"} discount ${discount.code}`
     );
-  } catch {
+  } catch (error) {
+    logError("shop.toggleDiscount", error);
     return { success: false, error: "Could not update the discount." };
   }
   revalidatePath("/admin/shop/delivery");
@@ -549,7 +562,8 @@ export async function saveStoreSettings(formData: FormData): Promise<ActionResul
       "UPDATE_SETTINGS",
       "Updated storefront settings"
     );
-  } catch {
+  } catch (error) {
+    logError("shop.saveStoreSettings", error);
     return { success: false, error: "Could not save the settings." };
   }
 
@@ -581,7 +595,8 @@ export async function setSupportRequestStatus(
       "STATUS_CHANGE",
       `Support request marked ${status}`
     );
-  } catch {
+  } catch (error) {
+    logError("shop.setSupportRequestStatus", error);
     return { success: false, error: "Could not update the request." };
   }
   revalidatePath("/admin/shop/orders");

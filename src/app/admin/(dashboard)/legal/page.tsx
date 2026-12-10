@@ -1,7 +1,7 @@
 import React from "react";
 import { prisma } from "@/lib/db";
 import { saveLegalPage } from "@/actions/cms";
-import { Scale, Save, ExternalLink } from "lucide-react";
+import { Save, ExternalLink } from "lucide-react";
 import Link from "next/link";
 
 export const revalidate = 0;

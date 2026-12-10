@@ -1,16 +1,13 @@
 import React from "react";
 import Link from "next/link";
-import { ShieldCheck, Heart, Mail, Phone, MapPin, Clock } from "lucide-react";
+import { ShieldCheck, Mail, Phone, MapPin, Clock } from "lucide-react";
 
 interface FooterProps {
   settings?: Record<string, string>;
   footerNav?: Array<{ label: string; href: string }>;
 }
 
-export function Footer({
-  settings = {},
-  footerNav = [],
-}: FooterProps) {
+export function Footer({ settings = {} }: FooterProps) {
   const currentYear = new Date().getFullYear();
   const siteName = settings.site_name || "Suzzmed Healthcare";
   const contactEmail = settings.contact_email || "care@suzzmed.local";

@@ -1,17 +1,8 @@
 import React from "react";
-import Link from "next/link";
 import { Header } from "@/components/marketing/Header";
 import { Footer } from "@/components/marketing/Footer";
 import { FinalCTA } from "@/components/marketing/FinalCTA";
-import {
-  ClipboardCheck,
-  Stethoscope,
-  Smile,
-  ShieldCheck,
-  ArrowRight,
-  MessageSquare,
-  Package,
-} from "lucide-react";
+import { ClipboardCheck, Stethoscope, MessageSquare, Package } from "lucide-react";
 import { getSiteSettings, getNavigation } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
 

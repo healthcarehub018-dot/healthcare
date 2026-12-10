@@ -1,7 +1,7 @@
 import React from "react";
 import { prisma } from "@/lib/db";
 import { saveSettings } from "@/actions/cms";
-import { Search, Save, Globe } from "lucide-react";
+import { Save} from "lucide-react";
 
 export const revalidate = 0;
 

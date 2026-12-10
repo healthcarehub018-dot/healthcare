@@ -2,18 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { getCurrentAdmin } from "@/lib/auth";
-import {
-  Users,
-  Briefcase,
-  FileText,
-  MessageSquare,
-  Star,
-  CheckCircle2,
-  Clock,
-  ArrowRight,
-  TrendingUp,
-  AlertCircle,
-} from "lucide-react";
+import { Users, Briefcase, FileText, MessageSquare, Star, ArrowRight } from "lucide-react";
 
 export const revalidate = 0;
 

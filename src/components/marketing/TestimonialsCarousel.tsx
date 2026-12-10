@@ -58,7 +58,7 @@ export function TestimonialsCarousel({
     },
   ],
 }: TestimonialsCarouselProps) {
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [, setCurrentIndex] = useState(0);
 
   const prev = () => {
     setCurrentIndex((curr) => (curr === 0 ? testimonials.length - 1 : curr - 1));

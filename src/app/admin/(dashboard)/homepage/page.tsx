@@ -1,7 +1,7 @@
 import React from "react";
 import { prisma } from "@/lib/db";
 import { updateContentSection } from "@/actions/cms";
-import { Save, Layers, ArrowRight, Eye } from "lucide-react";
+import { Save, Eye } from "lucide-react";
 
 export const revalidate = 0;
 

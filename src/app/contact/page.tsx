@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Header } from "@/components/marketing/Header";
 import { Footer } from "@/components/marketing/Footer";
-import { Mail, Phone, MapPin, Clock, ShieldCheck, CheckCircle2, AlertCircle, ArrowRight } from "lucide-react";
+import { Mail, Phone, Clock, ShieldCheck, CheckCircle2, AlertCircle, ArrowRight } from "lucide-react";
 import { submitContactMessage } from "@/actions/contact";
 
 export default function ContactPage() {

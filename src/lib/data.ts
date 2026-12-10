@@ -91,7 +91,7 @@ export async function getServiceBySlug(slug: string) {
   }
 }
 
-export async function getPrograms(featuredOnly = false) {
+export async function getPrograms() {
   try {
     return await prisma.program.findMany({
       where: { active: true },

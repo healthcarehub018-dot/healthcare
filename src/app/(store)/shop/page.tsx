@@ -2,13 +2,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, UtensilsCrossed, Pill, Truck, ShieldCheck, Leaf, ChefHat } from "lucide-react";
-import {
-  listMeals,
-  listProducts,
-  getCurrentWeeklyMenu,
-  getMealPlans,
-  getBestSellers,
-} from "@/lib/shop/catalog";
+import { listMeals, getCurrentWeeklyMenu, getMealPlans, getBestSellers } from "@/lib/shop/catalog";
 import { getStoreSettings } from "@/lib/shop/settings";
 import { formatINR } from "@/lib/shop/money";
 import { getFAQs } from "@/lib/data";

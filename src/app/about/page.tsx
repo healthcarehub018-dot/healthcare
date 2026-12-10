@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Header } from "@/components/marketing/Header";
 import { Footer } from "@/components/marketing/Footer";
 import { FinalCTA } from "@/components/marketing/FinalCTA";
-import { ShieldCheck, Heart, Users, Award, CheckCircle } from "lucide-react";
+import { ShieldCheck, Heart, Award } from "lucide-react";
 import { getSiteSettings, getNavigation } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
 

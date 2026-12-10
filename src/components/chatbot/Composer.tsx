@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { LoaderCircle, RotateCcw, Send, Square } from "lucide-react";
+import { RotateCcw, Send, Square } from "lucide-react";
 import type { ChatErrorBanner } from "./useChatbot";
 
 interface ComposerProps {

@@ -1,6 +1,5 @@
 import React from "react";
 import { prisma } from "@/lib/db";
-import { History, ShieldAlert, Clock, User } from "lucide-react";
 
 export const revalidate = 0;
 

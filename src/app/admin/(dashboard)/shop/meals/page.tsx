@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { UtensilsCrossed, Plus, Eye, EyeOff } from "lucide-react";
+import { UtensilsCrossed, Eye, EyeOff } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { Price, Badge } from "@/components/shop/ui";
 import { ShopActionForm } from "@/components/admin/shop/ShopActionForm";

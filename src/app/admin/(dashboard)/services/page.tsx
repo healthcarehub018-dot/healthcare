@@ -1,7 +1,7 @@
 import React from "react";
 import { prisma } from "@/lib/db";
 import { saveService, deleteService } from "@/actions/cms";
-import { Plus, Trash2, Edit3, Briefcase, ExternalLink, ArrowRight } from "lucide-react";
+import { Plus, Trash2, ExternalLink } from "lucide-react";
 import Link from "next/link";
 
 export const revalidate = 0;

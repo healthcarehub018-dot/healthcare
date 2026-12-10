@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Package, MapPin, Phone, Mail, CreditCard, FileText } from "lucide-react";
 import { adminGetOrder, ORDER_STATUS_META, ORDER_TRANSITIONS } from "@/lib/shop/orders";
 import { prisma } from "@/lib/db";
-import { StatusPill, Badge, Price, EmptyState } from "@/components/shop/ui";
+import { StatusPill, Badge, Price} from "@/components/shop/ui";
 import { ShopActionForm } from "@/components/admin/shop/ShopActionForm";
 import {
   adminTransitionOrder,

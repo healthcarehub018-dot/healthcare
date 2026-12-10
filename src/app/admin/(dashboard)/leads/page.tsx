@@ -1,7 +1,8 @@
 import React from "react";
 import { prisma } from "@/lib/db";
 import { updateLead } from "@/actions/cms";
-import { Users, Download, Search, Filter, Phone, Mail, Clock, ShieldCheck, Save } from "lucide-react";
+import type { Prisma } from "@prisma/client";
+import { Download, Filter, Phone, Mail, Clock, ShieldCheck, Save } from "lucide-react";
 
 export const revalidate = 0;
 
@@ -16,7 +17,7 @@ export default async function AdminLeadsPage({
   const page = Math.max(Number.parseInt(searchParams?.page ?? "1", 10) || 1, 1);
   const pageSize = 50;
 
-  const whereClause: any = {};
+  const whereClause: Prisma.LeadWhereInput = {};
   if (statusFilter && statusFilter !== "ALL") {
     whereClause.status = statusFilter;
   }

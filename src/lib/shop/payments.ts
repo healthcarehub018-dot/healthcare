@@ -10,7 +10,7 @@
  * reference cannot be attached to two orders.
  */
 import { prisma } from "@/lib/db";
-import { transitionOrder, OrderError, orderHasRxItems } from "./orders";
+import { OrderError, orderHasRxItems } from "./orders";
 import { notify, ShopEvents } from "./notifications";
 import { getCurrentCustomer } from "./customers";
 

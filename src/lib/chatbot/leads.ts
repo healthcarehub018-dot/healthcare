@@ -87,7 +87,7 @@ export async function createChatLead(input: LeadSubmission): Promise<LeadResult>
     });
 
     return { success: true, referenceCode };
-  } catch (error) {
+  } catch (_error) {
     console.error("Failed to create chat lead.");
     return {
       success: false,

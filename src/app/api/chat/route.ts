@@ -186,7 +186,7 @@ export async function POST(request: NextRequest) {
     return new NextResponse(stream, {
       headers: { ...sseHeaders(), "Cache-Control": "no-store" },
     });
-  } catch (error) {
+  } catch (_error) {
     console.error("Chat request failed.");
     return jsonError(500, "server_error", "Something went wrong. Please try again.");
   }
@@ -199,7 +199,7 @@ export async function GET() {
     return NextResponse.json(config, {
       headers: { "Cache-Control": "no-store" },
     });
-  } catch (error) {
+  } catch (_error) {
     console.error("Failed to load chatbot config.");
     return jsonError(500, "config_error", "The assistant is unavailable right now.");
   }

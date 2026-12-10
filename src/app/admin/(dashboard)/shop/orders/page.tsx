@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { Search, ShoppingBag, Filter } from "lucide-react";
+import { Search, Filter } from "lucide-react";
 import { adminListOrders } from "@/lib/shop/orders";
 import { StatusPill, Badge, Price, EmptyState } from "@/components/shop/ui";
 

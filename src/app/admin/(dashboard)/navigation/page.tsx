@@ -1,7 +1,7 @@
 import React from "react";
 import { prisma } from "@/lib/db";
 import { revalidatePath } from "next/cache";
-import { Compass, Plus, Trash2, ArrowUpDown } from "lucide-react";
+import { Plus, Trash2} from "lucide-react";
 
 export const revalidate = 0;
 

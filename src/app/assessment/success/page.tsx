@@ -2,7 +2,7 @@ import React, { Suspense } from "react";
 import Link from "next/link";
 import { Header } from "@/components/marketing/Header";
 import { Footer } from "@/components/marketing/Footer";
-import { CheckCircle2, ShieldCheck, Clock, Calendar, ArrowRight } from "lucide-react";
+import { CheckCircle2, ShieldCheck, Clock, Calendar} from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -16,7 +16,6 @@ export const revalidate = 0;
 
 function SuccessContent({ searchParams }: { searchParams?: { ref?: string; interest?: string } }) {
   const reference = searchParams?.ref || "SUZZ-2026-CONFIRMED";
-  const interest = searchParams?.interest || "Personalized Healthcare";
 
   return (
     <div className="max-w-xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center flex-1">

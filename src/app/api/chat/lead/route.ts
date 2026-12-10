@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
       },
       { headers: { "Cache-Control": "no-store" } }
     );
-  } catch (error) {
+  } catch (_error) {
     console.error("Chat lead submission failed.");
     return jsonError(500, "server_error", "We couldn't send that just now. Please try again.");
   }

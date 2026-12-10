@@ -114,7 +114,6 @@ export default async function HomePage() {
     getTestimonials("home"),
   ]);
 
-  const siteName = settings.site_name || "Suzzmed Healthcare";
   const brand = "Suzzmed";
 
   const heroServices: HeroServiceCard[] = services.slice(0, 4).map((service, index) => ({

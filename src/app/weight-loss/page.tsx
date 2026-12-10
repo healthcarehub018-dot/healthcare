@@ -8,19 +8,7 @@ import { GoalSelector } from "@/components/marketing/GoalSelector";
 import { ProgramCard } from "@/components/marketing/ProgramCard";
 import { TestimonialsCarousel } from "@/components/marketing/TestimonialsCarousel";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
-import { FinalCTA } from "@/components/marketing/FinalCTA";
-import {
-  Check,
-  ArrowRight,
-  ShieldCheck,
-  Activity,
-  Heart,
-  Scale,
-  Sparkles,
-  ClipboardCheck,
-  Stethoscope,
-  Smile,
-} from "lucide-react";
+import { Check, ArrowRight, ShieldCheck, Activity, Heart, Scale, ClipboardCheck, Stethoscope, Smile } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
 import {
   getSiteSettings,
@@ -311,7 +299,7 @@ export default async function WeightLossPage() {
                 title: "Ongoing Support & Check-Ins",
                 desc: "Receive regular progress check-ins, dietitian meal guidance, and direct concierge messaging anytime.",
               },
-            ].map((s, idx) => {
+            ].map((s) => {
               const Icon = s.icon;
               return (
                 <div

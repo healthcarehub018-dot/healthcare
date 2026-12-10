@@ -1,5 +1,5 @@
 import React from "react";
-import { Truck, Ticket, Plus } from "lucide-react";
+import { Truck, Ticket} from "lucide-react";
 import { prisma } from "@/lib/db";
 import { Price, Badge, EmptyState } from "@/components/shop/ui";
 import { ShopActionForm } from "@/components/admin/shop/ShopActionForm";

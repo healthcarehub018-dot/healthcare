@@ -178,7 +178,7 @@ export async function getChatbotSettings(): Promise<ChatbotSettings> {
     const value = parseChatbotSettings(map);
     cache = { at: now, value };
     return value;
-  } catch (error) {
+  } catch (_error) {
     // Never let a settings read break the website.
     console.error("Failed to load chatbot settings, using defaults.");
     return cache?.value ?? DEFAULT_CHATBOT_SETTINGS;

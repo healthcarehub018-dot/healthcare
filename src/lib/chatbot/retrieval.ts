@@ -283,7 +283,7 @@ export async function getContentDocsCached(): Promise<ContentDoc[]> {
     const docs = await loadContentDocs();
     docCache = { at: now, docs };
     return docs;
-  } catch (error) {
+  } catch (_error) {
     console.error("Content retrieval failed.");
     if (docCache) return docCache.docs;
     return [];

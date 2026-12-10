@@ -101,14 +101,6 @@ interface AddressSuggestion {
   area?: string;
 }
 
-interface AddressAutofill {
-  houseFlat?: string;
-  area?: string;
-  city?: string;
-  state?: string;
-  pincode?: string;
-}
-
 /** Current location state */
 interface LocationState {
   enabled: boolean;
@@ -180,25 +172,6 @@ function clearStoredOrder(): void {
   } catch {
     /* ignore */
   }
-}
-
-/* --------------------------------------------------------------------------- */
-/* Address autofill mapping from provider results */
-/* --------------------------------------------------------------------------- */
-
-function mapAutofillFromPincodeResult(
-  result: { area?: string; pincode?: string } & Record<string, unknown>,
-): AddressAutofill {
-  const autofill: AddressAutofill = {};
-
-  if (result.pincode) {
-    autofill.pincode = String(result.pincode);
-  }
-  if (result.area) {
-    autofill.area = String(result.area);
-  }
-
-  return autofill;
 }
 
 /* --------------------------------------------------------------------------- */
@@ -450,7 +423,7 @@ export default function CheckoutPage() {
   /* --- Current Location (geolocation) ------------------------------------- */
   /*------------------------------------------------------------------------- */
 
-  const [location, setLocation] = useState<LocationState>({
+  const [location] = useState<LocationState>({
     enabled: false,
     loading: false,
     error: null,
@@ -458,75 +431,6 @@ export default function CheckoutPage() {
     longitude: null,
     formattedAddress: null,
   });
-
-  const detectCurrentLocation = async () => {
-    // If geolocation is already enabled and loaded, don't re-request
-    if (
-      location.enabled &&
-      location.loading === false &&
-      location.latitude !== null
-    ) {
-      return;
-    }
-
-    setLocation((prev) => ({ ...prev, loading: true, error: null }));
-
-    // Check if geolocation is supported
-    if (!("geolocation" in navigator)) {
-      setLocation((prev) => ({
-        ...prev,
-        loading: false,
-        error: "Browser does not support geolocation.",
-      }));
-      return;
-    }
-
-    // Request permission
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const latitude = position.coords.latitude;
-        const longitude = position.coords.longitude;
-
-        // Set the location state
-        setLocation({
-          enabled: true,
-          loading: false,
-          error: null,
-          latitude,
-          longitude,
-          formattedAddress: null,
-        });
-      },
-      (error) => {
-        let errorMessage = "Location unavailable";
-
-        switch (error.code) {
-          case error.PERMISSION_DENIED:
-            errorMessage = "Permission denied. Please enable location in browser settings.";
-            break;
-          case error.POSITION_UNAVAILABLE:
-            errorMessage = "Location information is unavailable.";
-            break;
-          case error.TIMEOUT:
-            errorMessage = "Location request timed out.";
-            break;
-          default:
-            errorMessage = "Location error occurred.";
-        }
-
-        setLocation((prev) => ({
-          ...prev,
-          loading: false,
-          error: errorMessage,
-        }));
-      },
-      {
-        timeout: 10000,
-        maximumAge: 60000, // Use cached position up to 1 minute
-        enableHighAccuracy: true,
-      },
-    );
-  };
 
   /* ------------------------------------------------------------------------- */
   /* --- Handle pincode search select ---------------------------------------- */

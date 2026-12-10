@@ -393,12 +393,13 @@ export async function getBestSellers(take = 8) {
         ? prisma.product.findMany({ where: { id: { in: productIds }, active: true } })
         : Promise.resolve([]),
     ]);
-    const byId = new Map<string, { itemType: "MEAL" | "PRODUCT"; item: any; sold: number }>();
+    const byId = new Map<string, { itemType: "MEAL" | "PRODUCT"; item: Meal | Product; sold: number }>();
     for (const meal of meals) byId.set(`MEAL:${meal.id}`, { itemType: "MEAL", item: meal, sold: 0 });
     for (const product of products)
       byId.set(`PRODUCT:${product.id}`, { itemType: "PRODUCT", item: product, sold: 0 });
 
-    const results: any[] = [];
+    type BestSeller = (Meal | Product) & { itemType: "MEAL" | "PRODUCT"; sold: number };
+    const results: BestSeller[] = [];
     for (const group of grouped) {
       const entry = byId.get(`${group.itemType}:${group.itemId}`);
       if (!entry) continue;

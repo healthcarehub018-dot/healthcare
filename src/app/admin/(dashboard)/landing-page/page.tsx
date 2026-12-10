@@ -1,16 +1,10 @@
 import React from "react";
-import { prisma } from "@/lib/db";
 import { updateContentSection } from "@/actions/cms";
-import { Save, Layers, Eye } from "lucide-react";
+import { Save, Eye } from "lucide-react";
 
 export const revalidate = 0;
 
 export default async function AdminLandingPageEditor() {
-  const sections = await prisma.contentSection.findMany({
-    where: { pageKey: "weight-loss" },
-    orderBy: { sortOrder: "asc" },
-  });
-
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/5">

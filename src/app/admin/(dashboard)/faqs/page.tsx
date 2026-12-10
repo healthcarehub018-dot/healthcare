@@ -1,7 +1,7 @@
 import React from "react";
 import { prisma } from "@/lib/db";
 import { saveFAQ, deleteFAQ } from "@/actions/cms";
-import { Plus, Trash2, HelpCircle } from "lucide-react";
+import { Plus, Trash2} from "lucide-react";
 
 export const revalidate = 0;
 

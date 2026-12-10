@@ -233,7 +233,7 @@ export async function enforceRateLimit(options: RateLimitOptions): Promise<RateL
   const key = hashBucket(options.identifier);
   try {
     return await store.consume(key, options.limit, options.windowSec, Date.now());
-  } catch (error) {
+  } catch (_error) {
     // DB unavailable: fall back to a per-instance counter rather than failing.
     console.error("Rate limit store unavailable; using in-memory fallback.");
     return memoryStore.consume(key, options.limit, options.windowSec, Date.now());

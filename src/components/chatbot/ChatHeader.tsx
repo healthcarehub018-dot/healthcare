@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Minus, RotateCcw, SquarePen } from "lucide-react";
+import { Minus, RotateCcw} from "lucide-react";
 
 interface ChatHeaderProps {
   assistantName: string;
