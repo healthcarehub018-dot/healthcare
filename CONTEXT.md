@@ -238,7 +238,7 @@ When "Manual" is selected, the full address form is displayed with:
 
 ## 8. Testing
 
-- All 168 tests pass (`npm test`), including the Doctor Panel role matrix, middleware redirects, resource ownership, status transitions and date helpers, the middleware role matrix, checkout idempotency/response shaping, prescription upload validation, cart merge planning and pricing math
+- All 125 tests pass (`npm test`), including the Doctor Panel role matrix, middleware redirects, resource ownership, status transitions and date helpers
 - `npx tsc --noEmit` reports 0 errors
 - `next build` compiles successfully
 - `next lint` shows no warnings or errors
@@ -327,35 +327,3 @@ Migration: `prisma/migrations/20261206000000_doctor_panel` (additive, applied).
 
 Full reference: `docs/doctor-portal/README.md`; progress/deviations:
 `docs/doctor-portal/PROGRESS.md`.
-
----
-
-## 11. Optimization Program (2026-12-08 → 2026-12-11)
-
-All optimization work lives on branch **`feature/optimization`** (cut from
-`43191d9`, which is what production runs). Nothing has been deployed — a
-production deploy requires explicit approval.
-
-- **Audit-first:** `docs/ENGINEERING_AUDIT.md` (26 findings, P0–P3) and
-  `docs/PERFORMANCE_BASELINE.md` (measured before any change). Results in
-  `docs/PERFORMANCE_RESULTS.md`; DB work in `docs/DATABASE_OPTIMIZATION.md`;
-  every change traced to a finding in `docs/REFACTORING_CHANGELOG.md`.
-- **All 26 findings are implemented** (P0-1 … P3-6), 19 small commits,
-  each independently verified with tsc / lint / tests / build.
-- **Headline changes:** ISR + on-demand revalidation for public pages
-  (P0-1), WebP + `next/image` + sharp (P0-2), strict CSP (P1-7), deferred
-  `lenis` (P1-1), CLS fixes on cart/checkout (P1-3), transactional cart
-  merge and settings saves (P1-4, P2-3), atomic rate limiter (P2-7),
-  WCAG AA contrast — all tested pages now score 100 (P2-5), strict lint
-  rules as errors (P3-1), single-source date/status/money formatting
-  (P3-2), server/client boundary splits on `/contact` + `/assessment`
-  (P3-4), and 27 new tests (125 → 168).
-- **Guard rails kept:** no schema changes (zero migrations), no
-  destructive DB commands, no dependency upgrades (only `sharp` added,
-  required by Next for production image optimization), auth/business
-  logic/brand unchanged, no public caching of sensitive data.
-
-Rules for future agents: keep status labels in `src/lib/shop/statuses.ts`,
-dates through `src/lib/format.ts`, money through `formatINR`, and never
-run `next dev` and `next start` against the same `.next` directory
-simultaneously (dev clobbers the production build).
