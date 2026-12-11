@@ -18,7 +18,6 @@ import { Prisma } from "@prisma/client";
 import { getCartView, getOrCreateCart, CartError, type AddItemInput } from "./cart";
 import { computeTotals, getDeliveryQuote, validateDiscount, type DiscountResult } from "./pricing";
 import { getStoreSettings, type StoreSettings } from "./settings";
-import { formatINR } from "./money";
 import { buildWhatsAppOrderMessage, buildWhatsAppUrl } from "./whatsapp";
 import { formatIndianMobileDisplay } from "./validation";
 import { notify } from "./notifications";
@@ -219,7 +218,7 @@ export async function createOrderFromCart(
   const minOrder = Math.max(quote.minOrderPaise, settings.minOrderPaise);
   if (subtotalPaise < minOrder) {
     throw new CartError(
-      `Minimum order value is ${formatINR(minOrder)}.`,
+      `Minimum order value is ₹${Math.round(minOrder / 100).toLocaleString("en-IN")}.`,
       422
     );
   }
@@ -415,7 +414,7 @@ export async function createOrderFromCart(
     event: "ORDER_SUBMITTED",
     recipient: input.address.email,
     subject: `Order ${order.orderNumber} received`,
-    body: `We have received your order ${order.orderNumber} for ${formatINR(order.totalPaise)}.`,
+    body: `We have received your order ${order.orderNumber} for ₹${Math.round(order.totalPaise / 100).toLocaleString("en-IN")}.`,
     orderId: order.id,
   });
 

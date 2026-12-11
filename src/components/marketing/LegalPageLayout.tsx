@@ -1,5 +1,4 @@
 import React from "react";
-import { formatDate } from "@/lib/format";
 import { Header } from "@/components/marketing/Header";
 import { Footer } from "@/components/marketing/Footer";
 import { getSiteSettings, getLegalPage, getNavigation } from "@/lib/data";
@@ -60,7 +59,7 @@ export async function LegalPageLayout({ slug }: { slug: string }) {
             {page.title}
           </h1>
           <p className="text-xs text-white/60">
-            Last updated: {formatDate(page.updatedAt)}
+            Last updated: {new Date(page.updatedAt).toLocaleDateString()}
           </p>
         </div>
       </div>

@@ -1,5 +1,4 @@
 import React from "react";
-import { formatDate } from "@/lib/format";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, UtensilsCrossed, Pill, Truck, ShieldCheck, Leaf, ChefHat } from "lucide-react";
@@ -269,9 +268,16 @@ export default async function ShopHomePage() {
                     {weeklyMenu.title}
                   </h2>
                   <p className="text-sm text-[#6A716B] mt-1">
-                    {formatDate(weeklyMenu.weekStart)}
+                    {new Date(weeklyMenu.weekStart).toLocaleDateString("en-IN", {
+                      day: "numeric",
+                      month: "short",
+                    })}
                     {" – "}
-                    {formatDate(weeklyMenu.weekEnd)}
+                    {new Date(weeklyMenu.weekEnd).toLocaleDateString("en-IN", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
                   </p>
                 </div>
                 <div className="sm:ml-auto">

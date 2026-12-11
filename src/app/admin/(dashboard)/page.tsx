@@ -1,5 +1,4 @@
 import React from "react";
-import { formatDate, formatTime } from "@/lib/format";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { getCurrentAdmin } from "@/lib/auth";
@@ -236,7 +235,7 @@ export default async function AdminDashboardPage() {
                   <div className="flex items-center justify-between mb-1">
                     <span className="font-bold text-[#242824]">{msg.name}</span>
                     <span className="text-[10px] text-[#6A716B]">
-                      {formatDate(msg.createdAt)}
+                      {new Date(msg.createdAt).toLocaleDateString()}
                     </span>
                   </div>
                   <p className="text-[#242824] font-medium truncate">{msg.subject || "No subject"}</p>
@@ -275,7 +274,7 @@ export default async function AdminDashboardPage() {
                     <span className="text-[10px] text-[#6A716B]">{a.adminName || "System"}</span>
                   </div>
                   <span className="text-[10px] text-[#6A716B] shrink-0">
-                    {formatTime(a.createdAt)}
+                    {new Date(a.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                   </span>
                 </div>
               ))}

@@ -12,11 +12,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { formatINR } from "@/lib/shop/money";
-import {
-  ORDER_STATUS_META,
-  PRESCRIPTION_STATUS_META,
-  SUPPORT_STATUS_META,
-} from "@/lib/shop/statuses";
 import { Package, Loader2 } from "lucide-react";
 
 /* ------------------------------------------------------------------ Button */
@@ -333,6 +328,60 @@ const STATUS_TONES: Record<string, string> = {
   muted: "bg-gray-100 text-gray-600",
 };
 
+const STATUS_LABELS: Record<string, string> = {
+  pending: "Pending",
+  pending_confirmation: "Pending confirmation",
+  payment_pending: "Awaiting payment",
+  payment_verification: "Payment verification",
+  prescription_pending: "Prescription review",
+  prescription_approved: "Prescription approved",
+  prescription_rejected: "Prescription rejected",
+  confirmed: "Confirmed",
+  preparing: "Preparing",
+  packed: "Packed",
+  shipped: "Shipped",
+  out_for_delivery: "Out for delivery",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+  refund_pending: "Refund pending",
+  refunded: "Refunded",
+  PENDING: "Awaiting review",
+  APPROVED: "Approved",
+  REJECTED: "Rejected",
+  REUPLOAD_REQUESTED: "Re-upload needed",
+  SUBMITTED_FOR_VERIFICATION: "Awaiting verification",
+  VERIFIED: "Verified",
+  REJECTED_PAYMENT: "Rejected",
+  OPEN: "Open",
+  IN_PROGRESS: "In progress",
+  RESOLVED: "Resolved",
+  CLOSED: "Closed",
+};
+
+const STATUS_TONE_BY_KEY: Record<string, keyof typeof STATUS_TONES> = {
+  payment_pending: "pending",
+  pending_confirmation: "pending",
+  payment_verification: "progress",
+  prescription_pending: "progress",
+  prescription_approved: "progress",
+  prescription_rejected: "danger",
+  confirmed: "success",
+  preparing: "progress",
+  packed: "progress",
+  shipped: "progress",
+  out_for_delivery: "progress",
+  delivered: "success",
+  cancelled: "danger",
+  refund_pending: "pending",
+  refunded: "muted",
+  PENDING: "pending",
+  APPROVED: "success",
+  REJECTED: "danger",
+  REUPLOAD_REQUESTED: "amber" as keyof typeof STATUS_TONES,
+  SUBMITTED_FOR_VERIFICATION: "progress",
+  VERIFIED: "success",
+};
+
 export function StatusPill({
   status,
   className,
@@ -340,15 +389,9 @@ export function StatusPill({
   status: string;
   className?: string;
 }) {
-  const meta =
-    ORDER_STATUS_META[status] ??
-    PRESCRIPTION_STATUS_META[status] ??
-    SUPPORT_STATUS_META[status];
-  const tone = meta
-    ? meta.tone === "amber"
-      ? "bg-amber-100 text-amber-800"
-      : STATUS_TONES[meta.tone]
-    : STATUS_TONES.muted;
+  const toneKey = STATUS_TONE_BY_KEY[status] ?? "muted";
+  const tone =
+    toneKey === "amber" ? "bg-amber-100 text-amber-800" : STATUS_TONES[toneKey];
   return (
     <span
       className={cn(
@@ -357,7 +400,7 @@ export function StatusPill({
         className
       )}
     >
-      {meta?.label ?? status}
+      {STATUS_LABELS[status] ?? status}
     </span>
   );
 }

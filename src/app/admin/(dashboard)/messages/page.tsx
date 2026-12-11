@@ -1,5 +1,4 @@
 import React from "react";
-import { formatDateTime } from "@/lib/format";
 import { prisma } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 
@@ -41,7 +40,7 @@ export default async function AdminMessagesPage() {
                     {msg.email}
                   </a>
                   {msg.phone && <span>• {msg.phone}</span>}
-                  <span>• {formatDateTime(msg.createdAt)}</span>
+                  <span>• {new Date(msg.createdAt).toLocaleString()}</span>
                 </div>
               </div>
 

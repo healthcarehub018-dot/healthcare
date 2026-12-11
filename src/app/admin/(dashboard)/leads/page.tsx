@@ -1,5 +1,4 @@
 import React from "react";
-import { formatDate, formatDateTime } from "@/lib/format";
 import { prisma } from "@/lib/db";
 import { updateLead } from "@/actions/cms";
 import type { Prisma } from "@prisma/client";
@@ -184,7 +183,7 @@ export default async function AdminLeadsPage({
                         </span>
                       </td>
                       <td className="py-3.5 px-4 text-right text-[#6A716B] whitespace-nowrap">
-                        {formatDate(l.createdAt)}
+                        {new Date(l.createdAt).toLocaleDateString()}
                       </td>
                     </tr>
                   ))}
@@ -263,7 +262,7 @@ export default async function AdminLeadsPage({
               )}
               <div className="flex items-center gap-2 text-[#6A716B]">
                 <Clock className="w-4 h-4 text-[#5C775F]" />
-                <span>Submitted: {formatDateTime(selectedLead.createdAt)}</span>
+                <span>Submitted: {new Date(selectedLead.createdAt).toLocaleString()}</span>
               </div>
               <div className="flex items-center gap-2 text-[#6A716B]">
                 <ShieldCheck className="w-4 h-4 text-[#5C775F]" />

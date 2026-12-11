@@ -1,5 +1,4 @@
 import React from "react";
-import { formatDateTime } from "@/lib/format";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -262,7 +261,7 @@ export default async function DoctorDetailPage({
               {auditLogs.map((log) => (
                 <tr key={log.id}>
                   <td className="py-3 px-5 text-[#6A716B] whitespace-nowrap">
-                    {formatDateTime(log.createdAt)}
+                    {new Date(log.createdAt).toLocaleString()}
                   </td>
                   <td className="py-3 px-5 font-semibold">
                     {log.adminName || "System"}

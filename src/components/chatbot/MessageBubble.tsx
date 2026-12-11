@@ -4,7 +4,17 @@ import React, { useEffect, useState } from "react";
 import { Check, Copy, ExternalLink, RotateCcw, AlertTriangle } from "lucide-react";
 import { Markdown } from "./Markdown";
 import type { UiMessage } from "./useChatbot";
-import { formatTime } from "@/lib/format";
+
+function formatTime(timestamp: number): string {
+  try {
+    return new Date(timestamp).toLocaleTimeString([], {
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  } catch {
+    return "";
+  }
+}
 
 function TypingIndicator({ name }: { name: string }) {
   return (

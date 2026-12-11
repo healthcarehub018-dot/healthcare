@@ -1,5 +1,4 @@
 import React from "react";
-import { formatDateTime } from "@/lib/format";
 import { prisma } from "@/lib/db";
 
 export const revalidate = 0;
@@ -46,7 +45,7 @@ export default async function AdminAuditPage() {
               {logs.map((log) => (
                 <tr key={log.id} className="hover:bg-gray-50/80 transition-colors">
                   <td className="py-3.5 px-6 font-mono text-[#6A716B] whitespace-nowrap">
-                    {formatDateTime(log.createdAt)}
+                    {new Date(log.createdAt).toLocaleString()}
                   </td>
                   <td className="py-3.5 px-6 font-semibold">
                     {log.adminName || "System / Automated"}

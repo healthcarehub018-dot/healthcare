@@ -150,5 +150,5 @@ export interface OrderDetail extends OrderSummary {
 /** Human-readable labels + allowed next states for the order status machine. */
 export interface StatusMeta {
   label: string;
-  tone: "pending" | "progress" | "success" | "danger" | "muted" | "amber";
+  tone: "pending" | "progress" | "success" | "danger" | "muted";
 }

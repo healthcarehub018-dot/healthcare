@@ -1,5 +1,4 @@
 import React from "react";
-import { formatDateTime } from "@/lib/format";
 import Link from "next/link";
 import { CreditCard } from "lucide-react";
 import { prisma } from "@/lib/db";
@@ -65,7 +64,7 @@ export default async function AdminPaymentsPage() {
                       <p className="font-mono font-bold text-[#242824]">{payment.utr}</p>
                       <p className="text-xs text-[#6A716B]">
                         {payment.submittedAt
-                          ? formatDateTime(payment.submittedAt)
+                          ? new Date(payment.submittedAt).toLocaleString("en-IN")
                           : "—"}
                       </p>
                     </td>
