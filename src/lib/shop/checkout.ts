@@ -72,8 +72,10 @@ async function generateOrderNumber(): Promise<string> {
   throw new CartError("Could not allocate an order number. Please retry.", 500);
 }
 
-/** True when a unique-constraint collision was on Order.idempotencyKey. */
-function isIdempotencyCollision(error: unknown): boolean {
+/** True when a unique-constraint collision was on Order.idempotencyKey.
+ *  Exported for tests — this is the branch that makes a retried checkout
+ *  replay the original order instead of creating a second one. */
+export function isIdempotencyCollision(error: unknown): boolean {
   return (
     error instanceof Prisma.PrismaClientKnownRequestError &&
     error.code === "P2002" &&
@@ -86,8 +88,8 @@ function isIdempotencyCollision(error: unknown): boolean {
  * Shape an already-persisted order into the checkout response: payment
  * instructions (admin settings), the wa.me hand-off link and Rx flags —
  * used both for a freshly created order and for an idempotent replay.
- */
-function shapeCreatedOrder(
+ * Exported for tests: the response must pass stored money through untouched. */
+export function shapeCreatedOrder(
   order: OrderWithRelations,
   settings: StoreSettings
 ): CreatedOrder {
