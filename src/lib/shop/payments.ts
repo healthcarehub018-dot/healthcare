@@ -13,6 +13,7 @@ import { prisma } from "@/lib/db";
 import { OrderError, orderHasRxItems } from "./orders";
 import { notify, ShopEvents } from "./notifications";
 import { getCurrentCustomer } from "./customers";
+import { formatINR } from "./money";
 
 export const MAX_PROOF_BYTES = 2 * 1024 * 1024; // 2 MB
 export const PROOF_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
@@ -143,7 +144,7 @@ export async function verifyPayment(
   }
   if (order.payment.amountPaise !== order.totalPaise) {
     throw new OrderError(
-      `Submitted amount does not match the order total (₹${Math.round(order.totalPaise / 100).toLocaleString("en-IN")}).`,
+      `Submitted amount does not match the order total (${formatINR(order.totalPaise)}).`,
       409
     );
   }

@@ -1,4 +1,5 @@
 import React from "react";
+import { formatDateTime } from "@/lib/format";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Package, MapPin, Phone, Mail, CreditCard, FileText } from "lucide-react";
@@ -72,7 +73,7 @@ export default async function AdminOrderDetailPage({
             <StatusPill status={order.status} />
           </h1>
           <p className="text-xs sm:text-sm text-[#6A716B] mt-0.5">
-            Placed {new Date(order.createdAt).toLocaleString("en-IN")}
+            Placed {formatDateTime(order.createdAt)}
           </p>
         </div>
       </div>
@@ -175,7 +176,7 @@ export default async function AdminOrderDetailPage({
                       <span className="font-semibold">
                         {paymentRecord.verifiedByName}{" "}
                         {paymentRecord.verifiedAt &&
-                          `· ${new Date(paymentRecord.verifiedAt).toLocaleString("en-IN")}`}
+                          `· ${formatDateTime(paymentRecord.verifiedAt)}`}
                       </span>
                     </div>
                   )}
@@ -260,14 +261,14 @@ export default async function AdminOrderDetailPage({
                     </a>
                     <span className="text-xs text-[#6A716B]">
                       {prescription.filename} · uploaded{" "}
-                      {new Date(prescription.createdAt).toLocaleString("en-IN")}
+                      {formatDateTime(prescription.createdAt)}
                     </span>
                   </div>
                   {prescription.reviewedByName && (
                     <p className="text-xs text-[#6A716B]">
                       Reviewed by {prescription.reviewedByName}
                       {prescription.reviewedAt &&
-                        ` · ${new Date(prescription.reviewedAt).toLocaleString("en-IN")}`}
+                        ` · ${formatDateTime(prescription.reviewedAt)}`}
                     </p>
                   )}
                   {prescription.reviewNotes && (

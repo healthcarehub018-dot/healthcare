@@ -7,7 +7,7 @@
  * re-validates discount + delivery rules against stored configuration.
  */
 import { prisma } from "@/lib/db";
-import { applyDiscount } from "./money";
+import { applyDiscount, formatINR } from "./money";
 import type { DeliveryQuote, TotalsQuote } from "./types";
 
 const PINCODE_RE = /^[1-9][0-9]{5}$/;
@@ -64,7 +64,7 @@ export async function validateDiscount(
       ok: false,
       code: normalized,
       discountPaise: 0,
-      reason: `Minimum order for this code is ₹${Math.round(discount.minOrderPaise / 100).toLocaleString("en-IN")}.`,
+      reason: `Minimum order for this code is ${formatINR(discount.minOrderPaise)}.`,
     };
   }
   const discountPaise = applyDiscount(

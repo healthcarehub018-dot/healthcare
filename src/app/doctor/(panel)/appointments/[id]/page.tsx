@@ -1,4 +1,5 @@
 import React from "react";
+import { formatDateTime } from "@/lib/format";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -196,7 +197,7 @@ export default async function DoctorAppointmentDetailPage({
                     <p className="text-sm text-[#242824] whitespace-pre-wrap">{note.content}</p>
                     <p className="text-[10px] text-[#6A716B] mt-2">
                       {note.doctor?.name || note.authorName} ·{" "}
-                      {new Date(note.createdAt).toLocaleString()}
+                      {formatDateTime(note.createdAt)}
                     </p>
                   </li>
                 ))}
@@ -249,7 +250,7 @@ export default async function DoctorAppointmentDetailPage({
                     <p className="text-xs font-semibold text-[#242824]">{entry.summary}</p>
                     <p className="text-[10px] text-[#6A716B] mt-0.5">
                       {entry.adminName || "System"} ·{" "}
-                      {new Date(entry.createdAt).toLocaleString()}
+                      {formatDateTime(entry.createdAt)}
                     </p>
                   </li>
                 ))}

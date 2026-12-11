@@ -1,4 +1,5 @@
 import React from "react";
+import { formatDateTime } from "@/lib/format";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -62,7 +63,7 @@ export default async function AccountPrescriptionsPage() {
                   </Badge>
                 </div>
                 <p className="text-xs text-[#6A716B]">
-                  Uploaded {new Date(rx.createdAt).toLocaleString()}
+                  Uploaded {formatDateTime(rx.createdAt)}
                 </p>
                 {rx.reviewNotes && (
                   <p className="text-xs text-[#242824] mt-1">Note: {rx.reviewNotes}</p>

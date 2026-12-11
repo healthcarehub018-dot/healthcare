@@ -1,4 +1,5 @@
 import React from "react";
+import { formatDate } from "@/lib/format";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { getCurrentAdmin } from "@/lib/auth";
@@ -98,7 +99,7 @@ export default async function AdminUsersPage() {
                     </span>
                   </td>
                   <td className="py-4 px-6 text-right text-[#6A716B]">
-                    {new Date(u.createdAt).toLocaleDateString()}
+                    {formatDate(u.createdAt)}
                   </td>
                   <td className="py-4 px-6 text-right">
                     {u.id === currentAdmin.id ? (

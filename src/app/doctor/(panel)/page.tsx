@@ -1,4 +1,5 @@
 import React from "react";
+import { formatDateTime } from "@/lib/format";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentDoctor } from "@/lib/doctor/auth";
@@ -221,7 +222,7 @@ export default async function DoctorOverviewPage() {
                     </p>
                   </div>
                   <span className="text-[10px] text-[#6A716B] whitespace-nowrap">
-                    {new Date(entry.createdAt).toLocaleString()}
+                    {formatDateTime(entry.createdAt)}
                   </span>
                 </li>
               ))}

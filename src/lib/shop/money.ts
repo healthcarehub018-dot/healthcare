@@ -30,11 +30,6 @@ export function formatINR(paise: number): string {
   return inrFormatterPaise.format(rounded / PAISE_PER_RUPEE);
 }
 
-/** Format paise keeping paise digits when they are non-zero. */
-export function formatINRFlexible(paise: number): string {
-  return formatINR(paise);
-}
-
 /** Rupees (number) -> paise (integer). Rounds half-up to the nearest paisa. */
 export function rupeesToPaise(rupees: number): number {
   if (!Number.isFinite(rupees)) return 0;

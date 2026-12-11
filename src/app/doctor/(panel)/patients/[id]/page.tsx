@@ -1,4 +1,5 @@
 import React from "react";
+import { formatDateTime } from "@/lib/format";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentDoctor } from "@/lib/doctor/auth";
@@ -149,7 +150,7 @@ export default async function DoctorPatientDetailPage({
                     <p className="text-sm text-[#242824] whitespace-pre-wrap">{note.content}</p>
                     <p className="text-[10px] text-[#6A716B] mt-2">
                       {note.doctor?.name || note.authorName} ·{" "}
-                      {new Date(note.createdAt).toLocaleString()}
+                      {formatDateTime(note.createdAt)}
                       {note.appointmentId ? " · linked to appointment" : ""}
                     </p>
                   </li>

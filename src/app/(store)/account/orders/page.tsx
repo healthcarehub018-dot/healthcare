@@ -1,4 +1,5 @@
 import React from "react";
+import { formatDate } from "@/lib/format";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentCustomer } from "@/lib/shop/customers";
@@ -60,7 +61,7 @@ export default async function AccountOrdersPage() {
                     <Badge tone="sand">{order.paymentStatus}</Badge>
                   </div>
                   <p className="text-xs text-[#6A716B]">
-                    Placed on {new Date(order.createdAt).toLocaleDateString()} · {order.itemCount}{" "}
+                    Placed on {formatDate(order.createdAt)} · {order.itemCount}{" "}
                     item(s)
                   </p>
                 </div>

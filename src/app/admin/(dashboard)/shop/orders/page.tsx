@@ -1,4 +1,5 @@
 import React from "react";
+import { formatDate } from "@/lib/format";
 import Link from "next/link";
 import { Search, Filter } from "lucide-react";
 import { adminListOrders } from "@/lib/shop/orders";
@@ -123,11 +124,7 @@ export default async function AdminOrdersPage({
                     <td className="px-5 py-4">
                       <p className="font-bold text-[#242824]">{order.orderNumber}</p>
                       <p className="text-xs text-[#6A716B]">
-                        {new Date(order.createdAt).toLocaleDateString("en-IN", {
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
-                        })}
+                        {formatDate(order.createdAt)}
                       </p>
                     </td>
                     <td className="px-5 py-4">

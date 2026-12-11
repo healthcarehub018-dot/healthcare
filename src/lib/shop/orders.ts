@@ -12,7 +12,12 @@
 import { prisma } from "@/lib/db";
 import type { Prisma } from "@prisma/client";
 import { notify, ShopEvents } from "./notifications";
-import type { OrderDetail, OrderSummary, StatusMeta } from "./types";
+import type { OrderDetail, OrderSummary } from "./types";
+import { ORDER_STATUS_META } from "./statuses";
+
+// Single source of truth for order labels/tones lives in ./statuses; kept
+// re-exported here so existing imports from this module keep working.
+export { ORDER_STATUS_META };
 
 export class OrderError extends Error {
   status: number;
@@ -59,25 +64,6 @@ export const FULFILLED_STATUSES = [
   "out_for_delivery",
   "delivered",
 ];
-
-export const ORDER_STATUS_META: Record<string, StatusMeta> = {
-  pending: { label: "Pending", tone: "muted" },
-  pending_confirmation: { label: "Pending confirmation", tone: "pending" },
-  payment_pending: { label: "Awaiting payment", tone: "pending" },
-  payment_verification: { label: "Payment verification", tone: "progress" },
-  prescription_pending: { label: "Prescription review", tone: "progress" },
-  prescription_approved: { label: "Prescription approved", tone: "progress" },
-  prescription_rejected: { label: "Prescription rejected", tone: "danger" },
-  confirmed: { label: "Confirmed", tone: "success" },
-  preparing: { label: "Preparing", tone: "progress" },
-  packed: { label: "Packed", tone: "progress" },
-  shipped: { label: "Shipped", tone: "progress" },
-  out_for_delivery: { label: "Out for delivery", tone: "progress" },
-  delivered: { label: "Delivered", tone: "success" },
-  cancelled: { label: "Cancelled", tone: "danger" },
-  refund_pending: { label: "Refund pending", tone: "pending" },
-  refunded: { label: "Refunded", tone: "muted" },
-};
 
 export function canTransition(from: string, to: string): boolean {
   return (ORDER_TRANSITIONS[from] ?? []).includes(to);

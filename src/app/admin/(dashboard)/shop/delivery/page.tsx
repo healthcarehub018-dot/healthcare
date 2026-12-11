@@ -1,4 +1,5 @@
 import React from "react";
+import { formatDate } from "@/lib/format";
 import { Truck, Ticket} from "lucide-react";
 import { prisma } from "@/lib/db";
 import { Price, Badge, EmptyState } from "@/components/shop/ui";
@@ -262,11 +263,11 @@ export default async function AdminDeliveryPage() {
                     </td>
                     <td className="px-5 py-4 text-xs text-[#6A716B]">
                       {discount.startsAt
-                        ? new Date(discount.startsAt).toLocaleDateString("en-IN")
+                        ? formatDate(discount.startsAt)
                         : "anytime"}
                       {" – "}
                       {discount.endsAt
-                        ? new Date(discount.endsAt).toLocaleDateString("en-IN")
+                        ? formatDate(discount.endsAt)
                         : "no expiry"}
                     </td>
                     <td className="px-5 py-4">

@@ -1,4 +1,5 @@
 import React from "react";
+import { formatDateTime } from "@/lib/format";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentCustomer } from "@/lib/shop/customers";
@@ -24,7 +25,7 @@ export default async function AccountOrderDetailPage({
         <SectionHeading
           eyebrow="Order Details"
           title={`Order #${order.orderNumber}`}
-          description={`Placed on ${new Date(order.createdAt).toLocaleString()}`}
+          description={`Placed on ${formatDateTime(order.createdAt)}`}
         />
         <Link
           href="/account/orders"

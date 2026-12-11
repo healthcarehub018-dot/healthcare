@@ -1,4 +1,5 @@
 import React from "react";
+import { formatDateTime } from "@/lib/format";
 import Link from "next/link";
 import { FileText} from "lucide-react";
 import { adminListPrescriptions } from "@/lib/shop/prescriptions";
@@ -101,7 +102,7 @@ export default async function AdminPrescriptionsPage({
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-[#242824] truncate">{rx.filename}</p>
                   <p className="text-xs text-[#6A716B]">
-                    {new Date(rx.createdAt).toLocaleString("en-IN")} ·{" "}
+                    {formatDateTime(rx.createdAt)} ·{" "}
                     {Math.max(1, Math.round(rx.sizeBytes / 1024))} KB
                   </p>
                 </div>
