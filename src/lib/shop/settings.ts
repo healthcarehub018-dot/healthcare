@@ -30,8 +30,7 @@ export interface StoreSettings {
   whatsappNumber: string;
 }
 
-/** Default store settings; exported so tests can build full fixtures. */
-export const DEFAULTS: StoreSettings = {
+const DEFAULTS: StoreSettings = {
   enabled: true,
   rxEnabled: true,
   currency: "INR",
