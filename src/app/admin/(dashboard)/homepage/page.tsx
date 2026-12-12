@@ -1,6 +1,7 @@
 import React from "react";
 import { prisma } from "@/lib/db";
 import { updateContentSection } from "@/actions/cms";
+import { CmsForm, SaveButton } from "@/components/admin/CmsForm";
 import { Save, Eye } from "lucide-react";
 
 export const revalidate = 0;
@@ -53,7 +54,11 @@ export default async function AdminHomepageEditorPage() {
               </div>
             </div>
 
-            <form action={updateContentSection} className="space-y-5">
+            <CmsForm
+              action={updateContentSection}
+              className="space-y-5"
+              successMessage="Section saved — changes are live"
+            >
               <input type="hidden" name="pageKey" value="home" />
               <input type="hidden" name="sectionKey" value={sec.sectionKey} />
 
@@ -148,15 +153,14 @@ export default async function AdminHomepageEditorPage() {
                   <span>Section is visible on public website</span>
                 </label>
 
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#104D38] hover:bg-[#175840] text-white text-xs font-bold transition-all shadow-sm flex items-center gap-2"
+                <SaveButton
+                  className="px-5 py-2.5 rounded-xl bg-[#104D38] hover:bg-[#175840] text-white text-xs font-bold transition-all shadow-sm"
+                  icon={<Save className="w-3.5 h-3.5" />}
                 >
-                  <Save className="w-3.5 h-3.5" />
-                  <span>Save Changes</span>
-                </button>
+                  Save Changes
+                </SaveButton>
               </div>
-            </form>
+            </CmsForm>
           </div>
         ))}
       </div>

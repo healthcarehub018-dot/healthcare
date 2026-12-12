@@ -1,6 +1,7 @@
 import React from "react";
 import { prisma } from "@/lib/db";
 import { saveLegalPage } from "@/actions/cms";
+import { CmsForm, SaveButton } from "@/components/admin/CmsForm";
 import { Save, ExternalLink } from "lucide-react";
 import Link from "next/link";
 
@@ -62,7 +63,7 @@ export default async function AdminLegalPage({
 
       {currentPage && (
         <div className="bg-white rounded-2xl p-6 sm:p-8 border border-black/5 shadow-sm space-y-6">
-          <form action={saveLegalPage} className="space-y-5">
+          <CmsForm action={saveLegalPage} className="space-y-5" successMessage="Policy content saved">
             <input type="hidden" name="slug" value={currentPage.slug} />
 
             <div>
@@ -90,15 +91,14 @@ export default async function AdminLegalPage({
             </div>
 
             <div className="pt-2 flex justify-end">
-              <button
-                type="submit"
-                className="px-6 py-2.5 rounded-xl bg-[#104D38] hover:bg-[#175840] text-white text-xs font-bold transition-all shadow-sm flex items-center gap-2"
+              <SaveButton
+                className="px-6 py-2.5 rounded-xl bg-[#104D38] hover:bg-[#175840] text-white text-xs font-bold transition-all shadow-sm"
+                icon={<Save className="w-3.5 h-3.5" />}
               >
-                <Save className="w-3.5 h-3.5" />
-                <span>Save Policy Content</span>
-              </button>
+                Save Policy Content
+              </SaveButton>
             </div>
-          </form>
+          </CmsForm>
         </div>
       )}
     </div>

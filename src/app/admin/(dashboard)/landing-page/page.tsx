@@ -1,5 +1,6 @@
 import React from "react";
 import { updateContentSection } from "@/actions/cms";
+import { CmsForm, SaveButton } from "@/components/admin/CmsForm";
 import { Save, Eye } from "lucide-react";
 
 export const revalidate = 0;
@@ -36,7 +37,11 @@ export default async function AdminLandingPageEditor() {
           The high-converting light-background hero section tailored to metabolic care.
         </p>
 
-        <form action={updateContentSection} className="space-y-5">
+        <CmsForm
+          action={updateContentSection}
+          className="space-y-5"
+          successMessage="Landing page hero saved"
+        >
           <input type="hidden" name="pageKey" value="weight-loss" />
           <input type="hidden" name="sectionKey" value="hero" />
 
@@ -103,15 +108,14 @@ export default async function AdminLandingPageEditor() {
           </div>
 
           <div className="pt-2 flex justify-end">
-            <button
-              type="submit"
-              className="px-6 py-2.5 rounded-xl bg-[#104D38] hover:bg-[#175840] text-white text-xs font-bold transition-all shadow-sm flex items-center gap-2"
+            <SaveButton
+              className="px-6 py-2.5 rounded-xl bg-[#104D38] hover:bg-[#175840] text-white text-xs font-bold transition-all shadow-sm"
+              icon={<Save className="w-3.5 h-3.5" />}
             >
-              <Save className="w-3.5 h-3.5" />
-              <span>Update Landing Page Hero</span>
-            </button>
+              Update Landing Page Hero
+            </SaveButton>
           </div>
-        </form>
+        </CmsForm>
       </div>
     </div>
   );

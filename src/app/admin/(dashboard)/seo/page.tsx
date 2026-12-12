@@ -1,6 +1,7 @@
 import React from "react";
 import { prisma } from "@/lib/db";
 import { saveSettings } from "@/actions/cms";
+import { CmsForm, SaveButton } from "@/components/admin/CmsForm";
 import { Save} from "lucide-react";
 
 export const revalidate = 0;
@@ -29,7 +30,7 @@ export default async function AdminSeoPage() {
       </div>
 
       <div className="bg-white rounded-2xl p-6 sm:p-8 border border-black/5 shadow-sm space-y-6">
-        <form action={saveSettings} className="space-y-6">
+        <CmsForm action={saveSettings} className="space-y-6" successMessage="SEO settings saved">
           <div className="space-y-4">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-[#242824] mb-1.5">
@@ -85,15 +86,14 @@ export default async function AdminSeoPage() {
           </div>
 
           <div className="pt-4 border-t border-black/5 flex justify-end">
-            <button
-              type="submit"
-              className="px-6 py-2.5 rounded-xl bg-[#104D38] hover:bg-[#175840] text-white text-xs font-bold transition-all shadow-sm flex items-center gap-2"
+            <SaveButton
+              className="px-6 py-2.5 rounded-xl bg-[#104D38] hover:bg-[#175840] text-white text-xs font-bold transition-all shadow-sm"
+              icon={<Save className="w-3.5 h-3.5" />}
             >
-              <Save className="w-3.5 h-3.5" />
-              <span>Update SEO Settings</span>
-            </button>
+              Update SEO Settings
+            </SaveButton>
           </div>
-        </form>
+        </CmsForm>
       </div>
     </div>
   );

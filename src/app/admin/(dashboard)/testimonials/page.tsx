@@ -1,6 +1,7 @@
 import React from "react";
 import { prisma } from "@/lib/db";
 import { saveTestimonial, deleteTestimonial } from "@/actions/cms";
+import { CmsForm, SaveButton } from "@/components/admin/CmsForm";
 import { Star, ShieldCheck, Plus, Trash2} from "lucide-react";
 
 export const revalidate = 0;
@@ -114,7 +115,7 @@ export default async function AdminTestimonialsPage() {
           </div>
         </div>
 
-        <form action={saveTestimonial} className="space-y-5">
+        <CmsForm action={saveTestimonial} className="space-y-5" successMessage="Review saved">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-[#242824] mb-1.5">
@@ -211,15 +212,14 @@ export default async function AdminTestimonialsPage() {
           </div>
 
           <div className="pt-2 flex justify-end">
-            <button
-              type="submit"
-              className="px-6 py-2.5 rounded-xl bg-[#104D38] hover:bg-[#175840] text-white text-xs font-bold transition-all shadow-sm flex items-center gap-2"
+            <SaveButton
+              className="px-6 py-2.5 rounded-xl bg-[#104D38] hover:bg-[#175840] text-white text-xs font-bold transition-all shadow-sm"
+              icon={<Plus className="w-4 h-4" />}
             >
-              <Plus className="w-4 h-4" />
-              <span>Publish Verified Review</span>
-            </button>
+              Publish Verified Review
+            </SaveButton>
           </div>
-        </form>
+        </CmsForm>
       </div>
     </div>
   );

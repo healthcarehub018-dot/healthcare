@@ -1,6 +1,7 @@
 import React from "react";
 import { prisma } from "@/lib/db";
 import { saveService, deleteService } from "@/actions/cms";
+import { CmsForm, SaveButton } from "@/components/admin/CmsForm";
 import { Plus, Trash2, ExternalLink } from "lucide-react";
 import Link from "next/link";
 
@@ -124,7 +125,7 @@ export default async function AdminServicesPage() {
           </div>
         </div>
 
-        <form action={saveService} className="space-y-5">
+        <CmsForm action={saveService} className="space-y-5" successMessage="Service saved">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-[#242824] mb-1.5">
@@ -218,15 +219,14 @@ export default async function AdminServicesPage() {
           </div>
 
           <div className="pt-2 flex justify-end">
-            <button
-              type="submit"
-              className="px-6 py-2.5 rounded-xl bg-[#104D38] hover:bg-[#175840] text-white text-xs font-bold transition-all shadow-sm flex items-center gap-2"
+            <SaveButton
+              className="px-6 py-2.5 rounded-xl bg-[#104D38] hover:bg-[#175840] text-white text-xs font-bold transition-all shadow-sm"
+              icon={<Plus className="w-4 h-4" />}
             >
-              <Plus className="w-4 h-4" />
-              <span>Create Service</span>
-            </button>
+              Create Service
+            </SaveButton>
           </div>
-        </form>
+        </CmsForm>
       </div>
     </div>
   );
