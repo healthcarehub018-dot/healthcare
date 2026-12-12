@@ -10,6 +10,7 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import { claimGuestCart } from "./cart";
+import { claimGuestOrders } from "./orders";
 import { notify, ShopEvents } from "./notifications";
 
 export const CUSTOMER_COOKIE = "suzzmed_customer_session";
@@ -85,6 +86,7 @@ export async function registerCustomer(input: {
   };
   setSessionCookie(signToken(session));
   await claimGuestCart(customer.id);
+  await claimGuestOrders(customer.id, email);
   await notify({
     channel: "EMAIL",
     event: ShopEvents.ACCOUNT_CREATED,
@@ -116,6 +118,7 @@ export async function loginCustomer(
   };
   setSessionCookie(signToken(session));
   await claimGuestCart(customer.id);
+  await claimGuestOrders(customer.id, customer.email);
   return session;
 }
 

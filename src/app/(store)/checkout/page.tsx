@@ -43,7 +43,6 @@ import {
   Copy,
   Check,
   Edit,
-  AlertCircle,
 } from "lucide-react";
 
 interface QuoteResult {
@@ -91,7 +90,6 @@ interface CreatedOrder {
 /** Address source options */
 enum AddressSource {
   Search = "search",
-  Location = "location",
   Manual = "manual",
 }
 
@@ -99,16 +97,6 @@ interface AddressSuggestion {
   label: string;
   value: string; // pincode or full address component
   area?: string;
-}
-
-/** Current location state */
-interface LocationState {
-  enabled: boolean;
-  loading: boolean;
-  error: string | null;
-  latitude: number | null;
-  longitude: number | null;
-  formattedAddress: string | null;
 }
 
 /* --------------------------------------------------------------------------- */
@@ -418,19 +406,6 @@ export default function CheckoutPage() {
       setSearchSuggestions([]);
     }
   };
-
-  /* ------------------------------------------------------------------------- */
-  /* --- Current Location (geolocation) ------------------------------------- */
-  /*------------------------------------------------------------------------- */
-
-  const [location] = useState<LocationState>({
-    enabled: false,
-    loading: false,
-    error: null,
-    latitude: null,
-    longitude: null,
-    formattedAddress: null,
-  });
 
   /* ------------------------------------------------------------------------- */
   /* --- Handle pincode search select ---------------------------------------- */
@@ -846,7 +821,8 @@ export default function CheckoutPage() {
       : step === 1
       ? true // validated on Continue so errors can take focus
       : step === 2
-      ? Boolean(quote?.serviceable)
+      ? Boolean(quote?.serviceable) &&
+        subtotalPaise >= (quote?.delivery?.minOrderPaise ?? 0)
       : step === 3
       ? !hasRx || Boolean(prescriptionId)
       : step === 4
@@ -859,6 +835,15 @@ export default function CheckoutPage() {
   else if (step === 2 && quoteError) stepHint = quoteError;
   else if (step === 2 && !quote?.serviceable && !quoteError)
     stepHint = "Enter a serviceable PIN code to continue.";
+  else if (
+    step === 2 &&
+    quote?.serviceable &&
+    quote.delivery?.minOrderPaise &&
+    subtotalPaise < quote.delivery.minOrderPaise
+  )
+    stepHint = `Minimum order value is ₹${Math.round(
+      quote.delivery.minOrderPaise / 100,
+    ).toLocaleString("en-IN")} — add more items to continue.`;
   else if (step === 3 && hasRx && !prescriptionId)
     stepHint = "Upload your prescription to continue.";
   else if (step === 5 && submitError) stepHint = submitError;
@@ -943,27 +928,7 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          {/* Option B: Use Current Location */}
-          <div
-            className={`p-4 rounded-2xl border ${addressSource === AddressSource.Location ? "border-[#104D38]" : "border-black/10"} transition-colors ${addressSource === AddressSource.Location ? "bg-[#E9F1E8]" : "bg-[#F8F9F6]"}`}
-            onClick={() => setAddressSource(AddressSource.Location)}
-            role="button"
-            tabIndex={0}
-            aria-label="Use current location"
-          >
-            <div className="flex items-center gap-3">
-              <Truck className="w-5 h-5 text-[#104D38]" />
-              <div>
-                <p className="font-semibold text-[#242824]">Use current location</p>
-                <p className="text-xs text-[#6A716B]">
-                  Let us detect your location
-                </p>
-              </div>
-              <MapPin className="w-4 h-4 text-[#6A716B]" />
-            </div>
-          </div>
-
-          {/* Option C: Manual Entry */}
+          {/* Option B: Manual Entry */}
           <div
             className={`p-4 rounded-2xl border ${addressSource === AddressSource.Manual ? "border-[#104D38]" : "border-black/10"} transition-colors ${addressSource === AddressSource.Manual ? "bg-[#E9F1E8]" : "bg-[#F8F9F6]"}`}
             onClick={() => setAddressSource(AddressSource.Manual)}
@@ -1059,40 +1024,10 @@ export default function CheckoutPage() {
           </div>
         )}
 
-        {/* Location detection UI */}
-        {addressSource === AddressSource.Location && location.loading && (
-          <div className="mt-4 rounded-2xl bg-[#E9F1E8] text-sm text-[#104D38] p-3">
-            <div className="flex items-center gap-2">
-              <svg
-                className="w-4 h-4 animate-spin"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  fill="none"
-                  strokeWidth="4"
-                />
-              </svg>
-              <span>Detecting your location…</span>
-            </div>
-          </div>
-        )}
-
-        {addressSource === AddressSource.Location && location.error && (
-          <div className="mt-4 rounded-2xl bg-red-50 border border-red-200 text-sm text-red-800 p-3">
-            <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4" />
-              <span>{location.error}</span>
-            </div>
-            <p className="text-xs mt-1">
-              You can still enter your address manually or search for a PIN code.
-            </p>
-          </div>
-        )}
+        {/* Location detection UI removed: geolocation was never wired up
+            (read-only state, no navigator.geolocation call) — selecting it
+            hid the manual form and rendered nothing. Reintroduce together
+            with a real reverse-geocoding source if wanted. */}
 
         {/* Manual address form */}
         {addressSource === AddressSource.Manual && (
@@ -1308,13 +1243,24 @@ export default function CheckoutPage() {
               </div>
             )}
 
-            {/* Continue button */}
+            {/* Primary action — mirrors the bottom bar. This used to be a
+                type="submit" button with no enclosing <form> and no onClick,
+                so it never did anything while reading "Place order" on the
+                address step (and an identical "Continue" at step 1). */}
             <ShopButton
-              type="submit"
-              disabled={submitting}
+              type="button"
+              onClick={() => {
+                if (step === STEPS.length - 1) void handlePlaceOrder();
+                else handleContinue();
+              }}
+              disabled={
+                step === STEPS.length - 1
+                  ? submitting || (quote ? !quote.serviceable : true)
+                  : !canGoNext
+              }
               className="w-full py-3.5 rounded-full bg-[#104D38] hover:bg-[#175840] text-white text-sm font-bold transition-all shadow-md hover:shadow-lg"
             >
-              {step === 1 ? "Continue" : "Place order"}
+              {step === STEPS.length - 1 ? "Place order" : "Continue"}
             </ShopButton>
           </div>
         )}

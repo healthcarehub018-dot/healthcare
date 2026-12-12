@@ -12,6 +12,7 @@ import { z } from "zod";
 import { getDeliveryQuote, computeTotals, validateDiscount, type DiscountResult } from "@/lib/shop/pricing";
 import { getCartView, getOrCreateCart } from "@/lib/shop/cart";
 import { getCurrentCustomer } from "@/lib/shop/customers";
+import { getStoreSettings } from "@/lib/shop/settings";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -75,7 +76,20 @@ export async function POST(request: NextRequest) {
       discount: discountResult,
     });
 
-    return NextResponse.json({ serviceable: true, delivery, totals, discount });
+    // Effective minimum = max(zone, global setting); the checkout API uses
+    // the same rule, so the client gate can't disagree with the server.
+    const settings = await getStoreSettings();
+    const effectiveDelivery = {
+      ...delivery,
+      minOrderPaise: Math.max(delivery.minOrderPaise, settings.minOrderPaise),
+    };
+
+    return NextResponse.json({
+      serviceable: true,
+      delivery: effectiveDelivery,
+      totals,
+      discount,
+    });
   } catch (error) {
     console.error("quote error:", error);
     return NextResponse.json({ error: "Could not calculate delivery." }, { status: 500 });

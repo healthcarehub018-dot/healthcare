@@ -182,6 +182,27 @@ export async function transitionOrder(
   return { from: order.status, to };
 }
 
+/**
+ * Attach guest orders (placed before the account existed) to this customer.
+ * Same idea as claimGuestCart: checkout stores the contact email, so orders
+ * with a null customerId and a matching email become visible in the account
+ * order history the moment the guest registers or signs in.
+ */
+export async function claimGuestOrders(
+  customerId: string,
+  email: string
+): Promise<void> {
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) return;
+  await prisma.order.updateMany({
+    where: {
+      customerId: null,
+      contactEmail: { equals: normalized, mode: "insensitive" },
+    },
+    data: { customerId },
+  });
+}
+
 /** Order summary list for a signed-in customer (ownership enforced). */
 export async function listCustomerOrders(customerId: string): Promise<OrderSummary[]> {
   const orders = await prisma.order.findMany({
