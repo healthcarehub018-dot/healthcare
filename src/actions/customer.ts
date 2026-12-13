@@ -22,6 +22,8 @@ import {
 export interface CustomerActionResult {
   success: boolean;
   error?: string;
+  /** Honest, non-error information (e.g. whether the email actually sent). */
+  info?: string;
 }
 
 function firstIssue(error: {
@@ -69,7 +71,14 @@ export async function registerAction(
   if (!parsed.success) return { success: false, error: firstIssue(parsed.error) };
 
   try {
-    await registerCustomer(parsed.data);
+    const result = await registerCustomer(parsed.data);
+    revalidatePath("/", "layout");
+    return {
+      success: true,
+      info: result.verificationEmailSent
+        ? `We sent a verification link to ${parsed.data.email}.`
+        : "Your account was created, but the verification email could not be sent because email delivery is not configured yet. Once SMTP is set up, use “Resend verification email”, or contact support to verify your address.",
+    };
   } catch (error) {
     if (error instanceof CustomerAuthError) {
       return { success: false, error: error.message };
@@ -77,9 +86,6 @@ export async function registerAction(
     console.error("register error:", error);
     return { success: false, error: "Could not create your account. Please try again." };
   }
-
-  revalidatePath("/", "layout");
-  return { success: true };
 }
 
 export async function loginAction(formData: FormData): Promise<CustomerActionResult> {
@@ -93,7 +99,14 @@ export async function loginAction(formData: FormData): Promise<CustomerActionRes
   if (!parsed.success) return { success: false, error: firstIssue(parsed.error) };
 
   try {
-    await loginCustomer(parsed.data.email, parsed.data.password);
+    const session = await loginCustomer(parsed.data.email, parsed.data.password);
+    revalidatePath("/", "layout");
+    return {
+      success: true,
+      info: session.emailVerified
+        ? undefined
+        : "Your email address is not verified yet. You can resend the verification email from your account.",
+    };
   } catch (error) {
     if (error instanceof CustomerAuthError) {
       return { success: false, error: error.message };
@@ -101,9 +114,6 @@ export async function loginAction(formData: FormData): Promise<CustomerActionRes
     console.error("login error:", error);
     return { success: false, error: "Could not sign you in. Please try again." };
   }
-
-  revalidatePath("/", "layout");
-  return { success: true };
 }
 
 export async function logoutAction(): Promise<void> {
@@ -211,6 +221,6 @@ export async function submitSupportRequest(
     console.error("support request error:", error);
     return { success: false, error: "Could not submit your request." };
   }
-  revalidatePath("/account/support");
+  revalidatePath("/my-account/requests");
   return { success: true };
 }

@@ -188,19 +188,245 @@ export async function transitionOrder(
  * with a null customerId and a matching email become visible in the account
  * order history the moment the guest registers or signs in.
  */
+// --- Historical guest-order linking ----------------------------------------
+//
+// Policy (see the auth overhaul notes):
+//   * Only runs AFTER the customer's email is verified (or proven via Google).
+//   * A guest order is auto-linked only when it is a CLEAR match: same name
+//     (case/space-insensitive) or same phone. Conflicting name AND phone is
+//     treated as AMBIGUOUS and is never auto-linked — it is surfaced in the
+//     customer dashboard for an explicit one-click claim instead.
+//   * Every actual link (auto or manual) is written to the AuditLog with the
+//     exact order ids, so the operation is auditable and reversible
+//     (UPDATE "Order" SET "customerId" = NULL WHERE id IN (...)).
+
+function normalizeName(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function normalizePhone(value: string): string {
+  const digits = value.replace(/\D/g, "");
+  // Tolerate country/trunk prefixes (+91, 0…) — the site only serves
+  // 10-digit Indian mobile numbers.
+  return digits.length > 10 ? digits.slice(-10) : digits;
+}
+
+/** Pure classifier — unit tested in tests/auth/claim-linking.test.ts. */
+export function classifyGuestOrder(
+  order: { contactName: string; contactPhone: string },
+  customer: { name: string; phone: string | null }
+): "clear" | "ambiguous" {
+  if (normalizeName(order.contactName) === normalizeName(customer.name)) {
+    return "clear";
+  }
+  if (order.contactPhone && customer.phone) {
+    const orderPhone = normalizePhone(order.contactPhone);
+    const customerPhone = normalizePhone(customer.phone);
+    if (orderPhone && orderPhone === customerPhone) return "clear";
+  }
+  return "ambiguous";
+}
+
+export interface ClaimGuestOrdersResult {
+  linked: string[];
+  flagged: string[];
+}
+
+async function auditGuestOrderLink(input: {
+  customerId: string;
+  customerName: string;
+  linked: string[];
+  flagged: string[];
+  trigger: "auto" | "manual";
+}): Promise<void> {
+  try {
+    await prisma.auditLog.create({
+      data: {
+        adminUserId: null,
+        adminName: input.customerName,
+        entityType: "Customer",
+        entityId: input.customerId,
+        action: "LINK_GUEST_ORDERS",
+        summary: JSON.stringify({
+          trigger: input.trigger,
+          linked: input.linked,
+          flagged: input.flagged,
+          reversible:
+            'UPDATE "Order" SET "customerId" = NULL WHERE id IN (' +
+            input.linked.map((id) => `'${id}'`).join(", ") +
+            ");",
+        }),
+      },
+    });
+  } catch {
+    // Auditing must never break sign-in; the link itself already succeeded.
+  }
+}
+
+/**
+ * Link CLEAR-matching guest orders for a verified customer. Ambiguous matches
+ * are returned in `flagged` and left untouched (customerId stays null).
+ */
 export async function claimGuestOrders(
   customerId: string,
   email: string
-): Promise<void> {
+): Promise<ClaimGuestOrdersResult> {
+  const empty: ClaimGuestOrdersResult = { linked: [], flagged: [] };
   const normalized = email.trim().toLowerCase();
-  if (!normalized) return;
-  await prisma.order.updateMany({
+  if (!normalized) return empty;
+  const customer = await prisma.customer.findUnique({
+    where: { id: customerId },
+    select: { name: true, phone: true },
+  });
+  if (!customer) return empty;
+
+  const candidates = await prisma.order.findMany({
     where: {
       customerId: null,
       contactEmail: { equals: normalized, mode: "insensitive" },
     },
-    data: { customerId },
+    select: { id: true, contactName: true, contactPhone: true },
   });
+
+  const linked: string[] = [];
+  const flagged: string[] = [];
+  for (const order of candidates) {
+    if (classifyGuestOrder(order, customer) === "clear") linked.push(order.id);
+    else flagged.push(order.id);
+  }
+
+  if (linked.length > 0) {
+    await prisma.order.updateMany({
+      where: { id: { in: linked }, customerId: null },
+      data: { customerId },
+    });
+    await auditGuestOrderLink({
+      customerId,
+      customerName: customer.name,
+      linked,
+      flagged,
+      trigger: "auto",
+    });
+  }
+  return { linked, flagged };
+}
+
+/**
+ * Explicit claim of specific (ambiguous) orders from the dashboard.
+ * Re-validates ownership conditions server-side: the order must still be a
+ * guest order AND its contact email must match the signed-in customer.
+ */
+export async function claimSpecificOrders(
+  customerId: string,
+  orderIds: string[]
+): Promise<{ claimed: string[]; rejected: string[] }> {
+  const claimed: string[] = [];
+  const rejected: string[] = [];
+  if (orderIds.length === 0) return { claimed, rejected };
+
+  const customer = await prisma.customer.findUnique({
+    where: { id: customerId },
+    select: { email: true, name: true },
+  });
+  if (!customer) return { claimed, rejected };
+
+  const guestOrders = await prisma.order.findMany({
+    where: { id: { in: orderIds }, customerId: null },
+    select: { id: true, contactEmail: true },
+  });
+
+  const claimable: string[] = [];
+  for (const order of guestOrders) {
+    if (
+      order.contactEmail.trim().toLowerCase() === customer.email.trim().toLowerCase()
+    ) {
+      claimable.push(order.id);
+    }
+  }
+  const claimableSet = new Set(claimable);
+  for (const id of orderIds) {
+    if (!claimableSet.has(id)) rejected.push(id);
+  }
+
+  if (claimable.length > 0) {
+    await prisma.order.updateMany({
+      where: { id: { in: claimable }, customerId: null },
+      data: { customerId },
+    });
+    // Re-read: an order that gained a different customer in the meantime was
+    // not claimed by us and must not be reported as claimed.
+    const linkedNow = new Set(
+      (
+        await prisma.order.findMany({
+          where: { id: { in: claimable }, customerId },
+          select: { id: true },
+        })
+      ).map((row) => row.id)
+    );
+    for (const id of claimable) {
+      if (linkedNow.has(id)) claimed.push(id);
+      else rejected.push(id);
+    }
+    if (claimed.length > 0) {
+      await auditGuestOrderLink({
+        customerId,
+        customerName: customer.name,
+        linked: claimed,
+        flagged: [],
+        trigger: "manual",
+      });
+    }
+  }
+  return { claimed, rejected };
+}
+
+/**
+ * Guest orders that match this customer's email but were NOT auto-linked
+ * (ambiguous name/phone) — shown in the dashboard for explicit claiming.
+ */
+export async function findPossibleGuestOrders(customerId: string): Promise<
+  Array<{
+    id: string;
+    orderNumber: string;
+    contactName: string;
+    totalPaise: number;
+    createdAt: string;
+  }>
+> {
+  const customer = await prisma.customer.findUnique({
+    where: { id: customerId },
+    select: { name: true, phone: true, email: true },
+  });
+  if (!customer) return [];
+  const normalized = customer.email.trim().toLowerCase();
+  if (!normalized) return [];
+
+  const candidates = await prisma.order.findMany({
+    where: {
+      customerId: null,
+      contactEmail: { equals: normalized, mode: "insensitive" },
+    },
+    select: {
+      id: true,
+      orderNumber: true,
+      contactName: true,
+      contactPhone: true,
+      totalPaise: true,
+      createdAt: true,
+    },
+    orderBy: { createdAt: "desc" },
+    take: 20,
+  });
+
+  return candidates
+    .filter((order) => classifyGuestOrder(order, customer) === "ambiguous")
+    .map((order) => ({
+      id: order.id,
+      orderNumber: order.orderNumber,
+      contactName: order.contactName,
+      totalPaise: order.totalPaise,
+      createdAt: order.createdAt.toISOString(),
+    }));
 }
 
 /** Order summary list for a signed-in customer (ownership enforced). */

@@ -28,6 +28,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Guest checkout is disabled — uploads are part of checkout, so the API
+    // enforces the same signed-in requirement as /api/checkout server-side.
+    const customer = await getCurrentCustomer();
+    if (!customer) {
+      return NextResponse.json(
+        {
+          error: "Please sign in to upload a prescription.",
+          code: "auth_required",
+        },
+        { status: 401 }
+      );
+    }
+
     const formData = await request.formData().catch(() => null);
     if (!formData) {
       return NextResponse.json({ error: "Upload a prescription file." }, { status: 400 });
@@ -40,7 +53,6 @@ export async function POST(request: NextRequest) {
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
-    const customer = await getCurrentCustomer();
 
     const result = await uploadPrescription({
       file: {
@@ -49,7 +61,7 @@ export async function POST(request: NextRequest) {
         sizeBytes: buffer.length,
         dataBase64: buffer.toString("base64"),
       },
-      customerId: customer?.id ?? null,
+      customerId: customer.id,
       orderId: typeof orderIdRaw === "string" && orderIdRaw ? orderIdRaw : null,
     });
 

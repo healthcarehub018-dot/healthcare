@@ -358,12 +358,21 @@ model VerifiedMetric {
 // ===========================================================================
 
 model Customer {
-  id              String            @id @default(cuid())
-  name            String
+  id String @id @default(cuid())
+  name String
   email           String            @unique
   phone           String?
-  passwordHash    String
+  // Nullable: accounts created through Google sign-in have no password.
+  passwordHash String?
+  // Null = email address not yet verified. Checkout requires a verified email.
+  emailVerified   DateTime?
+  // "local" (email + password) or "google" (created via Google OAuth).
+  provider        String            @default("local")
+  // Google subject (sub) id when a Google account is linked to this customer.
+  providerAccountId String?
   active          Boolean           @default(true)
+  sessions        CustomerSession[]
+  authTokens      AuthToken[]
   addresses       DeliveryAddress[]
   orders          Order[]
   prescriptions   Prescription[]
@@ -373,6 +382,41 @@ model Customer {
   updatedAt       DateTime          @updatedAt
 
   @@index([email, active])
+  @@index([provider, providerAccountId])
+}
+
+// Server-side customer session records — the JWT cookie carries the session id
+// (sid claim) and every request re-checks this row, so a session can be
+// revoked before its cookie expires (logout, logout-everywhere, password reset).
+model CustomerSession {
+  id         String    @id @default(cuid())
+  customerId String
+  customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+
+  @@index([customerId])
+  @@index([expiresAt])
+}
+
+// Single-use, expiring, hashed tokens for email verification and password
+// reset. Only the SHA-256 hash of the token is stored; the raw token exists
+// only in the emailed link. consumedAt makes each token single-use.
+model AuthToken {
+  id         String    @id @default(cuid())
+  customerId String
+  customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  // EMAIL_VERIFICATION | PASSWORD_RESET
+  type       String
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([customerId, type])
+  @@index([expiresAt])
 }
 
 // --- Meals ------------------------------------------------------------------

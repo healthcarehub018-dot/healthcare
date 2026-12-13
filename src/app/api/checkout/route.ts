@@ -29,6 +29,29 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Guest checkout is disabled: a signed-in customer with a VERIFIED email
+    // is required. The checkout layout renders the matching walls (UX), and
+    // this check is the authoritative server-side enforcement.
+    const customer = await getCurrentCustomer();
+    if (!customer) {
+      return NextResponse.json(
+        {
+          error: "Please sign in to place your order.",
+          code: "auth_required",
+        },
+        { status: 401 }
+      );
+    }
+    if (!customer.emailVerified) {
+      return NextResponse.json(
+        {
+          error: "Verify your email address to complete checkout.",
+          code: "email_unverified",
+        },
+        { status: 403 }
+      );
+    }
+
     const body = await request.json().catch(() => null);
     const parsed = checkoutSchema.safeParse(body);
     if (!parsed.success) {
@@ -39,8 +62,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const customer = await getCurrentCustomer();
-    const order = await createOrderFromCart(parsed.data, customer?.id ?? null);
+    const order = await createOrderFromCart(parsed.data, customer.id);
     // Stock changed — refresh the ISR-cached catalog pages (60 s TTL is
     // only a backstop; this makes product pages accurate immediately).
     revalidatePublicContent();

@@ -18,6 +18,7 @@
  */
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/components/shop/CartProvider";
 import { Badge, EmptyState, Price, SectionHeading, ShopButton } from "@/components/shop/ui";
 import {
@@ -167,6 +168,7 @@ function clearStoredOrder(): void {
 /* --------------------------------------------------------------------------- */
 
 export default function CheckoutPage() {
+  const router = useRouter();
   const { cart, loading, refresh } = useCart();
 
   const [step, setStep] = useState(0);
@@ -501,6 +503,11 @@ export default function CheckoutPage() {
       const data = await res.json();
       if (!res.ok) {
         setSubmitError(data.error || "Could not place order.");
+        // Session lost or email unverified — let the server-rendered gate
+        // (checkout/layout.tsx) take over the screen.
+        if (data.code === "auth_required" || data.code === "email_unverified") {
+          router.refresh();
+        }
       } else {
         const created = data.order as CreatedOrder;
         // Survive refresh/network loss without ever duplicating the order.
