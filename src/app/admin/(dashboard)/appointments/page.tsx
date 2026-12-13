@@ -32,22 +32,27 @@ function statusTone(status: string): string {
 export default async function AdminAppointmentsPage({
   searchParams,
 }: {
-  searchParams?: { q?: string; status?: string; page?: string };
+  searchParams?: { q?: string; status?: string; page?: string; date?: string; doctor?: string };
 }) {
   const q = searchParams?.q?.trim() ?? "";
   const status = searchParams?.status ?? "";
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(searchParams?.date ?? "") ? searchParams!.date! : "";
+  const doctor = searchParams?.doctor?.trim() ?? "";
   const page = Math.max(1, Number(searchParams?.page) || 1);
 
   const where = {
     ...(status && (APPOINTMENT_STATUSES as readonly string[]).includes(status)
       ? { status }
       : {}),
+    ...(date ? { preferredDate: date } : {}),
+    ...(doctor ? { doctorId: doctor } : {}),
     ...(q
       ? {
           OR: [
             { name: { contains: q, mode: "insensitive" as const } },
             { email: { contains: q, mode: "insensitive" as const } },
             { phone: { contains: q } },
+            { reference: { contains: q, mode: "insensitive" as const } },
           ],
         }
       : {}),
@@ -57,7 +62,7 @@ export default async function AdminAppointmentsPage({
     prisma.appointment.count({ where }),
     prisma.appointment.findMany({
       where,
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ startAt: "desc" }, { createdAt: "desc" }],
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
       include: { doctor: { select: { id: true, name: true } } },
@@ -77,6 +82,8 @@ export default async function AdminAppointmentsPage({
   const queryBase = new URLSearchParams();
   if (q) queryBase.set("q", q);
   if (status) queryBase.set("status", status);
+  if (date) queryBase.set("date", date);
+  if (doctor) queryBase.set("doctor", doctor);
 
   return (
     <div className="space-y-8">
@@ -102,7 +109,7 @@ export default async function AdminAppointmentsPage({
             type="search"
             name="q"
             defaultValue={q}
-            placeholder="Search patient name, email or phone"
+            placeholder="Search name, email, phone or reference (APT-…)"
             className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#104D38]"
           />
         </div>
@@ -118,12 +125,37 @@ export default async function AdminAppointmentsPage({
             </option>
           ))}
         </select>
+        <input
+          type="date"
+          name="date"
+          defaultValue={date}
+          title="Filter by date"
+          className="px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-[#242824] focus:outline-none focus:ring-2 focus:ring-[#104D38]"
+        />
+        <select
+          name="doctor"
+          defaultValue={doctor}
+          className="px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-[#242824] focus:outline-none focus:ring-2 focus:ring-[#104D38]"
+        >
+          <option value="">All doctors</option>
+          {doctors.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.name}
+            </option>
+          ))}
+        </select>
         <button
           type="submit"
           className="px-5 py-2.5 rounded-xl bg-[#104D38] text-white text-xs font-bold hover:bg-[#175840]"
         >
           Filter
         </button>
+        <Link
+          href="/admin/appointments/calendar"
+          className="px-5 py-2.5 rounded-xl border border-black/10 text-xs font-bold text-[#242824] hover:bg-gray-50 text-center"
+        >
+          Calendar
+        </Link>
       </form>
 
       <div className="bg-white rounded-2xl border border-black/5 shadow-sm overflow-hidden">
@@ -152,7 +184,15 @@ export default async function AdminAppointmentsPage({
               {appointments.map((apt) => (
                 <tr key={apt.id} className="hover:bg-gray-50/80 transition-colors align-top">
                   <td className="py-4 px-4 font-semibold">
-                    <div>{apt.name}</div>
+                    <Link
+                      href={`/admin/appointments/${apt.id}`}
+                      className="text-[#104D38] hover:underline font-bold"
+                    >
+                      {apt.name}
+                    </Link>
+                    {apt.reference && (
+                      <div className="text-[10px] font-mono text-[#6A716B]">{apt.reference}</div>
+                    )}
                     <div className="text-[10px] text-[#6A716B]">
                       {apt.email} • {apt.phone}
                     </div>

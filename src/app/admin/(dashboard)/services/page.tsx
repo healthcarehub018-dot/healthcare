@@ -1,8 +1,8 @@
 import React from "react";
 import { prisma } from "@/lib/db";
-import { saveService, deleteService } from "@/actions/cms";
+import { saveService, deleteService, setServiceBookingConfigAction } from "@/actions/cms";
 import { CmsForm, SaveButton } from "@/components/admin/CmsForm";
-import { Plus, Trash2, ExternalLink } from "lucide-react";
+import { Plus, Trash2, ExternalLink, CalendarClock } from "lucide-react";
 import Link from "next/link";
 
 export const revalidate = 0;
@@ -43,6 +43,7 @@ export default async function AdminServicesPage() {
                 <th className="py-3 px-6">Slug</th>
                 <th className="py-3 px-6">Status</th>
                 <th className="py-3 px-6">Programs</th>
+                <th className="py-3 px-6">Booking (fee / duration)</th>
                 <th className="py-3 px-6 text-right">Actions</th>
               </tr>
             </thead>
@@ -78,6 +79,54 @@ export default async function AdminServicesPage() {
                   </td>
                   <td className="py-4 px-6 font-semibold text-[#104D38]">
                     {s.programs.length} active
+                  </td>
+                  <td className="py-4 px-6">
+                    <form
+                      action={setServiceBookingConfigAction}
+                      className="flex items-end gap-1.5"
+                      title="Empty = not shown to patients"
+                    >
+                      <input type="hidden" name="id" value={s.id} />
+                      <label className="block">
+                        <span className="block text-[9px] font-bold uppercase tracking-wider text-[#6A716B]">
+                          Fee (₹)
+                        </span>
+                        <input
+                          type="number"
+                          name="consultationFee"
+                          min={0}
+                          max={100000}
+                          defaultValue={
+                            s.consultationFeePaise !== null
+                              ? Math.round(s.consultationFeePaise / 100)
+                              : ""
+                          }
+                          placeholder="—"
+                          className="w-20 px-2 py-1 rounded-lg border border-gray-200 text-[11px]"
+                        />
+                      </label>
+                      <label className="block">
+                        <span className="block text-[9px] font-bold uppercase tracking-wider text-[#6A716B]">
+                          Min
+                        </span>
+                        <input
+                          type="number"
+                          name="durationMinutes"
+                          min={0}
+                          max={600}
+                          defaultValue={s.durationMinutes ?? ""}
+                          placeholder="—"
+                          className="w-16 px-2 py-1 rounded-lg border border-gray-200 text-[11px]"
+                        />
+                      </label>
+                      <button
+                        type="submit"
+                        className="px-2 py-1 rounded-lg bg-[#E9F1E8] text-[#104D38] font-bold text-[10px] hover:bg-[#d8e7d6]"
+                        title="Save booking config"
+                      >
+                        <CalendarClock className="w-3 h-3 inline" />
+                      </button>
+                    </form>
                   </td>
                   <td className="py-4 px-6 text-right">
                     <div className="inline-flex items-center gap-2">
@@ -177,6 +226,35 @@ export default async function AdminServicesPage() {
                 <option value="COMING_SOON">COMING_SOON</option>
                 <option value="DRAFT">DRAFT</option>
               </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#242824] mb-1.5">
+                Consultation Fee (₹, blank = not shown)
+              </label>
+              <input
+                type="number"
+                name="consultationFee"
+                min={0}
+                max={100000}
+                placeholder="e.g. 500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#104D38]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#242824] mb-1.5">
+                Duration (minutes, blank = not shown)
+              </label>
+              <input
+                type="number"
+                name="durationMinutes"
+                min={0}
+                max={600}
+                placeholder="e.g. 30"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#104D38]"
+              />
             </div>
           </div>
 

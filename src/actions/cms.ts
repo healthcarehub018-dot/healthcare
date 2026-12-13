@@ -87,6 +87,19 @@ export async function saveService(formData: FormData): Promise<void> {
   const ctaText = formData.get("ctaText") as string;
   const ctaUrl = formData.get("ctaUrl") as string;
 
+  // Optional booking config — empty input means "not configured" (null), so
+  // the booking UI never displays a fee/duration that was not set here.
+  const parseOptionalInt = (raw: unknown, max: number): number | null => {
+    const value = String(raw ?? "").trim();
+    if (value === "") return null;
+    const n = Number(value);
+    if (!Number.isFinite(n) || n < 0) return null;
+    return Math.min(max, Math.round(n));
+  };
+  const feeRupees = parseOptionalInt(formData.get("consultationFee"), 100_000);
+  const consultationFeePaise = feeRupees === null ? null : feeRupees * 100;
+  const durationMinutes = parseOptionalInt(formData.get("durationMinutes"), 600);
+
   if (id) {
     await prisma.service.update({
       where: { id },
@@ -100,6 +113,8 @@ export async function saveService(formData: FormData): Promise<void> {
         status,
         ctaText,
         ctaUrl,
+        consultationFeePaise,
+        durationMinutes,
       },
     });
   } else {
@@ -114,6 +129,8 @@ export async function saveService(formData: FormData): Promise<void> {
         status: status || "ACTIVE",
         ctaText,
         ctaUrl,
+        consultationFeePaise,
+        durationMinutes,
       },
     });
   }
@@ -134,6 +151,44 @@ export async function saveService(formData: FormData): Promise<void> {
   revalidatePath(`/services/${slug}`);
   revalidatePath("/admin/services");
   revalidatePublicContent();
+}
+
+/** Update only the booking config (fee/duration) of an existing service. */
+export async function setServiceBookingConfigAction(formData: FormData): Promise<void> {
+  const admin = await ensureAdmin();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+
+  const parse = (raw: unknown, max: number): number | null => {
+    const value = String(raw ?? "").trim();
+    if (value === "") return null;
+    const n = Number(value);
+    if (!Number.isFinite(n) || n < 0) return null;
+    return Math.min(max, Math.round(n));
+  };
+  // Admin enters rupees; stored as paise (integer minor units).
+  const feeRupees = parse(formData.get("consultationFee"), 100_000);
+  const consultationFeePaise = feeRupees === null ? null : feeRupees * 100;
+  const durationMinutes = parse(formData.get("durationMinutes"), 600);
+
+  const service = await prisma.service.findUnique({ where: { id }, select: { title: true } });
+  if (!service) return;
+
+  await prisma.service.update({
+    where: { id },
+    data: { consultationFeePaise, durationMinutes },
+  });
+  await prisma.auditLog.create({
+    data: {
+      adminUserId: admin.id,
+      adminName: admin.name,
+      entityType: "SERVICE",
+      entityId: id,
+      action: "UPDATE",
+      summary: `Booking config updated for ${service.title} (fee=${consultationFeePaise ?? "none"}, duration=${durationMinutes ?? "none"})`,
+    },
+  });
+  revalidatePath("/admin/services");
 }
 
 export async function deleteService(id: string): Promise<void> {

@@ -24,6 +24,8 @@ model AdminUser {
   sessions           AdminSession[]
   doctorProfile      DoctorProfile?
   doctorAppointments Appointment[]  @relation("AppointmentDoctor")
+  doctorSchedules    DoctorSchedule[] @relation("DoctorScheduleDoctor")
+  doctorTimeOffs     DoctorTimeOff[]  @relation("DoctorTimeOffDoctor")
   clinicalNotes      ClinicalNote[]
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
@@ -54,6 +56,40 @@ model DoctorProfile {
 
   @@index([accessEnabled])
   @@index([specialization])
+}
+
+// Weekly working hours for a doctor. Times are Asia/Kolkata wall-clock
+// ("HH:mm"); the availability engine converts them to UTC instants.
+// One row per weekday (0 = Sunday … 6 = Saturday).
+model DoctorSchedule {
+  id                  String    @id @default(cuid())
+  doctorId            String
+  doctor              AdminUser @relation("DoctorScheduleDoctor", fields: [doctorId], references: [id], onDelete: Cascade)
+  weekday             Int // 0 = Sunday … 6 = Saturday
+  startTime           String // "09:00"
+  endTime             String // "17:00"
+  breakStart          String? // "13:00" — optional lunch break
+  breakEnd            String? // "14:00"
+  slotDurationMinutes Int       @default(30)
+  active              Boolean   @default(true)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@unique([doctorId, weekday])
+  @@index([doctorId, active])
+}
+
+// A full-day absence (holiday or leave) for one doctor. Dates are
+// Asia/Kolkata calendar days in YYYY-MM-DD form.
+model DoctorTimeOff {
+  id        String    @id @default(cuid())
+  doctorId  String
+  doctor    AdminUser @relation("DoctorTimeOffDoctor", fields: [doctorId], references: [id], onDelete: Cascade)
+  date      String // "2026-12-25"
+  reason    String?
+  createdAt DateTime  @default(now())
+
+  @@unique([doctorId, date])
 }
 
 // A patient identity derived from appointment contact details. It is not a
@@ -121,6 +157,10 @@ model Service {
   benefits    String? // JSON string of benefits
   ctaText     String?   @default("Learn More")
   ctaUrl      String?
+  // Optional booking configuration. NULL means "not configured" — the
+  // booking UI never displays a fee or duration that was not set here.
+  consultationFeePaise Int?
+  durationMinutes      Int?
   programs    Program[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
@@ -241,14 +281,33 @@ model Lead {
 
 model Appointment {
   id            String          @id @default(cuid())
+  // Public booking reference shown to patients (e.g. APT-4KQ7X2M9).
+  reference     String?         @unique
   name          String
   email         String
   phone         String
   service       String?
   preferredDate String
   preferredTime String
-  status        String          @default("REQUESTED") // REQUESTED, CONFIRMED, RESCHEDULE_REQUESTED, CANCELLED, COMPLETED
+  status        String          @default("REQUESTED") // REQUESTED, CONFIRMED, RESCHEDULE_REQUESTED, REJECTED, CANCELLED, COMPLETED, NO_SHOW
   internalNotes String?
+  // Structured slot (UTC) used for availability and double-booking
+  // protection. Legacy records created before booking keep these NULL and
+  // continue to display through preferredDate/preferredTime.
+  startAt           DateTime?
+  endAt             DateTime?
+  durationMinutes   Int?
+  appointmentType   String    @default("IN_PERSON") // IN_PERSON (video consultation not offered)
+  // Reason attached to REJECTED / CANCELLED status changes.
+  statusReason      String?
+  // Free-text reschedule request from the patient (requested date/time + note).
+  rescheduleRequest String?
+  // Client-supplied key so a retried submission never creates a second
+  // appointment (see src/lib/booking/create.ts).
+  idempotencyKey    String?   @unique
+  cancelledAt       DateTime?
+  // Where the booking came from: STAFF (admin/doctor panel) or BOOKING_WIDGET.
+  source            String    @default("STAFF")
   doctorId      String?
   doctor        AdminUser?      @relation("AppointmentDoctor", fields: [doctorId], references: [id], onDelete: SetNull)
   patientId     String?
@@ -260,6 +319,9 @@ model Appointment {
   @@index([status, createdAt])
   @@index([doctorId, preferredDate])
   @@index([patientId])
+  @@index([startAt])
+  @@index([doctorId, startAt])
+  @@index([status, startAt])
 }
 
 model ContactMessage {

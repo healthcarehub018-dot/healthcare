@@ -8,6 +8,7 @@ import {
   setDoctorActiveFormAction,
 } from "@/actions/doctor-admin";
 import { DoctorEditForm, DoctorPasswordForm } from "@/components/admin/DoctorAccountForms";
+import { DoctorScheduleManager } from "@/components/admin/DoctorScheduleManager";
 import { ConfirmSubmitButton } from "@/components/admin/ConfirmSubmitButton";
 import {
   ArrowLeft,
@@ -51,7 +52,9 @@ export default async function DoctorDetailPage({
   const auditLogs = await prisma.auditLog.findMany({
     where: {
       entityId: { in: auditEntityIds },
-      entityType: { in: ["DOCTOR_ACCOUNT", "DOCTOR_PROFILE", "AUTH"] },
+      entityType: {
+        in: ["DOCTOR_ACCOUNT", "DOCTOR_PROFILE", "AUTH", "DOCTOR_SCHEDULE", "DOCTOR_TIME_OFF"],
+      },
     },
     orderBy: { createdAt: "desc" },
     take: 20,
@@ -63,6 +66,18 @@ export default async function DoctorDetailPage({
       status: { notIn: ["COMPLETED", "CANCELLED"] },
     },
   });
+
+  const [schedules, timeOffs] = await Promise.all([
+    prisma.doctorSchedule.findMany({
+      where: { doctorId: doctor.id },
+      orderBy: { weekday: "asc" },
+    }),
+    prisma.doctorTimeOff.findMany({
+      where: { doctorId: doctor.id },
+      orderBy: { date: "asc" },
+      take: 60,
+    }),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -240,6 +255,30 @@ export default async function DoctorDetailPage({
             </p>
           </div>
         </div>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-black/5 shadow-sm p-6">
+        <h2 className="text-lg font-bold text-[#242824] mb-1 flex items-center gap-2">
+          <CalendarDays className="w-4 h-4 text-[#104D38]" />
+          Booking schedule &amp; availability
+        </h2>
+        <p className="text-xs text-[#6A716B] mb-5">
+          These hours drive the public booking calendar at /appointments/book.
+          Saving a schedule never modifies existing appointments.
+        </p>
+        <DoctorScheduleManager
+          doctorId={doctor.id}
+          schedules={schedules.map((s) => ({
+            weekday: s.weekday,
+            startTime: s.startTime,
+            endTime: s.endTime,
+            breakStart: s.breakStart,
+            breakEnd: s.breakEnd,
+            slotDurationMinutes: s.slotDurationMinutes,
+            active: s.active,
+          }))}
+          timeOffs={timeOffs.map((t) => ({ date: t.date, reason: t.reason }))}
+        />
       </div>
 
       <div className="bg-white rounded-2xl border border-black/5 shadow-sm overflow-hidden">

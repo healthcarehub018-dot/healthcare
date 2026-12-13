@@ -60,8 +60,10 @@ export const APPOINTMENT_STATUSES = [
   "REQUESTED",
   "CONFIRMED",
   "RESCHEDULE_REQUESTED",
+  "REJECTED",
   "CANCELLED",
   "COMPLETED",
+  "NO_SHOW",
 ] as const;
 
 export type AppointmentStatus = (typeof APPOINTMENT_STATUSES)[number];
@@ -70,16 +72,20 @@ export const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, string> = {
   REQUESTED: "Requested",
   CONFIRMED: "Confirmed",
   RESCHEDULE_REQUESTED: "Reschedule requested",
+  REJECTED: "Rejected",
   CANCELLED: "Cancelled",
   COMPLETED: "Completed",
+  NO_SHOW: "No show",
 };
 
 const TRANSITIONS: Record<AppointmentStatus, ReadonlyArray<AppointmentStatus>> = {
-  REQUESTED: ["CONFIRMED", "RESCHEDULE_REQUESTED", "CANCELLED"],
-  RESCHEDULE_REQUESTED: ["CONFIRMED", "CANCELLED"],
-  CONFIRMED: ["COMPLETED", "RESCHEDULE_REQUESTED", "CANCELLED"],
+  REQUESTED: ["CONFIRMED", "RESCHEDULE_REQUESTED", "REJECTED", "CANCELLED"],
+  RESCHEDULE_REQUESTED: ["CONFIRMED", "REJECTED", "CANCELLED"],
+  CONFIRMED: ["COMPLETED", "NO_SHOW", "RESCHEDULE_REQUESTED", "CANCELLED"],
+  REJECTED: [],
   CANCELLED: [],
   COMPLETED: [],
+  NO_SHOW: [],
 };
 
 /** Reuses the existing appointment lifecycle; never invents new statuses. */
@@ -92,5 +98,10 @@ export function canTransitionAppointmentStatus(
 }
 
 export function isTerminalAppointmentStatus(status: string): boolean {
-  return status === "CANCELLED" || status === "COMPLETED";
+  return (
+    status === "CANCELLED" ||
+    status === "COMPLETED" ||
+    status === "REJECTED" ||
+    status === "NO_SHOW"
+  );
 }

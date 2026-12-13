@@ -196,3 +196,86 @@ export function welcomeEmail(name: string): EmailContent {
   });
   return { subject: "Welcome to Suzzmed", html, text };
 }
+
+export interface BookingEmailDetails {
+  reference: string;
+  service: string;
+  doctor: string;
+  /** Asia/Kolkata display string, e.g. "Monday, 15 December 2026 · 10:00 AM". */
+  when: string;
+}
+
+function bookingDetailLines(details: BookingEmailDetails): string[] {
+  return [
+    `Appointment reference: ${details.reference}`,
+    `Service: ${details.service}`,
+    `Doctor: ${details.doctor}`,
+    `Date & time (IST): ${details.when}`,
+  ];
+}
+
+/** Sent right after a website booking is stored (never before). */
+export function bookingConfirmationEmail(
+  name: string,
+  details: BookingEmailDetails
+): EmailContent {
+  const { html, text } = shell({
+    title: "Your appointment request is in",
+    greeting: `Hi ${name},`,
+    paragraphs: [
+      `We've received your appointment request. Our team will confirm it shortly — keep the reference below for support.`,
+      ...bookingDetailLines(details),
+      `This is a request, not a confirmed slot yet. You'll be contacted once our team confirms the visit.`,
+    ],
+    ctaLabel: "View my appointments",
+    ctaUrl: `${process.env.NEXT_PUBLIC_SITE_URL || ""}/my-account/appointments`,
+    note: "Need to change or cancel? Sign in to My Suzzmed and use the controls on this appointment.",
+  });
+  return { subject: `Appointment request received — ${details.reference} — Suzzmed`, html, text };
+}
+
+/** Sent when staff confirms, cancels or rejects a booking. */
+export function bookingStatusEmail(
+  name: string,
+  status: string,
+  details: BookingEmailDetails,
+  reason?: string | null
+): EmailContent {
+  const headlines: Record<string, { title: string; body: string }> = {
+    CONFIRMED: {
+      title: "Your appointment is confirmed",
+      body: "Great news — our team has confirmed your appointment. Please arrive 10 minutes early with a valid ID.",
+    },
+    CANCELLED: {
+      title: "Your appointment was cancelled",
+      body: "Your appointment has been cancelled. You can book a new slot any time from our website.",
+    },
+    REJECTED: {
+      title: "Your appointment request was declined",
+      body: reason
+        ? `Our team could not accommodate this request. Reason: ${reason}`
+        : "Our team could not accommodate this request. Please book another slot or contact us.",
+    },
+    COMPLETED: {
+      title: "Your appointment is complete",
+      body: "Your appointment has been marked complete. We hope it went well — reach out any time for follow-ups.",
+    },
+    NO_SHOW: {
+      title: "Appointment marked as missed",
+      body: "Our records show the appointment was missed. If this was a mistake, please contact us to reschedule.",
+    },
+  };
+  const headline = headlines[status] ?? {
+    title: "Your appointment was updated",
+    body: `Your appointment status is now: ${status}.`,
+  };
+
+  const { html, text } = shell({
+    title: headline.title,
+    greeting: `Hi ${name},`,
+    paragraphs: [headline.body, ...bookingDetailLines(details)],
+    ctaLabel: "View my appointments",
+    ctaUrl: `${process.env.NEXT_PUBLIC_SITE_URL || ""}/my-account/appointments`,
+  });
+  return { subject: `${headline.title} — ${details.reference} — Suzzmed`, html, text };
+}

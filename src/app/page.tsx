@@ -6,6 +6,7 @@ import { FeatureSection } from "@/components/home/FeatureSection";
 import { CareCoaching } from "@/components/home/CareCoaching";
 import { TestimonialMosaic } from "@/components/home/TestimonialMosaic";
 import { GuaranteeStrip } from "@/components/home/GuaranteeStrip";
+import { AppointmentCtaBand } from "@/components/home/AppointmentCtaBand";
 import { ShopSection } from "@/components/home/ShopSection";
 import { HomeFooter } from "@/components/home/HomeFooter";
 import {
@@ -504,6 +505,7 @@ export default async function HomePage() {
         />
 
         <GuaranteeStrip />
+        <AppointmentCtaBand />
         <ShopSection />
       </main>
 

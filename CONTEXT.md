@@ -317,13 +317,94 @@ Migration: `prisma/migrations/20261206000000_doctor_panel` (additive, applied).
 
 ### 10.6 Known limitations
 
-- `preferredDate`/`preferredTime` remain free text; the schedule derives from
-  parseable values only.
-- No availability-slot/working-hours model, no public appointment-creation flow.
+- Legacy staff-entered rows keep free-text `preferredDate`/`preferredTime`;
+  website bookings use structured `startAt`/`endAt` (see section 11).
 - Profile photo is an HTTPS URL, not an upload.
-- No email/SMS/WhatsApp notifications; the activity feed is `AuditLog`.
+- No SMS; notifications are email (only when SMTP is configured), the in-app
+  `Notification` ledger and prefilled WhatsApp links.
 - No MFA; password reset does not revoke an already-issued JWT.
 - Single clinic timezone (`DOCTOR_TIME_ZONE`, default `Asia/Kolkata`).
 
 Full reference: `docs/doctor-portal/README.md`; progress/deviations:
 `docs/doctor-portal/PROGRESS.md`.
+
+## 11. Appointment Booking System (2026-12-13)
+
+Patient self-service booking at `/appointments/book`, built on the existing
+`Appointment` model (no parallel models, no fake data).
+
+### 11.1 Booking flow
+
+Service → doctor → `IN_PERSON` type → real date/time slots (Asia/Kolkata) →
+patient info (prefilled when signed in) → review → success screen with an
+`APT-XXXXXXXX` reference (Crockford base32, no I/L/O/U). Success is shown only
+after the database confirms the insert. Slots come from `DoctorSchedule`
+(working hours, breaks, slot duration) minus `DoctorTimeOff`, existing
+appointments, the advance window (`booking_advance_days`, default 45) and
+minimum notice (`booking_min_notice_hours`, default 3). Guests may book;
+`ensurePatientProfile` links a `PatientProfile` without creating fake
+`Customer` accounts.
+
+### 11.2 Double-booking defence (three layers)
+
+1. `pg_advisory_xact_lock` keyed by a stable hash of `doctorId` inside the
+   booking transaction.
+2. Availability recomputed inside the same transaction before insert.
+3. Partial GiST exclusion constraint `Appointment_no_overlap`
+   (`EXCLUDE USING gist` over `tstzrange(startAt, endAt)` where status in
+   `REQUESTED/CONFIRMED/RESCHEDULE_REQUESTED`) — the database itself rejects
+   overlaps; adjacent (back-to-back) slots and cancelled/rejected rows are
+   allowed.
+
+Plus a unique `idempotencyKey`: a retried submission returns the original
+booking instead of a duplicate. Staff reschedules run through the same lock +
+recheck.
+
+### 11.3 Key files
+
+- `src/lib/booking/time.ts` — IST date/time helpers (`istToUtc`, `dateKeyOf`…).
+- `src/lib/booking/config.ts` — `SiteSetting`-backed booking rules + defaults.
+- `src/lib/booking/availability.ts` — pure `computeDaySlots` + DB context loader.
+- `src/lib/booking/policy.ts` — references, ownership, cancel/reschedule rules.
+- `src/lib/booking/create.ts` — transactional `createBooking`, email helper.
+- `src/lib/booking/manage.ts` — patient cancel / reschedule request.
+- `src/app/api/booking/` — `POST /`, `GET /availability`, `GET /doctors`,
+  `POST /manage` (rate-limited `rl_booking` on create).
+- `src/components/booking/BookingWizard.tsx` — 7-step wizard; also
+  `AppointmentActions`, `BookAppointmentCta`, `AppointmentCtaBand`.
+- `src/actions/appointments-admin.ts` — status (transition matrix + reason for
+  `REJECTED`), assign, conflict-safe reschedule, internal notes.
+- `src/actions/doctor-schedule.ts` — weekly hours/breaks/slot duration, full-day
+  time off, booking enable toggle (warnings, never touches appointments).
+- `src/app/admin/(dashboard)/appointments/` — list with filters, `[id]` detail
+  (actions, notes, audit history), `calendar` (day/week/month).
+- `src/app/admin/(dashboard)/doctors/[id]` — `DoctorScheduleManager`.
+- `tests/booking/` — availability, policy, lifecycle + email template tests.
+
+### 11.4 Status lifecycle extension
+
+`REJECTED` and `NO_SHOW` added to `APPOINTMENT_STATUSES` (both terminal).
+Patient bookings start `REQUESTED` — staff confirm manually; nothing
+auto-confirms. Source is `BOOKING_WIDGET` vs staff `STAFF`.
+
+### 11.5 Notifications (honest)
+
+- In-app: `Notification` ledger records every attempt with its true status.
+- Email: `bookingConfirmationEmail` / `bookingStatusEmail` sent through the
+  existing `sendEmail` — `SKIPPED_NO_PROVIDER` (and a UI note) when
+  `EMAIL_SERVER_*`/`EMAIL_FROM` are unset; nothing ever claims a send.
+- WhatsApp: prefilled link with the reference only — no medical details.
+- Emails fire after commit; a failure never affects the booking.
+
+### 11.6 Ownership & security
+
+- My Suzzmed shows appointments via `PatientProfile.customerId` link or a
+  **verified**-email match; unverified matches never expose guest bookings.
+- Cancel/reschedule re-check ownership server-side (`appointmentOwnedBy`).
+- No patient data in URLs or logs; audit entries store email in `summary`
+  text (AuditLog has no email column).
+- Service fees are admin-entered rupees stored as `consultationFeePaise`;
+  null = not configured and never displayed.
+
+Migration: `prisma/migrations/20261214000000_booking_availability` (additive,
+applied).

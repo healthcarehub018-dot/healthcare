@@ -88,6 +88,12 @@ export default async function ServiceDetailPage({
               >
                 Start Assessment
               </Link>
+              <Link
+                href="/appointments/book"
+                className="px-8 py-3.5 rounded-full border border-white/40 hover:border-white hover:bg-white/10 text-white font-semibold text-base transition-all"
+              >
+                Book an Appointment
+              </Link>
             </div>
           </div>
         </div>
