@@ -1,0 +1,7 @@
+{
+  "name": "restore-env-plugin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Restores .env (hidden by scripts/netlify-build.mjs) after the build so local dev keeps working.",
+  "main": "index.cjs"
+}

@@ -10,9 +10,16 @@
 # - No `output: "export"` in next.config.mjs — site is fully SSR.
 
 [build]
-  command = "npm run build"
+  # Wrapper hides .env from the Next runtime's copy step (see
+  # scripts/netlify-build.mjs) — otherwise a CLI deploy would ship local
+  # secrets into the production function bundle.
+  command = "node scripts/netlify-build.mjs"
   publish = ".next"
 
 [build.environment]
   # Match local Node 22 (package-lock v3 / npm 10). Next 14.2 supports >=18.17.
   NODE_VERSION = "22"
+
+# Restores .env after the build (onPostBuild / onError).
+[[plugins]]
+  package = "./netlify/plugins/restore-env"
