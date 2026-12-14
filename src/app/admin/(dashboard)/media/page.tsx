@@ -1,6 +1,7 @@
 import React from "react";
 import { prisma } from "@/lib/db";
-import { revalidatePath } from "next/cache";
+import { createMediaAsset, deleteMediaAsset } from "@/actions/cms";
+import { CmsForm, SaveButton } from "@/components/admin/CmsForm";
 import { Plus, Trash2, ExternalLink } from "lucide-react";
 
 export const revalidate = 0;
@@ -59,13 +60,8 @@ export default async function AdminMediaPage() {
                   <span>Open</span>
                 </a>
 
-                <form
-                  action={async () => {
-                    "use server";
-                    await prisma.mediaAsset.delete({ where: { id: asset.id } });
-                    revalidatePath("/admin/media");
-                  }}
-                >
+                <form action={deleteMediaAsset}>
+                  <input type="hidden" name="id" value={asset.id} />
                   <button
                     type="submit"
                     className="text-red-500 hover:text-red-700"
@@ -98,26 +94,10 @@ export default async function AdminMediaPage() {
           </div>
         </div>
 
-        <form
-          action={async (formData: FormData) => {
-            "use server";
-            const filename = formData.get("filename") as string;
-            const url = formData.get("url") as string;
-            const alt = formData.get("alt") as string;
-            const mimeType = (formData.get("mimeType") as string) || "image/jpeg";
-
-            await prisma.mediaAsset.create({
-              data: {
-                filename,
-                url,
-                alt,
-                mimeType,
-                sizeBytes: 250000,
-              },
-            });
-            revalidatePath("/admin/media");
-          }}
+        <CmsForm
+          action={createMediaAsset}
           className="space-y-4"
+          successMessage="Asset added to library"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -159,15 +139,14 @@ export default async function AdminMediaPage() {
           </div>
 
           <div className="pt-2 flex justify-end">
-            <button
-              type="submit"
-              className="px-6 py-2.5 rounded-xl bg-[#104D38] hover:bg-[#175840] text-white text-xs font-bold transition-all shadow-sm flex items-center gap-2"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Add to Library</span>
-            </button>
+            <SaveButton className="px-6 py-2.5 rounded-xl bg-[#104D38] hover:bg-[#175840] text-white text-xs font-bold transition-all shadow-sm">
+              <span className="inline-flex items-center gap-2">
+                <Plus className="w-4 h-4" />
+                Add to Library
+              </span>
+            </SaveButton>
           </div>
-        </form>
+        </CmsForm>
       </div>
     </div>
   );

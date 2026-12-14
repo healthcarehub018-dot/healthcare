@@ -15,7 +15,8 @@ import { revalidatePath } from "next/cache";
  * Usage (server actions and route handlers only):
  *   revalidatePublicContent();
  */
-const PUBLIC_PATHS: Array<{ path: string; type?: "page" | "layout" }> = [
+/** Exported for `tests/cms/revalidate-paths.test.ts`. */
+export const PUBLIC_PATHS: Array<{ path: string; type?: "page" | "layout" }> = [
   { path: "/" },
   { path: "/programs" },
   { path: "/faq" },
@@ -23,6 +24,7 @@ const PUBLIC_PATHS: Array<{ path: string; type?: "page" | "layout" }> = [
   { path: "/about" },
   { path: "/how-it-works" },
   { path: "/weight-loss" },
+  { path: "/contact" },
   { path: "/privacy" },
   { path: "/terms" },
   { path: "/medical-disclaimer" },

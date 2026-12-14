@@ -2,6 +2,11 @@ import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 import { prisma } from "./db";
 import { requestCache } from "./request-cache";
+import { canManageContent, isSupportRole } from "./cms-policy";
+
+// Role policy lives in ./cms-policy (pure, unit-tested) and is re-exported
+// here so every existing import site keeps working.
+export { canManageContent, isSupportRole };
 
 function getJwtSecret(): string {
   const secret = process.env.SESSION_SECRET;
@@ -49,17 +54,9 @@ export function verifyToken(token: string): SessionUser | null {
  *   SUPPORT     : leads, appointments and contact messages only
  *   DOCTOR      : Doctor Panel only; never the admin panel
  *
- * "SUPPORT" and "DOCTOR" are the restricted roles; any other/legacy role
- * keeps full admin access so existing staff are never locked out.
+ * The rules themselves live in `src/lib/cms-policy.ts` (pure and
+ * unit-tested) and are re-exported above.
  */
-export function isSupportRole(role: string): boolean {
-  return role === "SUPPORT";
-}
-
-/** True when the role may perform content/shop/settings mutations. */
-export function canManageContent(role: string): boolean {
-  return !isSupportRole(role) && role !== "DOCTOR";
-}
 
 /**
  * Returns the admin when a session exists AND the role is allowed to manage

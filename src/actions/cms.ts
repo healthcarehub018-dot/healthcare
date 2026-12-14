@@ -2,9 +2,19 @@
 
 import { revalidatePath } from "next/cache";
 import type { Prisma } from "@prisma/client";
+import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import { getCurrentAdmin, getCurrentContentAdmin } from "@/lib/auth";
 import { revalidatePublicContent } from "@/lib/revalidate";
+import {
+  canManageAdminAccounts,
+  filterSettingsKeys,
+  isExternalHref,
+  normalizeAdminAccountRole,
+  parseContentSectionForm,
+  parseNavigationItemForm,
+  parseOptionalInt,
+} from "@/lib/cms-policy";
 
 // Helper for security & auditing
 // `content: false` is reserved for flows every role may use (lead updates).
@@ -17,53 +27,53 @@ async function ensureAdmin(options: { content?: boolean } = {}) {
   return admin;
 }
 
-// 1. UPDATE CONTENT SECTION (CMS)
-export async function updateContentSection(formData: FormData): Promise<void> {
-  const admin = await ensureAdmin();
-  const pageKey = formData.get("pageKey") as string;
-  const sectionKey = formData.get("sectionKey") as string;
-  const title = formData.get("title") as string;
-  const eyebrow = formData.get("eyebrow") as string;
-  const body = formData.get("body") as string;
-  const ctaLabel = formData.get("ctaLabel") as string;
-  const ctaHref = formData.get("ctaHref") as string;
-  const backgroundVariant = formData.get("backgroundVariant") as string;
-  const visible = formData.get("visible") === "true";
+type Admin = NonNullable<Awaited<ReturnType<typeof getCurrentAdmin>>>;
 
-  await prisma.contentSection.upsert({
-    where: { pageKey_sectionKey: { pageKey, sectionKey } },
-    update: {
-      title,
-      eyebrow,
-      body,
-      ctaLabel,
-      ctaHref,
-      backgroundVariant,
-      visible,
-    },
-    create: {
-      pageKey,
-      sectionKey,
-      sectionType: "CMS_SECTION",
-      title,
-      eyebrow,
-      body,
-      ctaLabel,
-      ctaHref,
-      backgroundVariant,
-      visible,
-    },
-  });
-
+/** Writes the audit row every mutation in this file is required to leave. */
+async function audit(
+  admin: Admin,
+  entry: {
+    entityType: string;
+    entityId?: string;
+    action: string;
+    summary: string;
+  }
+): Promise<void> {
   await prisma.auditLog.create({
     data: {
       adminUserId: admin.id,
       adminName: admin.name,
-      entityType: "CMS",
-      entityId: `${pageKey}:${sectionKey}`,
-      action: "UPDATE",
-      summary: `Updated CMS section [${sectionKey}] on page [${pageKey}]`,
+      ...entry,
     },
+  });
+}
+
+// 1. UPDATE CONTENT SECTION (CMS)
+export async function updateContentSection(formData: FormData): Promise<void> {
+  const admin = await ensureAdmin();
+  const parsed = parseContentSectionForm(formData);
+  if (!parsed) throw new Error("Missing pageKey/sectionKey for the content section.");
+
+  const { pageKey, sectionKey, data } = parsed;
+
+  // Only the fields the posted form actually carries are written, so a
+  // partial editor can never blank columns it does not render.
+  await prisma.contentSection.upsert({
+    where: { pageKey_sectionKey: { pageKey, sectionKey } },
+    update: data,
+    create: {
+      pageKey,
+      sectionKey,
+      sectionType: "CMS_SECTION",
+      ...data,
+    },
+  });
+
+  await audit(admin, {
+    entityType: "CMS",
+    entityId: `${pageKey}:${sectionKey}`,
+    action: "UPDATE",
+    summary: `Updated CMS section [${sectionKey}] on page [${pageKey}]`,
   });
 
   revalidatePath("/");
@@ -89,13 +99,6 @@ export async function saveService(formData: FormData): Promise<void> {
 
   // Optional booking config — empty input means "not configured" (null), so
   // the booking UI never displays a fee/duration that was not set here.
-  const parseOptionalInt = (raw: unknown, max: number): number | null => {
-    const value = String(raw ?? "").trim();
-    if (value === "") return null;
-    const n = Number(value);
-    if (!Number.isFinite(n) || n < 0) return null;
-    return Math.min(max, Math.round(n));
-  };
   const feeRupees = parseOptionalInt(formData.get("consultationFee"), 100_000);
   const consultationFeePaise = feeRupees === null ? null : feeRupees * 100;
   const durationMinutes = parseOptionalInt(formData.get("durationMinutes"), 600);
@@ -159,36 +162,34 @@ export async function setServiceBookingConfigAction(formData: FormData): Promise
   const id = String(formData.get("id") ?? "");
   if (!id) return;
 
-  const parse = (raw: unknown, max: number): number | null => {
-    const value = String(raw ?? "").trim();
-    if (value === "") return null;
-    const n = Number(value);
-    if (!Number.isFinite(n) || n < 0) return null;
-    return Math.min(max, Math.round(n));
-  };
   // Admin enters rupees; stored as paise (integer minor units).
-  const feeRupees = parse(formData.get("consultationFee"), 100_000);
+  const feeRupees = parseOptionalInt(formData.get("consultationFee"), 100_000);
   const consultationFeePaise = feeRupees === null ? null : feeRupees * 100;
-  const durationMinutes = parse(formData.get("durationMinutes"), 600);
+  const durationMinutes = parseOptionalInt(formData.get("durationMinutes"), 600);
 
-  const service = await prisma.service.findUnique({ where: { id }, select: { title: true } });
+  const service = await prisma.service.findUnique({
+    where: { id },
+    select: { title: true, slug: true },
+  });
   if (!service) return;
 
   await prisma.service.update({
     where: { id },
     data: { consultationFeePaise, durationMinutes },
   });
-  await prisma.auditLog.create({
-    data: {
-      adminUserId: admin.id,
-      adminName: admin.name,
-      entityType: "SERVICE",
-      entityId: id,
-      action: "UPDATE",
-      summary: `Booking config updated for ${service.title} (fee=${consultationFeePaise ?? "none"}, duration=${durationMinutes ?? "none"})`,
-    },
+  await audit(admin, {
+    entityType: "SERVICE",
+    entityId: id,
+    action: "UPDATE",
+    summary: `Booking config updated for ${service.title} (fee=${consultationFeePaise ?? "none"}, duration=${durationMinutes ?? "none"})`,
   });
+  // Fee/duration render on the public service, program and home pages —
+  // revalidating only the admin screen left them stale until the ISR TTL.
+  revalidatePath("/");
+  revalidatePath("/programs");
+  revalidatePath(`/services/${service.slug}`);
   revalidatePath("/admin/services");
+  revalidatePublicContent();
 }
 
 export async function deleteService(id: string): Promise<void> {
@@ -477,7 +478,12 @@ export async function deleteFAQ(id: string): Promise<void> {
 // 7. SETTINGS
 export async function saveSettings(formData: FormData): Promise<void> {
   const admin = await ensureAdmin();
-  const keys = Array.from(formData.keys());
+
+  // Only keys the Settings / SEO screens are allowed to write. Anything
+  // else in the post (a forged field, a reserved `chatbot_*`/`rl_*` key)
+  // is dropped instead of silently upserted.
+  const keys = filterSettingsKeys(Array.from(formData.keys()));
+  const ignored = Array.from(formData.keys()).filter((k) => !keys.includes(k));
 
   // One transaction (P2-3): previously N sequential upserts — a failure
   // mid-loop left the settings half-saved with no way to tell which keys
@@ -497,7 +503,9 @@ export async function saveSettings(formData: FormData): Promise<void> {
         adminName: admin.name,
         entityType: "SETTINGS",
         action: "UPDATE",
-        summary: `Updated site settings`,
+        summary:
+          `Updated site settings: ${keys.join(", ")}` +
+          (ignored.length ? ` (ignored ${ignored.length} non-settings field(s))` : ""),
       },
     })
   );
@@ -505,6 +513,7 @@ export async function saveSettings(formData: FormData): Promise<void> {
 
   revalidatePath("/", "layout");
   revalidatePath("/admin/settings");
+  revalidatePath("/admin/seo");
   revalidatePublicContent();
 }
 
@@ -535,4 +544,218 @@ export async function saveLegalPage(formData: FormData): Promise<void> {
   revalidatePath(`/${slug}`);
   revalidatePath("/admin/legal");
   revalidatePublicContent();
+}
+
+// 9. NAVIGATION
+//
+// These three used to live as inline `async () => { "use server"; … }`
+// closures inside the navigation page with NO session check at all —
+// middleware lets cookie-less requests through (src/middleware.ts) and the
+// dashboard layout only runs on page GETs, not on action POSTs. They are
+// now named actions behind `ensureAdmin()` with an audit row and a full
+// public purge.
+
+export async function createNavigationItem(formData: FormData): Promise<void> {
+  const admin = await ensureAdmin();
+  const input = parseNavigationItemForm(formData);
+  if (!input) throw new Error("Label and target URL are required.");
+
+  // Append after the existing links instead of colliding on a fixed 99.
+  const last = await prisma.navigationItem.aggregate({
+    where: { location: input.location },
+    _max: { sortOrder: true },
+  });
+  const sortOrder = (last._max.sortOrder ?? 0) + 1;
+
+  const item = await prisma.navigationItem.create({
+    data: {
+      label: input.label,
+      href: input.href,
+      location: input.location,
+      sortOrder,
+      visible: input.visible,
+      external: isExternalHref(input.href),
+    },
+  });
+
+  await audit(admin, {
+    entityType: "NAVIGATION",
+    entityId: item.id,
+    action: "CREATE",
+    summary: `Created ${input.location} nav link: ${input.label} → ${input.href}`,
+  });
+
+  revalidatePath("/admin/navigation");
+  revalidatePublicContent();
+}
+
+export async function updateNavigationItem(formData: FormData): Promise<void> {
+  const admin = await ensureAdmin();
+  const id = String(formData.get("id") ?? "");
+  const input = parseNavigationItemForm(formData);
+  if (!id || !input) throw new Error("Missing navigation item or label/URL.");
+
+  const existing = await prisma.navigationItem.findUnique({ where: { id } });
+  if (!existing) return;
+
+  await prisma.navigationItem.update({
+    where: { id },
+    data: {
+      label: input.label,
+      href: input.href,
+      location: input.location,
+      sortOrder: input.sortOrder,
+      visible: input.visible,
+      external: isExternalHref(input.href),
+    },
+  });
+
+  await audit(admin, {
+    entityType: "NAVIGATION",
+    entityId: id,
+    action: "UPDATE",
+    summary: `Updated ${input.location} nav link: ${input.label} (order=${input.sortOrder}, visible=${input.visible})`,
+  });
+
+  revalidatePath("/admin/navigation");
+  revalidatePublicContent();
+}
+
+export async function deleteNavigationItem(formData: FormData): Promise<void> {
+  const admin = await ensureAdmin();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+
+  const existing = await prisma.navigationItem.findUnique({ where: { id } });
+  if (!existing) return;
+
+  await prisma.navigationItem.delete({ where: { id } });
+
+  await audit(admin, {
+    entityType: "NAVIGATION",
+    entityId: id,
+    action: "DELETE",
+    summary: `Deleted ${existing.location} nav link: ${existing.label} → ${existing.href}`,
+  });
+
+  revalidatePath("/admin/navigation");
+  revalidatePublicContent();
+}
+
+// 10. MEDIA LIBRARY
+// Same defect as navigation: inline closures that mutated MediaAsset with
+// no session check, no audit row and no public purge (deleted assets stayed
+// in cached page markup until the ISR TTL).
+
+export async function createMediaAsset(formData: FormData): Promise<void> {
+  const admin = await ensureAdmin();
+
+  const filename = String(formData.get("filename") ?? "").trim();
+  const url = String(formData.get("url") ?? "").trim();
+  const alt = String(formData.get("alt") ?? "").trim();
+  const mimeType = String(formData.get("mimeType") ?? "").trim() || "image/jpeg";
+  if (!filename || !url) throw new Error("Asset name and image URL are required.");
+
+  const asset = await prisma.mediaAsset.create({
+    data: { filename, url, alt, mimeType, sizeBytes: 250000 },
+  });
+
+  await audit(admin, {
+    entityType: "MEDIA",
+    entityId: asset.id,
+    action: "CREATE",
+    summary: `Registered media asset: ${filename}`,
+  });
+
+  revalidatePath("/admin/media");
+  revalidatePublicContent();
+}
+
+export async function deleteMediaAsset(formData: FormData): Promise<void> {
+  const admin = await ensureAdmin();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+
+  const existing = await prisma.mediaAsset.findUnique({ where: { id } });
+  if (!existing) return;
+
+  await prisma.mediaAsset.delete({ where: { id } });
+
+  await audit(admin, {
+    entityType: "MEDIA",
+    entityId: id,
+    action: "DELETE",
+    summary: `Deleted media asset: ${existing.filename}`,
+  });
+
+  revalidatePath("/admin/media");
+  // Public ISR pages may embed this URL — purge them so no broken image
+  // survives in the cache.
+  revalidatePublicContent();
+}
+
+// 11. CONTACT INBOX
+// Every active role may triage messages (SUPPORT lives here), so this uses
+// the session-only guard rather than the content guard.
+
+export async function toggleContactMessageStatus(formData: FormData): Promise<void> {
+  const admin = await ensureAdmin({ content: false });
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+
+  const message = await prisma.contactMessage.findUnique({ where: { id } });
+  if (!message) return;
+
+  const next = message.status === "UNREAD" ? "READ" : "UNREAD";
+  await prisma.contactMessage.update({ where: { id }, data: { status: next } });
+
+  await audit(admin, {
+    entityType: "CONTACT_MESSAGE",
+    entityId: id,
+    action: "STATUS_CHANGE",
+    summary: `Marked message from ${message.name} as ${next}`,
+  });
+
+  revalidatePath("/admin/messages");
+}
+
+// 12. ADMIN STAFF ACCOUNTS
+// The inline creator on Admin → Users had NO auth check whatsoever: any
+// same-origin POST could mint a SUPER_ADMIN account. Creation is now
+// restricted to SUPER_ADMIN, audited, and the requested role is normalised
+// through the allowlist.
+
+export async function createAdminUser(formData: FormData): Promise<void> {
+  const admin = await ensureAdmin({ content: false });
+  if (!canManageAdminAccounts(admin.role)) {
+    throw new Error("Only a Super Administrator can create staff accounts.");
+  }
+
+  const name = String(formData.get("name") ?? "").trim();
+  const email = String(formData.get("email") ?? "")
+    .toLowerCase()
+    .trim();
+  const password = String(formData.get("password") ?? "");
+  const role = normalizeAdminAccountRole(formData.get("role"));
+
+  if (!name || !email || password.length < 8) {
+    throw new Error("Name, email and a password of at least 8 characters are required.");
+  }
+
+  const existing = await prisma.adminUser.findUnique({ where: { email } });
+  if (existing) throw new Error("An account with that email already exists.");
+
+  const passwordHash = await bcrypt.hash(password, 10);
+  const created = await prisma.adminUser.create({
+    data: { name, email, passwordHash, role, active: true },
+  });
+
+  await audit(admin, {
+    entityType: "ADMIN_USER",
+    entityId: created.id,
+    action: "CREATE",
+    summary: `Created staff account ${email} with role ${role}`,
+  });
+
+  revalidatePath("/admin/users");
 }

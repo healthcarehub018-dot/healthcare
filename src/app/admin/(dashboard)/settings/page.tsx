@@ -60,6 +60,31 @@ export default async function AdminSettingsPage() {
               />
             </div>
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#242824] mb-1.5">
+                Header CTA Button Label
+              </label>
+              <input
+                type="text"
+                name="header_cta_label"
+                defaultValue={map.header_cta_label || "Start Free Assessment"}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#104D38]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#242824] mb-1.5">
+                Header CTA Destination
+              </label>
+              <input
+                type="text"
+                name="header_cta_link"
+                defaultValue={map.header_cta_link || "/assessment"}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#104D38]"
+              />
+            </div>
+          </div>
         </div>
 
         {/* Contact Information */}
@@ -126,6 +151,9 @@ export default async function AdminSettingsPage() {
           </h2>
 
           <div className="space-y-4">
+            {/* Unchecked checkboxes are not posted — this hidden twin makes
+                "off" reach the server instead of being silently ignored. */}
+            <input type="hidden" name="promo_banner_active" value="false" />
             <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#242824]">
               <input
                 type="checkbox"

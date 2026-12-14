@@ -2,8 +2,15 @@ import React from "react";
 import Link from "next/link";
 import { Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 
+interface NavLink {
+  label: string;
+  href: string;
+}
+
 interface HomeFooterProps {
   settings?: Record<string, string>;
+  /** CMS footer directory (Admin → Navigation, FOOTER location). */
+  footerNav?: NavLink[];
 }
 
 const LEGAL_LINKS = [
@@ -28,7 +35,10 @@ const MOBILE_LINKS = [
   { label: "Skincare", href: "/services/skincare-aesthetics" },
 ];
 
-export function HomeFooter({ settings = {} }: HomeFooterProps) {
+export function HomeFooter({ settings = {}, footerNav }: HomeFooterProps) {
+  // CMS-driven directory with the built-in list as fallback, so the footer
+  // still renders links even before the first navigation save.
+  const directory = footerNav && footerNav.length > 0 ? footerNav : MOBILE_LINKS;
   const currentYear = new Date().getFullYear();
   const siteName = settings.site_name || "Suzzmed Healthcare";
   const wordmark = settings.site_name ? settings.site_name.split(" ")[0] : "Suzzmed";
@@ -78,9 +88,9 @@ export function HomeFooter({ settings = {} }: HomeFooterProps) {
           className="mt-10 grid grid-cols-2 gap-x-6 gap-y-3 border-y border-black/[0.08] py-6 lg:hidden"
           aria-label="Care programs"
         >
-          {MOBILE_LINKS.map((link) => (
+          {directory.map((link) => (
             <Link
-              key={link.href}
+              key={`${link.label}-${link.href}`}
               href={link.href}
               className="text-[13px] leading-[20px] text-ink/80 transition-colors hover:text-accent"
             >

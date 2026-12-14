@@ -17,7 +17,9 @@ import {
   getFAQs,
   getNavigation,
   getVerifiedMetrics,
+  getContentSections,
 } from "@/lib/data";
+import { sectionVisible } from "@/lib/cms-policy";
 
 export const metadata = pageMetadata({
   title: "Medical Weight Loss",
@@ -28,8 +30,18 @@ export const metadata = pageMetadata({
 
 export const revalidate = 300; // ISR — purged on CMS save via src/lib/revalidate.ts
 
+/** The word the hero highlights in green — must exist in the CMS title. */
+const HERO_ACCENT = "weight management.";
+
+/** Splits a title around its accent phrase; null when the phrase is absent. */
+function splitAccent(title: string, accent: string): [string, string, string] | null {
+  const index = title.toLowerCase().indexOf(accent.toLowerCase());
+  if (index === -1) return null;
+  return [title.slice(0, index), title.slice(index, index + accent.length), title.slice(index + accent.length)];
+}
+
 export default async function WeightLossPage() {
-  const [settings, allPrograms, testimonials, faqs, headerNav, footerNav, metrics] =
+  const [settings, allPrograms, testimonials, faqs, headerNav, footerNav, metrics, { map: sections }] =
     await Promise.all([
       getSiteSettings(),
       getPrograms(),
@@ -38,7 +50,22 @@ export default async function WeightLossPage() {
       getNavigation("HEADER"),
       getNavigation("FOOTER"),
       getVerifiedMetrics(),
+      getContentSections("weight-loss"),
     ]);
+
+  // Hero copy is CMS-driven (Admin → Landing Page Editor). The values below
+  // are only the fallback for a database that has never been saved.
+  const hero = sections.hero;
+  const heroVisible = sectionVisible(hero);
+  const heroEyebrow = hero?.eyebrow || "Evidence-Informed Metabolic Care";
+  const heroTitle =
+    hero?.title || "A more personal approach to weight management.";
+  const heroBody =
+    hero?.body ||
+    "Explore guided weight-management options, licensed clinical consultations, and transparent ongoing support designed for your actual lifestyle.";
+  const heroCtaLabel = hero?.ctaLabel || "Check Your Options";
+  const heroCtaHref = hero?.ctaHref || "/assessment?interest=weight-management";
+  const heroAccent = splitAccent(heroTitle, HERO_ACCENT);
 
   const weightPrograms = allPrograms.filter(
     (p) =>
@@ -57,14 +84,17 @@ export default async function WeightLossPage() {
         ctaLabel="Check Your Options"
         ctaHref="/assessment?interest=weight-management"
         promoBanner={{
-          active: true,
-          text: "✨ Telehealth Intake Consultations Included in Initial Membership Plans",
-          link: "/assessment?interest=weight-management",
+          active: settings.promo_banner_active === "true",
+          text:
+            settings.promo_banner_text ||
+            "✨ Telehealth Intake Consultations Included in Initial Membership Plans",
+          link: settings.promo_banner_link || "/assessment?interest=weight-management",
         }}
         transparentOnHero={false}
       />
 
       {/* WL03: Conversion Hero (Cream Background with Staggered Portrait Mosaic) */}
+      {heroVisible && (
       <section className="pt-12 sm:pt-20 pb-16 sm:pb-24 bg-[#F8F9F6] border-b border-black/5 overflow-hidden">
         <div className="max-w-medvi mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
@@ -72,16 +102,23 @@ export default async function WeightLossPage() {
             <div className="lg:col-span-7 flex flex-col items-start">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E9F1E8] text-[#104D38] text-xs font-bold uppercase tracking-wider mb-6">
                 <ShieldCheck className="w-4 h-4 text-[#5C775F]" />
-                <span>Evidence-Informed Metabolic Care</span>
+                <span>{heroEyebrow}</span>
               </div>
 
               <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-[#242824] leading-[1.08] mb-6">
-                A more personal approach to{" "}
-                <span className="text-[#5C775F]">weight management.</span>
+                {heroAccent ? (
+                  <>
+                    {heroAccent[0]}
+                    <span className="text-[#5C775F]">{heroAccent[1]}</span>
+                    {heroAccent[2]}
+                  </>
+                ) : (
+                  heroTitle
+                )}
               </h1>
 
               <p className="text-lg sm:text-xl text-[#6A716B] leading-relaxed mb-8 max-w-xl">
-                Explore guided weight-management options, licensed clinical consultations, and transparent ongoing support designed for your actual lifestyle.
+                {heroBody}
               </p>
 
               {/* Benefit checks */}
@@ -106,10 +143,10 @@ export default async function WeightLossPage() {
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto">
                 <Link
-                  href="/assessment?interest=weight-management"
+                  href={heroCtaHref}
                   className="px-9 py-4 rounded-full bg-[#104D38] hover:bg-[#175840] text-white font-bold text-base transition-all shadow-md hover:shadow-xl hover:-translate-y-0.5 text-center flex items-center justify-center gap-2 group"
                 >
-                  <span>Check Your Options</span>
+                  <span>{heroCtaLabel}</span>
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </Link>
                 <Link
@@ -183,6 +220,7 @@ export default async function WeightLossPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* WL04: Trust and Credibility Strip */}
       <div className="bg-[#104D38] text-white py-6">

@@ -1,6 +1,6 @@
 import React from "react";
 import { prisma } from "@/lib/db";
-import { revalidatePath } from "next/cache";
+import { toggleContactMessageStatus } from "@/actions/cms";
 
 export const revalidate = 0;
 
@@ -55,16 +55,8 @@ export default async function AdminMessagesPage() {
                   {msg.status}
                 </span>
 
-                <form
-                  action={async () => {
-                    "use server";
-                    await prisma.contactMessage.update({
-                      where: { id: msg.id },
-                      data: { status: msg.status === "UNREAD" ? "READ" : "UNREAD" },
-                    });
-                    revalidatePath("/admin/messages");
-                  }}
-                >
+                <form action={toggleContactMessageStatus}>
+                  <input type="hidden" name="id" value={msg.id} />
                   <button
                     type="submit"
                     className="text-xs text-[#104D38] hover:underline font-semibold"

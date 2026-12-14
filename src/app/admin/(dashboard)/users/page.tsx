@@ -2,8 +2,9 @@ import React from "react";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { getCurrentAdmin } from "@/lib/auth";
+import { createAdminUser } from "@/actions/cms";
+import { CmsForm, SaveButton } from "@/components/admin/CmsForm";
 import { revalidatePath } from "next/cache";
-import bcrypt from "bcryptjs";
 import { Plus, Trash2, Stethoscope } from "lucide-react";
 
 export const revalidate = 0;
@@ -185,39 +186,10 @@ export default async function AdminUsersPage() {
           </div>
         </div>
 
-        <form
-          action={async (formData: FormData) => {
-            "use server";
-            const name = formData.get("name") as string;
-            const email = (formData.get("email") as string).toLowerCase().trim();
-            const password = formData.get("password") as string;
-            const requestedRole = formData.get("role") as string;
-
-            // Doctor accounts are created from Admin → Doctors only, and an
-            // arbitrary role from the browser is never trusted.
-            const allowedRoles = new Set([
-              "SUPER_ADMIN",
-              "ADMIN",
-              "EDITOR",
-              "SUPPORT",
-            ]);
-            const role = allowedRoles.has(requestedRole) ? requestedRole : "EDITOR";
-            if (!name || !email || !password || password.length < 8) return;
-
-            const passwordHash = await bcrypt.hash(password, 10);
-            await prisma.adminUser.create({
-              data: {
-                name,
-                email,
-                passwordHash,
-                role,
-                active: true,
-              },
-            });
-
-            revalidatePath("/admin/users");
-          }}
+        <CmsForm
+          action={createAdminUser}
           className="space-y-4"
+          successMessage="Staff account created"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -276,15 +248,14 @@ export default async function AdminUsersPage() {
           </div>
 
           <div className="pt-2 flex justify-end">
-            <button
-              type="submit"
-              className="px-6 py-2.5 rounded-xl bg-[#104D38] hover:bg-[#175840] text-white text-xs font-bold transition-all shadow-sm flex items-center gap-2"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Create Staff Member</span>
-            </button>
+            <SaveButton className="px-6 py-2.5 rounded-xl bg-[#104D38] hover:bg-[#175840] text-white text-xs font-bold transition-all shadow-sm">
+              <span className="inline-flex items-center gap-2">
+                <Plus className="w-4 h-4" />
+                Create Staff Member
+              </span>
+            </SaveButton>
           </div>
-        </form>
+        </CmsForm>
       </div>
     </div>
   );

@@ -39,10 +39,19 @@ export async function getNavigation(location: "HEADER" | "FOOTER" = "HEADER") {
   }
 }
 
+/**
+ * All content sections for a page, keyed by `sectionKey`.
+ *
+ * Hidden rows ARE included (unlike the earlier visible-only version):
+ * `/` needs to tell "never saved" (render the built-in fallback) apart from
+ * "saved but unpublished" (render nothing), which is what makes the
+ * editor's *Section is visible* toggle actually hide a section.
+ * Callers must therefore check `section.visible` before rendering.
+ */
 export async function getContentSections(pageKey: string) {
   try {
     const sections = await prisma.contentSection.findMany({
-      where: { pageKey, visible: true },
+      where: { pageKey },
       orderBy: { sortOrder: "asc" },
     });
     const map: Record<string, (typeof sections)[0]> = {};

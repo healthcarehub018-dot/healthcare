@@ -7,7 +7,7 @@ interface FooterProps {
   footerNav?: Array<{ label: string; href: string }>;
 }
 
-export function Footer({ settings = {} }: FooterProps) {
+export function Footer({ settings = {}, footerNav }: FooterProps) {
   const currentYear = new Date().getFullYear();
   const siteName = settings.site_name || "Suzzmed Healthcare";
   const contactEmail = settings.contact_email || "care@suzzmed.local";
@@ -34,6 +34,19 @@ export function Footer({ settings = {} }: FooterProps) {
     { label: "Contact Our Care Team", href: "/contact" },
   ];
 
+  // CMS-driven footer directory (Admin → Navigation, FOOTER location).
+  // When the admin has saved footer links they replace the built-in lists:
+  // program/service links land in the "Clinical Programs" column and every
+  // other link in "Company & Process", so the 4-column layout is unchanged.
+  // The built-in lists remain as the fallback when no footer nav exists yet.
+  const isProgramLink = (link: { href: string }) =>
+    link.href === "/weight-loss" ||
+    link.href === "/programs" ||
+    link.href.startsWith("/services/");
+  const hasCmsNav = Boolean(footerNav && footerNav.length > 0);
+  const programLinks = hasCmsNav ? footerNav!.filter(isProgramLink) : programs;
+  const companyLinks = hasCmsNav ? footerNav!.filter((l) => !isProgramLink(l)) : quickLinks;
+
   return (
     <footer className="bg-[#104D38] text-white pt-16 pb-12 border-t border-white/10">
       <div className="max-w-medvi mx-auto px-4 sm:px-6 lg:px-8">
@@ -57,42 +70,46 @@ export function Footer({ settings = {} }: FooterProps) {
           </div>
 
           {/* Column 2: Clinical Programs */}
-          <div>
-            <h3 className="text-sm font-semibold tracking-wider uppercase text-[#A7D9AE] mb-4">
-              Clinical Programs
-            </h3>
-            <ul className="space-y-2.5">
-              {programs.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    href={item.href}
-                    className="text-white/75 hover:text-white text-sm transition-colors block py-0.5"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {programLinks.length > 0 && (
+            <div>
+              <h3 className="text-sm font-semibold tracking-wider uppercase text-[#A7D9AE] mb-4">
+                Clinical Programs
+              </h3>
+              <ul className="space-y-2.5">
+                {programLinks.map((item) => (
+                  <li key={`${item.label}-${item.href}`}>
+                    <Link
+                      href={item.href}
+                      className="text-white/75 hover:text-white text-sm transition-colors block py-0.5"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {/* Column 3: Useful Links */}
-          <div>
-            <h3 className="text-sm font-semibold tracking-wider uppercase text-[#A7D9AE] mb-4">
-              Company & Process
-            </h3>
-            <ul className="space-y-2.5">
-              {quickLinks.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    href={item.href}
-                    className="text-white/75 hover:text-white text-sm transition-colors block py-0.5"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {companyLinks.length > 0 && (
+            <div>
+              <h3 className="text-sm font-semibold tracking-wider uppercase text-[#A7D9AE] mb-4">
+                Company & Process
+              </h3>
+              <ul className="space-y-2.5">
+                {companyLinks.map((item) => (
+                  <li key={`${item.label}-${item.href}`}>
+                    <Link
+                      href={item.href}
+                      className="text-white/75 hover:text-white text-sm transition-colors block py-0.5"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {/* Column 4: Contact & Coordination */}
           <div>

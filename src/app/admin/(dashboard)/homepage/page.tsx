@@ -6,6 +6,21 @@ import { Save, Eye } from "lucide-react";
 
 export const revalidate = 0;
 
+/**
+ * Section keys `src/app/page.tsx` actually renders. Anything else is kept in
+ * the database but is not on the page yet — showing an editable form for it
+ * would promise a change that never appears, so those rows get a clear note
+ * instead of a save button.
+ */
+const RENDERED_ON_HOMEPAGE = new Set([
+  "hero_dark",
+  "weight_feature",
+  "womens_wellness",
+  "nutrition_feature",
+  "mens_wellness",
+  "peptides_longevity",
+]);
+
 export default async function AdminHomepageEditorPage() {
   const sections = await prisma.contentSection.findMany({
     where: { pageKey: "home" },
@@ -38,27 +53,43 @@ export default async function AdminHomepageEditorPage() {
       </div>
 
       <div className="space-y-6">
-        {sections.map((sec) => (
-          <div
-            key={sec.id}
-            className="bg-white rounded-2xl p-6 sm:p-8 border border-black/5 shadow-sm space-y-6"
-          >
-            <div className="flex items-center justify-between pb-4 border-b border-black/5">
-              <div className="flex items-center gap-3">
-                <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-[#E9F1E8] text-[#104D38]">
-                  {sec.sectionKey}
-                </span>
-                <span className="text-sm font-semibold text-[#6A716B]">
-                  Type: {sec.sectionType}
-                </span>
-              </div>
-            </div>
-
-            <CmsForm
-              action={updateContentSection}
-              className="space-y-5"
-              successMessage="Section saved — changes are live"
+        {sections.map((sec) => {
+          const rendered = RENDERED_ON_HOMEPAGE.has(sec.sectionKey);
+          return (
+            <div
+              key={sec.id}
+              className="bg-white rounded-2xl p-6 sm:p-8 border border-black/5 shadow-sm space-y-6"
             >
+              <div className="flex items-center justify-between pb-4 border-b border-black/5">
+                <div className="flex items-center gap-3">
+                  <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-[#E9F1E8] text-[#104D38]">
+                    {sec.sectionKey}
+                  </span>
+                  <span className="text-sm font-semibold text-[#6A716B]">
+                    Type: {sec.sectionType}
+                  </span>
+                </div>
+                {!rendered && (
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-gray-100 text-[#6A716B]">
+                    Not rendered on homepage
+                  </span>
+                )}
+              </div>
+
+              {!rendered && (
+                <p className="text-xs leading-relaxed text-[#6A716B]">
+                  This section is stored in the CMS but the homepage does not render it yet, so
+                  changes here would not be visible to visitors. The row is left untouched rather
+                  than offering a save button that does nothing.
+                </p>
+              )}
+
+              {rendered && (
+                <CmsForm
+                  action={updateContentSection}
+                  className="space-y-5"
+                  successMessage="Section saved — changes are live"
+                >
               <input type="hidden" name="pageKey" value="home" />
               <input type="hidden" name="sectionKey" value={sec.sectionKey} />
 
@@ -160,9 +191,11 @@ export default async function AdminHomepageEditorPage() {
                   Save Changes
                 </SaveButton>
               </div>
-            </CmsForm>
-          </div>
-        ))}
+                </CmsForm>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

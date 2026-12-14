@@ -29,6 +29,8 @@ export default async function ReviewsPage() {
       <Header
         navItems={headerNav.map((n) => ({ label: n.label, href: n.href }))}
         siteName={settings.site_name}
+        ctaLabel={settings.header_cta_label || "Get Started"}
+        ctaHref={settings.header_cta_link || "/assessment"}
         transparentOnHero={false}
       />
 
