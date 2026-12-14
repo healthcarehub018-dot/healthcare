@@ -1,16 +1,28 @@
 /**
  * End-to-end verification of the CMS write path against a running build.
  *
- *   1. unauthenticated save is rejected and changes nothing
- *   2. authenticated save (settings) lands in the database + audit log
- *   3. the ISR public page shows the new value immediately (revalidation)
- *   4. the original value is restored and propagates back
+ *   1. authenticated login issues a session
+ *   2. unauthenticated save is rejected and changes nothing
+ *   3. authenticated save (settings) lands in the database + audit log
+ *   4. the ISR public page shows the new value immediately (revalidation)
+ *   5. the original value is restored and propagates back
+ *   6. publish/unpublish propagates to the public homepage
  *
  * Run against a local production server:
  *   ACTION_DEBUG=1 PORT=3111 npm run start   (in one shell)
  *   npx tsx scripts/verify-cms-e2e.ts        (in another)
  *
+ * Or against a deployed build:
+ *   E2E_BASE_URL=https://suzzmed.netlify.app npx tsx scripts/verify-cms-e2e.ts
+ *
  * Reads admin credentials from .env (values are never printed).
+ *
+ * Server-action ids are hashed from build-time module identity, so a build
+ * produced on another machine (the Netlify buildbot) carries DIFFERENT ids
+ * than the local .next output. Ids are therefore always resolved from the
+ * deployment under test: createServerReference ids live in the page's client
+ * chunks, and actions passed to client components are serialized into the
+ * page's RSC payload as {"id":"<40hex>","bound":null}.
  */
 import { prisma } from "../src/lib/db";
 
@@ -18,28 +30,42 @@ const BASE = process.env.E2E_BASE_URL || "http://localhost:3111";
 const SETTING_KEY = "promo_banner_text";
 const MARKER = `E2E-PROPAGATION-${Date.now()}`;
 
-// Server-action ids are build artefacts; resolved from the build output so
-// this script keeps working when the actions are re-compiled. The id -> fn
-// map lives in shared chunks, so the whole server bundle is scanned once.
-let serverBundleIndex: Map<string, string> | null = null;
-async function actionId(_pageFile: string, fnName: string): Promise<string> {
-  if (!serverBundleIndex) {
-    const { readFileSync, readdirSync } = await import("node:fs");
-    const { join } = await import("node:path");
-    const index = new Map<string, string>();
-    const root = ".next/server";
-    for (const file of readdirSync(root, { recursive: true }) as string[]) {
-      if (!file.endsWith(".js")) continue;
-      const src = readFileSync(join(root, file), "utf8");
-      const re = /"?([0-9a-f]{40})"?:\(\)=>[\s\S]{0,160}?=>\w\.(\w+)/g;
-      let m: RegExpExecArray | null;
-      while ((m = re.exec(src))) if (!index.has(m[2])) index.set(m[2], m[1]);
-    }
-    serverBundleIndex = index;
+async function fetchText(path: string, cookie?: string): Promise<string> {
+  const headers: Record<string, string> = {};
+  if (cookie) headers.Cookie = cookie;
+  return (await fetch(`${BASE}${path}`, { headers })).text();
+}
+
+/** Ordered, de-duplicated 40-hex strings (server-action ids are sha1-shaped). */
+function hexIds(src: string): string[] {
+  return Array.from(new Set(src.match(/[0-9a-f]{40}/g) ?? []));
+}
+
+/**
+ * Server references handed to client components, as serialized in a page's
+ * RSC payload. Quotes are backslash-escaped inside the inline __next_f
+ * script, so both escaped and bare forms are matched.
+ */
+function payloadRefIds(html: string): string[] {
+  const re = /\\?"id\\?":\\?"([0-9a-f]{40})\\?"[^}]{0,40}\\?"bound\\?"/g;
+  const out: string[] = [];
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(html))) if (!out.includes(m[1])) out.push(m[1]);
+  return out;
+}
+
+/** Every action id a page can dispatch — the union over its client chunks. */
+async function pageChunkActionIds(path: string): Promise<string[]> {
+  const html = await fetchText(path);
+  const srcs = Array.from(
+    new Set(Array.from(html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+\.js)"/g), (m) => m[1]))
+  );
+  const ids: string[] = [];
+  for (const src of srcs) {
+    for (const id of hexIds(await fetchText(src))) if (!ids.includes(id)) ids.push(id);
   }
-  const id = serverBundleIndex.get(fnName);
-  if (!id) throw new Error(`action ${fnName} not found in .next/server`);
-  return id;
+  if (!ids.length) throw new Error(`no server-action ids found in client chunks of ${path}`);
+  return ids;
 }
 
 /** React's encodeReply wire format for a single FormData argument. */
@@ -95,18 +121,59 @@ function check(name: string, ok: boolean, detail = "") {
 }
 
 async function main() {
-  const loginId = await actionId(".next/server/app/admin/login/page.js", "loginAdmin");
-  const settingsId = await actionId(
-    ".next/server/app/admin/(dashboard)/settings/page.js",
-    "saveSettings"
-  );
+  const email = (process.env.ADMIN_EMAIL || "").replace(/^"|"$/g, "");
+  const password = (process.env.ADMIN_PASSWORD || "").replace(/^"|"$/g, "");
+  if (!email || !password) throw new Error("ADMIN_EMAIL / ADMIN_PASSWORD missing from .env");
 
   const original = await readSetting();
-  const auditBefore = await auditCount();
   if (original === null) throw new Error(`${SETTING_KEY} missing from settings`);
-  console.log(`baseline: ${SETTING_KEY} = ${original.slice(0, 60)}…, audit rows = ${auditBefore}\n`);
+  console.log(`baseline: ${SETTING_KEY} = ${original.slice(0, 60)}…\n`);
 
-  // ---- 1. unauthenticated mutation must be rejected -----------------------
+  // ---- 1. login: resolve loginAdmin from the deployment under test --------
+  // Candidates come from the login page's client chunks; only the real login
+  // action issues a session for the admin credentials, so the probe doubles
+  // as the login check.
+  const candidates = await pageChunkActionIds("/admin/login");
+  let loginId: string | null = null;
+  let session = "";
+  for (const id of candidates) {
+    const res = await callAction(id, "/admin/login", { email, password });
+    const sc = res.setCookie.find((c) => c.startsWith("suzzmed_admin_session="));
+    const value = sc ? sc.split(";")[0].slice("suzzmed_admin_session=".length) : "";
+    if (res.status === 200 && value) {
+      loginId = id;
+      session = value;
+      break;
+    }
+  }
+  check(
+    "admin login issues a session",
+    Boolean(loginId),
+    loginId ? "" : `none of ${candidates.length} candidate ids issued a session`
+  );
+  if (!loginId || !session)
+    throw new Error("login failed: no candidate action issued a session cookie");
+  const cookie = `suzzmed_admin_session=${session}`;
+
+  // ---- 2. resolve the remaining actions from the deployment ---------------
+  const saveIds = payloadRefIds(await fetchText("/admin/settings", cookie));
+  if (saveIds.length !== 1)
+    throw new Error(
+      `expected 1 server-action reference on /admin/settings, found ${saveIds.length}: ${saveIds.join(", ")}`
+    );
+  const settingsId = saveIds[0];
+
+  const sectionIds = payloadRefIds(await fetchText("/admin/homepage", cookie));
+  if (sectionIds.length !== 1)
+    throw new Error(
+      `expected 1 server-action reference on /admin/homepage, found ${sectionIds.length}: ${sectionIds.join(", ")}`
+    );
+  const sectionAction = sectionIds[0];
+
+  // ---- 3. unauthenticated mutation must be rejected -----------------------
+  // No cookie is attached, so this stays an anonymous request even though the
+  // session above already exists.
+  const auditBeforeAnon = await auditCount();
   const anon = await callAction(settingsId, "/admin/settings", {
     [SETTING_KEY]: MARKER,
   });
@@ -116,22 +183,13 @@ async function main() {
   check("unauthenticated save is rejected", anonRejected, `http ${anon.status}`);
   check(
     "unauthenticated save writes nothing",
-    (await readSetting()) === original && (await auditCount()) === auditBefore
+    (await readSetting()) === original && (await auditCount()) === auditBeforeAnon
   );
 
-  // ---- 2. authenticated login -------------------------------------------
-  const email = (process.env.ADMIN_EMAIL || "").replace(/^"|"$/g, "");
-  const password = (process.env.ADMIN_PASSWORD || "").replace(/^"|"$/g, "");
-  if (!email || !password) throw new Error("ADMIN_EMAIL / ADMIN_PASSWORD missing from .env");
-  const login = await callAction(loginId, "/admin/login", { email, password });
-  const cookieHeader = login.setCookie.find((c) => c.startsWith("suzzmed_admin_session="));
-  check("admin login issues a session", login.status === 200 && Boolean(cookieHeader));
-  if (!cookieHeader) throw new Error(`login failed: ${login.body.slice(0, 200)}`);
-  const cookie = cookieHeader.split(";")[0];
   // login itself writes audit rows, so the save's delta is measured from here
   const auditBeforeSave = await auditCount();
 
-  // ---- 3. authenticated save --------------------------------------------
+  // ---- 4. authenticated save --------------------------------------------
   const save = await callAction(
     settingsId,
     "/admin/settings",
@@ -145,7 +203,7 @@ async function main() {
   check("save wrote an audit row", (await auditCount()) === auditBeforeSave + 1);
   check("public /weight-loss shows the new value", await publicShows(MARKER));
 
-  // ---- 4. restore --------------------------------------------------------
+  // ---- 5. restore --------------------------------------------------------
   const restore = await callAction(
     settingsId,
     "/admin/settings",
@@ -158,8 +216,7 @@ async function main() {
   check("public page shows the original value again", await publicShows(original));
   check("public page no longer shows the marker", !(await publicShows(MARKER)));
 
-  // ---- 5. publish / unpublish propagation -------------------------------
-  const sectionAction = await actionId("", "updateContentSection");
+  // ---- 6. publish / unpublish propagation -------------------------------
   const sectionKey = "weight_feature";
   const sectionEyebrow = "DOCTOR-GUIDED WEIGHT CARE";
 
