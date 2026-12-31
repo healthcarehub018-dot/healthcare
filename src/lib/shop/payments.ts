@@ -13,6 +13,11 @@ import { prisma } from "@/lib/db";
 import { OrderError, orderHasRxItems } from "./orders";
 import { notify, ShopEvents } from "./notifications";
 import { getCurrentCustomer } from "./customers";
+import {
+  grantEntitlementsForVerifiedOrder,
+  unlockPlansForOrder,
+} from "@/lib/ai/engine";
+import { ensureAIConfigs } from "@/lib/ai/catalog";
 
 export const MAX_PROOF_BYTES = 2 * 1024 * 1024; // 2 MB
 export const PROOF_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
@@ -150,6 +155,13 @@ export async function verifyPayment(
 
   const now = new Date();
   const hasRx = await orderHasRxItems(order.id);
+  // Make sure every existing service/program has an AI config before the
+  // transaction grants entitlements for matched items.
+  try {
+    await ensureAIConfigs();
+  } catch {
+    // Entitlement mapping failure must never block payment verification.
+  }
 
   await prisma.$transaction(async (tx) => {
     await tx.payment.update({
@@ -171,6 +183,9 @@ export async function verifyPayment(
         ...(hasRx ? {} : { confirmedAt: now }),
       },
     });
+    // Goal-first plans linked to this order unlock here, in the same
+    // transaction as the payment confirmation — never from a client flag.
+    await unlockPlansForOrder(tx, order.id);
     await tx.auditLog.create({
       data: {
         adminUserId: actor.id ?? null,
@@ -182,6 +197,16 @@ export async function verifyPayment(
       },
     });
   });
+
+  // Create AI guidance entitlements for eligible services in this verified
+  // paid order. Kept outside the payment transaction so AI mapping latency or
+  // errors can never abort/roll back payment verification; idempotent via
+  // the order/config unique key, and admins can reconcile from Admin → AI.
+  try {
+    await grantEntitlementsForVerifiedOrder(prisma, order.id);
+  } catch {
+    // Payment verification stands; entitlements can be granted from admin.
+  }
 
   await notify({
     channel: "EMAIL",

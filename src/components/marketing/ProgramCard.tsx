@@ -110,7 +110,7 @@ export function ProgramCard({ program }: ProgramCardProps) {
 
       <div className="px-6 pb-6 sm:px-8 sm:pb-8 pt-0">
         <Link
-          href={program.ctaDestination || `/assessment?program=${program.slug}`}
+          href={program.ctaDestination || `/plans?goal=${program.slug}`}
           className={`w-full py-3.5 px-6 rounded-full font-semibold text-sm transition-all flex items-center justify-center gap-2 shadow-sm ${
             isAvailable
               ? "bg-[#104D38] hover:bg-[#175840] text-white hover:shadow-md hover:-translate-y-0.5"

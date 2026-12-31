@@ -9,7 +9,7 @@
 
 ## 1. What This Project Is
 
-A production-style **medical telehealth marketing website** with a **built-in admin CMS**, built as a clone/rebuild of a reference "MEDVi" homepage design (see `IMPLEMENTATION-NOTES.md`). It markets personalized telehealth programs (weight management, men's/women's wellness, nutrition, peptides/longevity, hair, skincare) and captures leads through a multi-step assessment wizard.
+A production-style **medical telehealth marketing website** with a **built-in admin CMS**, built as a clone/rebuild of a reference "MEDVi" homepage design (see `IMPLEMENTATION-NOTES.md`). It markets personalized telehealth programs (weight management, men's/women's wellness, nutrition, peptides/longevity, hair, skincare) and delivers personalized plans through a direct self-service journey (choose goal → questionnaire → locked preview → pay → auto-unlock). The old multi-step assessment wizard is retired: `/assessment` now redirects to `/plans`.
 
 Two halves:
 
@@ -192,8 +192,8 @@ Run: `npm run seed` (package.json maps `prisma.seed` → `tsx prisma/seed.ts`).
 | `/programs` | `programs/page.tsx` | Server | programs, services, settings |
 | `/services/[slug]` | `services/[slug]/page.tsx` | Server, `notFound()` if missing; has `generateStaticParams` (but `revalidate = 0` so always dynamic) | service by slug + active programs |
 | `/about`, `/how-it-works`, `/reviews`, `/faq`, `/contact` | respective folders | Server (`/contact` is a client form page) | settings/nav/FAQs/testimonials as needed |
-| `/assessment` | `assessment/page.tsx` | **Client**, 6-step wizard (`useSearchParams` in Suspense) → `submitAssessmentInquiry` → redirects to `/assessment/success` with ref code |
-| `/assessment/success` | `success/page.tsx` | Server | displays reference code |
+| `/assessment` | `assessment/page.tsx` | Server, `redirect()` — legacy wizard removed; forwards `?interest=`/`?goal=` to `/plans?goal=…`, otherwise `/plans` |
+| `/assessment/success` | `success/page.tsx` | Server, `redirect()` → `/plans` (legacy confirmation link) |
 | `/privacy`, `/terms`, `/medical-disclaimer` | each `page.tsx` | Server via `LegalPageLayout` (DB `LegalPage` body with static fallback) |
 | `/robots.txt`, `/sitemap.xml` | `robots.ts`, `sitemap.ts` | Generated from `NEXT_PUBLIC_SITE_URL` + active service slugs; admin & API paths disallowed |
 
@@ -292,7 +292,7 @@ Some admin pages additionally use **inline `"use server"` form handlers** direct
 ### `src/components/admin/`
 `AdminSidebar` (client; grouped nav, logout via `logoutAdmin`, role-gated item).
 
-**Client components (`"use client"`):** admin login, assessment, contact, AdminSidebar, HomeHeader, Reveal, FaqAccordion, GoalSelector, marketing Header, TestimonialsCarousel, WeightSlider. Everything else is server-rendered.
+**Client components (`"use client"`):** admin login, contact, AdminSidebar, HomeHeader, Reveal, FaqAccordion, GoalSelector, marketing Header, TestimonialsCarousel, WeightSlider. Everything else is server-rendered.
 
 **Nav/settings flow:** server pages fetch `getNavigation()` / `getSiteSettings()` and pass them as props into `Header`/`HomeHeader`/`Footer` (components have built-in defaults if props are omitted).
 
@@ -324,10 +324,11 @@ Defined in `tailwind.config.ts` + `src/app/globals.css`.
 
 ## 15. User Data Flows
 
-1. **Assessment wizard** (`/assessment`, 6 steps: area → goal → contact preference → personal details → review → submit): client state → `submitAssessmentInquiry` → `Lead` row → redirect `/assessment/success?ref=SUZZ-YYYY-####`. Admin manages leads at `/admin/leads` (status pipeline, notes, CSV export).
-2. **Contact form** (`/contact`): → `ContactMessage` (`UNREAD`) → admin `/admin/messages`.
-3. **Appointments:** model + admin UI exist, but **no public booking form and no seeded rows** — currently dormant.
-4. **No email is ever sent** — no SMTP/Resend/etc. anywhere. "Status: REPLIED" is just a label.
+1. **Self-service plan journey** (`/plans` → `/plans/[slug]` → `/my-account/guidance/[id]`): choose goal → goal-specific questionnaire (drafts saved) → automatic generation (AI engine or General Guidance fallback) → locked preview → idempotent order → payment reference → server-side verification auto-unlocks the plan in the same transaction. Safety-requiring answers produce a referral instead of a plan. Admin monitors orders/generations at `/admin/ai`; no manual approval or delivery for ordinary plans.
+2. **Legacy assessment wizard** — retired. `/assessment` redirects to `/plans`; `submitAssessmentInquiry` (in `actions/assessment.ts`) is no longer called by any page. Historical `Lead` rows remain readable at `/my-account/assessments` and `/admin/leads` (status pipeline, notes, CSV export).
+3. **Contact form** (`/contact`): → `ContactMessage` (`UNREAD`) → admin `/admin/messages`.
+4. **Appointments:** model + admin UI exist, but **no public booking form and no seeded rows** — currently dormant.
+5. **No email is ever sent** — no SMTP/Resend/etc. anywhere. "Status: REPLIED" is just a label.
 
 ---
 

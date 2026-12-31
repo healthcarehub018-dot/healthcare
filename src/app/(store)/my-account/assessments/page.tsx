@@ -28,19 +28,19 @@ export default async function AssessmentsPage() {
       <SectionHeading
         eyebrow="History"
         title="Your Assessments"
-        description="Assessments and enquiries you have submitted with this email address."
+        description="Past assessments and enquiries submitted with this email address. Your personalised plans live in My Plans."
       />
 
       {leads.length === 0 ? (
         <EmptyState
           title="No assessments yet"
-          description="Complete an assessment and your results and follow-up status will appear here."
+          description="Past enquiries appear here. To get a personalised plan now, choose a goal and preview it before you pay."
           action={
             <Link
-              href="/assessment"
+              href="/plans"
               className="inline-flex items-center px-6 py-3 rounded-full bg-[#104D38] text-white text-sm font-semibold hover:bg-[#175840]"
             >
-              Start an assessment
+              Choose a plan
             </Link>
           }
         />

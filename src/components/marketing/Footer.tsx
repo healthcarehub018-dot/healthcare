@@ -30,7 +30,7 @@ export function Footer({ settings = {}, footerNav }: FooterProps) {
     { label: "How It Works", href: "/how-it-works" },
     { label: "Patient Reviews", href: "/reviews" },
     { label: "Frequently Asked Questions", href: "/faq" },
-    { label: "Start Assessment", href: "/assessment" },
+    { label: "Choose a Plan", href: "/plans" },
     { label: "Contact Our Care Team", href: "/contact" },
   ];
 

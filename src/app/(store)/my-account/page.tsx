@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   Link2,
+  Sparkles,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -50,6 +51,12 @@ const QUICK_LINKS = [
     label: "Orders",
     icon: Package,
     hint: "Track, pay and review",
+  },
+  {
+    href: "/my-account/guidance",
+    label: "My Plans",
+    icon: Sparkles,
+    hint: "Preview, pay and unlock",
   },
   {
     href: "/my-account/appointments",
@@ -129,7 +136,7 @@ export default async function MyAccountOverviewPage({
         </Banner>
       )}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         {QUICK_LINKS.map((item) => (
           <Link
             key={item.href}

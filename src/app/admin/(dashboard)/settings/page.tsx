@@ -69,7 +69,7 @@ export default async function AdminSettingsPage() {
               <input
                 type="text"
                 name="header_cta_label"
-                defaultValue={map.header_cta_label || "Start Free Assessment"}
+                defaultValue={map.header_cta_label || "Start Your Plan"}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#104D38]"
               />
             </div>
@@ -80,7 +80,7 @@ export default async function AdminSettingsPage() {
               <input
                 type="text"
                 name="header_cta_link"
-                defaultValue={map.header_cta_link || "/assessment"}
+                defaultValue={map.header_cta_link || "/plans"}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#104D38]"
               />
             </div>

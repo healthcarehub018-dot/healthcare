@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "tsx --test tests/chatbot/*.test.ts tests/shop/*.test.ts tests/auth/*.test.ts tests/doctor/*.test.ts tests/booking/*.test.ts tests/cms/*.test.ts",
+    "test": "tsx --test tests/chatbot/*.test.ts tests/shop/*.test.ts tests/auth/*.test.ts tests/doctor/*.test.ts tests/booking/*.test.ts tests/cms/*.test.ts tests/ai/*.test.ts",
     "postinstall": "prisma generate",
     "seed": "tsx prisma/seed.ts",
     "seed:shop": "tsx prisma/seed-shop.ts"
@@ -25,6 +25,7 @@
     "lucide-react": "^1.70.0",
     "next": "14.2.35",
     "nodemailer": "^6.10.1",
+    "openai": "^7.82.1",
     "react": "^18",
     "react-dom": "^18",
     "sharp": "^0.35.6",

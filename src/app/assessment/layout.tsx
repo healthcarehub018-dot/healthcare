@@ -2,10 +2,11 @@ import React from "react";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Health Assessment",
+  title: "Choose Your Plan",
   description:
-    "Take a short assessment to receive a personalised recommendation from the Suzzmed clinical team.",
+    "Pick a goal, answer a few questions and preview your personalised Suzzmed plan before you pay.",
   path: "/assessment",
+  noindex: true,
 });
 
 export default function AssessmentLayout({ children }: { children: React.ReactNode }) {

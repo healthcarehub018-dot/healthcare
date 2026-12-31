@@ -60,7 +60,7 @@ const ORDER_INCLUDE = {
 
 type OrderWithRelations = Prisma.OrderGetPayload<{ include: typeof ORDER_INCLUDE }>;
 
-async function generateOrderNumber(): Promise<string> {
+export async function generateOrderNumber(): Promise<string> {
   const year = new Date().getFullYear();
   for (let attempt = 0; attempt < 5; attempt++) {
     const suffix = Math.random().toString(36).slice(2, 8).toUpperCase();

@@ -64,7 +64,7 @@ export default async function ServiceDetailPage({
         navItems={headerNav.map((n) => ({ label: n.label, href: n.href }))}
         siteName={settings.site_name}
         ctaLabel={settings.header_cta_label || "Get Started"}
-        ctaHref={settings.header_cta_link || "/assessment"}
+        ctaHref={settings.header_cta_link || "/plans"}
         transparentOnHero={false}
       />
 
@@ -85,10 +85,10 @@ export default async function ServiceDetailPage({
             </p>
             <div className="flex flex-wrap items-center gap-4">
               <Link
-                href={`/assessment?interest=${service.slug}`}
+                href={`/plans?goal=${service.slug}`}
                 className="px-8 py-3.5 rounded-full bg-[#5C775F] hover:bg-[#4E6853] text-white font-semibold text-base transition-all shadow-md"
               >
-                Start Assessment
+                Start Your Plan
               </Link>
               <Link
                 href="/appointments/book"
@@ -177,9 +177,9 @@ export default async function ServiceDetailPage({
 
       <FinalCTA
         title={`Ready to explore ${service.title}?`}
-        body="Take our 2-minute non-clinical intake questionnaire to connect with a licensed healthcare clinician."
-        primaryCtaLabel="Begin Assessment"
-        primaryCtaHref={`/assessment?interest=${service.slug}`}
+        body="Answer a few tailored questions, preview your personalised plan, then pay to unlock it — all in one place."
+        primaryCtaLabel="Choose Your Plan"
+        primaryCtaHref={`/plans?goal=${service.slug}`}
       />
 
       <Footer settings={settings} footerNav={footerNav.map((n) => ({ label: n.label, href: n.href }))} />

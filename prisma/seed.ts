@@ -645,6 +645,7 @@ async function main() {
     { label: "Reviews", href: "/reviews", location: "HEADER", sortOrder: 5, visible: true },
     { label: "FAQ", href: "/faq", location: "HEADER", sortOrder: 6, visible: true },
     { label: "Contact", href: "/contact", location: "HEADER", sortOrder: 7, visible: true },
+    { label: "Plans", href: "/plans", location: "HEADER", sortOrder: 8, visible: true },
     // Footer Navigation
     { label: "Weight Management", href: "/weight-loss", location: "FOOTER", sortOrder: 1, visible: true },
     { label: "Peptides & Longevity", href: "/services/peptides-longevity", location: "FOOTER", sortOrder: 2, visible: true },
@@ -656,6 +657,7 @@ async function main() {
     { label: "How It Works", href: "/how-it-works", location: "FOOTER", sortOrder: 8, visible: true },
     { label: "Reviews & Outcomes", href: "/reviews", location: "FOOTER", sortOrder: 9, visible: true },
     { label: "Contact Us", href: "/contact", location: "FOOTER", sortOrder: 10, visible: true },
+    { label: "Personalised Plans", href: "/plans", location: "FOOTER", sortOrder: 11, visible: true },
   ];
 
   for (const n of navItems) {

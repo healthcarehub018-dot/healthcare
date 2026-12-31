@@ -36,7 +36,7 @@ export function GoalSelector() {
   ];
 
   const handleContinue = () => {
-    router.push(`/assessment?interest=${selectedGoal}`);
+    router.push(`/plans?goal=${selectedGoal}`);
   };
 
   return (
@@ -49,7 +49,8 @@ export function GoalSelector() {
           What would you like to work toward?
         </h2>
         <p className="text-base sm:text-lg text-white/80 max-w-xl mx-auto mb-12">
-          Select your primary priority to tailor your initial clinical intake and care team match.
+          Select your primary priority and we&apos;ll show the plans built around it — answer the
+          questions, preview your plan, then pay to unlock.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left max-w-2xl mx-auto mb-10">
@@ -114,7 +115,7 @@ export function GoalSelector() {
           onClick={handleContinue}
           className="inline-flex items-center justify-center gap-2 px-10 py-4 rounded-full bg-[#5C775F] hover:bg-[#4E6853] text-white font-semibold text-base transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
         >
-          <span>Continue to Assessment</span>
+          <span>See Available Plans</span>
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>

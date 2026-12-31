@@ -78,7 +78,7 @@ export function ModernCare({
 
         <div className="mt-14 text-center">
           <Link
-            href="/assessment"
+            href="/plans"
             className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-[#5C775F] hover:bg-[#4E6853] text-white font-semibold text-base transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
           >
             <span>Experience Suzzmed Care</span>

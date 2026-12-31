@@ -16,7 +16,7 @@ const DEFAULTS = {
   title: "A more personal approach to weight management.",
   body: "Explore guided weight-management options, licensed clinical consultations, and transparent ongoing support designed for your actual lifestyle.",
   ctaLabel: "Check Your Options",
-  ctaHref: "/assessment?interest=weight-management",
+  ctaHref: "/plans?goal=weight-management",
 };
 
 export default async function AdminLandingPageEditor() {

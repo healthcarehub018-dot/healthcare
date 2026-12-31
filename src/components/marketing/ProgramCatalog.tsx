@@ -83,10 +83,10 @@ function Grid({ items }: { items: ProgramCatalogItem[] }) {
             We are continually expanding our clinical portfolio.
           </p>
           <a
-            href="/assessment"
+            href="/plans"
             className="inline-block px-6 py-3 rounded-full bg-[#104D38] text-white font-semibold text-sm"
           >
-            Inquire With Care Team
+            Browse Available Plans
           </a>
         </div>
       )}

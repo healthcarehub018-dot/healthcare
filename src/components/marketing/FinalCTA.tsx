@@ -14,9 +14,9 @@ interface FinalCTAProps {
 
 export function FinalCTA({
   title = "Your next step toward better wellness starts here.",
-  body = "Complete our brief non-clinical questionnaire to discover personalized medical care and wellness programs designed around you.",
-  primaryCtaLabel = "Start Assessment",
-  primaryCtaHref = "/assessment",
+  body = "Choose a goal, answer a few tailored questions and preview your personalised plan before you pay — no waiting on a callback.",
+  primaryCtaLabel = "Choose Your Plan",
+  primaryCtaHref = "/plans",
   secondaryCtaLabel = "Explore All Programs",
   secondaryCtaHref = "/programs",
   variant = "dark",
@@ -32,7 +32,7 @@ export function FinalCTA({
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 text-[#E9F1E8] text-xs font-semibold uppercase tracking-wider mb-6">
           <Clock className="w-4 h-4 text-[#A7D9AE]" />
-          <span>Quick 2-Minute Intake</span>
+          <span>Preview Before You Pay</span>
         </div>
 
         <h2

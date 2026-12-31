@@ -81,10 +81,10 @@ export function HeroDark({
 
         <div className="flex flex-wrap items-center justify-center gap-4">
           <Link
-            href="/assessment"
+            href="/plans"
             className="px-8 py-4 rounded-full bg-[#5C775F] hover:bg-[#4E6853] text-white font-semibold text-base transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
           >
-            Start Free Assessment
+            Start Your Plan
           </Link>
           <Link
             href={ctaHref}

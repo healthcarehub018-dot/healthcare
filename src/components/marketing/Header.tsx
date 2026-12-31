@@ -36,7 +36,7 @@ export function Header({
   ],
   siteName = "Suzzmed",
   ctaLabel = "Get Started",
-  ctaHref = "/assessment",
+  ctaHref = "/plans",
   promoBanner,
   transparentOnHero = true,
   trailing,
@@ -230,7 +230,7 @@ export function Header({
               </Link>
               <div className="flex items-center justify-center gap-1.5 text-xs text-white/60 pt-2">
                 <ShieldCheck className="w-4 h-4 text-[#5C775F]" />
-                <span>Confidential Healthcare Inquiry</span>
+                <span>Private &amp; secure · preview before you pay</span>
               </div>
             </div>
           </div>

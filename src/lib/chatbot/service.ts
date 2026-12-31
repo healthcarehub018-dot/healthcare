@@ -153,7 +153,7 @@ export async function prepareChatTurn(input: ChatTurnInput): Promise<ChatOutcome
 
   if (!retrieval.hasRelevant) {
     const suggestions = settings.leadGeneration
-      ? ["I'd like to speak with the team.", ...retrieval.followUps].slice(0, 3)
+      ? ["How do I get my plan?", ...retrieval.followUps].slice(0, 3)
       : retrieval.followUps;
     return {
       kind: "reply",
@@ -207,7 +207,7 @@ function mapResolutionFailure(
         mode: "fallback",
         sources: [],
         suggestions: settings.leadGeneration
-          ? ["I'd like to speak with the team.", "How does the process work?"]
+          ? ["How do I get my plan?", "How does the process work?"]
           : ["How does the process work?"],
         offerLead: false,
       },

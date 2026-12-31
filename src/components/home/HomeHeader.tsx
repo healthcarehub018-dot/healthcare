@@ -35,8 +35,8 @@ const DEFAULT_MENU: NavItem[] = [
 export function HomeHeader({
   siteName = "Suzzmed",
   navItems = DEFAULT_MENU,
-  ctaLabel = "Start Free Assessment",
-  ctaHref = "/assessment",
+  ctaLabel = "Start Your Plan",
+  ctaHref = "/plans",
 }: HomeHeaderProps) {
   const [open, setOpen] = useState(false);
 

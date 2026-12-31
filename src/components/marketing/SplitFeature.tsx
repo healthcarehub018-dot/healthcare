@@ -25,7 +25,7 @@ export function SplitFeature({
   imageAlt = "Healthcare Feature",
   benefits = [],
   ctaLabel = "Learn More",
-  ctaHref = "/assessment",
+  ctaHref = "/plans",
   reverse = false,
   backgroundVariant = "cream",
   microBadges,

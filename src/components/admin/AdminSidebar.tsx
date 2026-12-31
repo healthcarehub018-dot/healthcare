@@ -33,6 +33,7 @@ import {
   Truck,
   Store,
   Stethoscope,
+  Sparkles,
 } from "lucide-react";
 
 interface AdminSidebarProps {
@@ -95,6 +96,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
       items: [
         { label: "SEO & Meta", href: "/admin/seo", icon: Search },
         { label: "Legal Pages", href: "/admin/legal", icon: Scale },
+        { label: "AI Care Delivery", href: "/admin/ai", icon: Sparkles },
         { label: "Chatbot Assistant", href: "/admin/chatbot", icon: Bot },
         { label: "Site Settings", href: "/admin/settings", icon: Settings },
         { label: "Admin Staff", href: "/admin/users", icon: UserCheck, role: "SUPER_ADMIN" },
@@ -163,7 +165,9 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
               <div className="space-y-1">
                 {visibleItems.map((item) => {
                   const Icon = item.icon;
-                  const isActive = pathname === item.href;
+                  const isActive =
+                    pathname === item.href ||
+                    (item.href !== "/admin" && pathname.startsWith(`${item.href}/`));
                   return (
                     <Link
                       key={item.href}

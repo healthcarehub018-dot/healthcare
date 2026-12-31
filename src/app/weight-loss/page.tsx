@@ -64,7 +64,7 @@ export default async function WeightLossPage() {
     hero?.body ||
     "Explore guided weight-management options, licensed clinical consultations, and transparent ongoing support designed for your actual lifestyle.";
   const heroCtaLabel = hero?.ctaLabel || "Check Your Options";
-  const heroCtaHref = hero?.ctaHref || "/assessment?interest=weight-management";
+  const heroCtaHref = hero?.ctaHref || "/plans?goal=weight-management";
   const heroAccent = splitAccent(heroTitle, HERO_ACCENT);
 
   const weightPrograms = allPrograms.filter(
@@ -82,13 +82,13 @@ export default async function WeightLossPage() {
         navItems={headerNav.map((n) => ({ label: n.label, href: n.href }))}
         siteName={settings.site_name || "Suzzmed Healthcare"}
         ctaLabel="Check Your Options"
-        ctaHref="/assessment?interest=weight-management"
+        ctaHref="/plans?goal=weight-management"
         promoBanner={{
           active: settings.promo_banner_active === "true",
           text:
             settings.promo_banner_text ||
             "✨ Telehealth Intake Consultations Included in Initial Membership Plans",
-          link: settings.promo_banner_link || "/assessment?interest=weight-management",
+          link: settings.promo_banner_link || "/plans?goal=weight-management",
         }}
         transparentOnHero={false}
       />

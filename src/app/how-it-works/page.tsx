@@ -9,7 +9,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "How It Works",
   description:
-    "See how Suzzmed's telehealth journey works — from free assessment to clinician-guided care and ongoing support.",
+    "See how the Suzzmed plan journey works — choose a goal, answer a few questions, preview your plan, pay and unlock it instantly.",
   path: "/how-it-works",
 });
 
@@ -26,26 +26,26 @@ export default async function HowItWorksPage() {
     {
       num: "01",
       icon: ClipboardCheck,
-      title: "Complete Your Health Intake",
-      desc: "Begin with our secure online assessment. Share your goals, medical background, current lifestyle routines, and preferences in just 2 to 3 minutes.",
+      title: "Choose Your Goal",
+      desc: "Browse the goal catalogue and pick what you want — weight management, nutrition, wellness and more. Each goal shows its questions, deliverable and price upfront.",
     },
     {
       num: "02",
       icon: Stethoscope,
-      title: "Telehealth Physician Consultation",
-      desc: "A licensed healthcare practitioner evaluates your health profile, answers all your questions, and determines if medical therapy is safe and appropriate for your body.",
+      title: "Answer a Few Tailored Questions",
+      desc: "A short, goal-specific questionnaire takes 2 to 3 minutes. Your answers are saved as you go, so you can pause and resume without losing progress.",
     },
     {
       num: "03",
       icon: Package,
-      title: "Discreet Delivery to Your Door",
-      desc: "If prescribed, your medications and program materials are fulfilled by certified, licensed compounding pharmacies and delivered discreetly with temperature controls.",
+      title: "Preview, Pay & Unlock",
+      desc: "Your personalised plan is generated automatically and shown as a locked preview first — title, sections and scope. Pay only if you like it, and verified payment unlocks the full plan immediately.",
     },
     {
       num: "04",
       icon: MessageSquare,
-      title: "Ongoing Care & Nutrition Coaching",
-      desc: "Enjoy direct, continuous access to your care team. Check in regularly, adjust dosages as needed, and receive registered dietitian meal strategies.",
+      title: "Revisit Anytime",
+      desc: "Unlocked plans stay in My Plans on your account for later. Cases that need professional judgement are clearly flagged and referred to a qualified professional instead of a plan.",
     },
   ];
 
@@ -55,7 +55,7 @@ export default async function HowItWorksPage() {
         navItems={headerNav.map((n) => ({ label: n.label, href: n.href }))}
         siteName={settings.site_name}
         ctaLabel={settings.header_cta_label || "Get Started"}
-        ctaHref={settings.header_cta_link || "/assessment"}
+        ctaHref={settings.header_cta_link || "/plans"}
         transparentOnHero={false}
       />
 
@@ -109,7 +109,7 @@ export default async function HowItWorksPage() {
                         </span>
                       </div>
                       <p className="text-sm text-[#242824] font-medium leading-relaxed">
-                        Every patient record is reviewed according to strict state medical guidelines. Telehealth appointments occur via encrypted video or secure clinical portals without public waiting rooms.
+                        Plans are generated from your own answers with general wellness guidance only — never diagnosis or treatment. Payment is verified server-side before anything unlocks, and clinical red flags are referred to a qualified professional.
                       </p>
                     </div>
                   </div>

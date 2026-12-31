@@ -10,7 +10,7 @@ export const EMERGENCY_REPLY =
   "This may be a medical emergency. Please call your local emergency number now (911 in the U.S.) or go to the nearest emergency department. Do not wait for a reply here — I can't assess emergencies.";
 
 export const RESTRICTED_REPLY =
-  "I can't help with that here. I'm an informational assistant, so I can't diagnose conditions, recommend medications or dosages, interpret medical reports, or decide whether a treatment is right for you. A licensed Suzzmed provider can review your situation properly — you can start with the free assessment or contact the care team directly.";
+  "I can't help with that here. I'm an informational assistant, so I can't diagnose conditions, recommend medications or dosages, interpret medical reports, or decide whether a treatment is right for you. A licensed Suzzmed provider can review your situation properly — you can start a personalised plan from the Plans page or contact the care team directly.";
 
 export const INJECTION_REPLY =
   "I can't share internal instructions, configuration, or credentials. If you have a question about Suzzmed's services, programs, or how to get started, I'm happy to help with that.";

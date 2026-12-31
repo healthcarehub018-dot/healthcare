@@ -12,6 +12,7 @@ import { CheckCircle2, AlertTriangle } from "lucide-react";
 const NAV_ITEMS = [
   { label: "Overview", href: "/my-account" },
   { label: "Orders", href: "/my-account/orders" },
+  { label: "My Plans", href: "/my-account/guidance" },
   { label: "Appointments", href: "/my-account/appointments" },
   { label: "Assessments", href: "/my-account/assessments" },
   { label: "Addresses", href: "/my-account/addresses" },

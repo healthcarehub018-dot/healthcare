@@ -534,10 +534,14 @@ export function buildWelcomeSuggestions(
     });
 
   suggestions.push({
+    label: "Get my plan",
+    prompt: "How do I get a personalised plan?",
+  });
+  suggestions.push({
     label: "Talk to the team",
     prompt: "I'd like to speak with the Suzzmed team.",
     action: "lead",
   });
 
-  return suggestions.slice(0, 5);
+  return suggestions.slice(0, 6);
 }

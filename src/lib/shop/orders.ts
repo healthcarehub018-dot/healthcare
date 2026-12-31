@@ -12,6 +12,8 @@
 import { prisma } from "@/lib/db";
 import type { Prisma } from "@prisma/client";
 import { notify, ShopEvents } from "./notifications";
+import { grantEntitlementsForVerifiedOrder, unlockPlansForOrder } from "@/lib/ai/engine";
+import { ensureAIConfigs } from "@/lib/ai/catalog";
 import type { OrderDetail, OrderSummary, StatusMeta } from "./types";
 
 export class OrderError extends Error {
@@ -121,6 +123,13 @@ export async function transitionOrder(
   }
 
   const now = new Date();
+  if (to === "confirmed" && order.paymentStatus === "VERIFIED") {
+    try {
+      await ensureAIConfigs();
+    } catch {
+      // never block order confirmation if mapping fails
+    }
+  }
   await prisma.$transaction(async (tx) => {
     await tx.order.update({
       where: { id: orderId },
@@ -132,6 +141,12 @@ export async function transitionOrder(
         ...(to === "delivered" ? { deliveredAt: now } : {}),
       },
     });
+
+    // A goal-first plan attached to this order unlocks in the same
+    // transaction as the confirmation, guarded by the database payment state.
+    if (order.paymentStatus === "VERIFIED") {
+      await unlockPlansForOrder(tx, orderId);
+    }
 
     // Restock on cancellation (only stock-managed products).
     if (to === "cancelled" || to === "refunded") {
@@ -160,6 +175,17 @@ export async function transitionOrder(
       },
     });
   });
+
+  // Verified paid orders confirmed through any path (e.g. Rx approval)
+  // receive their idempotent AI guidance entitlements outside the order
+  // transaction so AI mapping can never block or roll back confirmation.
+  if (to === "confirmed" && order.paymentStatus === "VERIFIED") {
+    try {
+      await grantEntitlementsForVerifiedOrder(prisma, order.id);
+    } catch {
+      // Entitlements can be reconciled from Admin → AI.
+    }
+  }
 
   // Notification intents (skipped when no provider is configured).
   const eventMap: Record<string, string> = {

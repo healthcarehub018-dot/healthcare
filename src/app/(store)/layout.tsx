@@ -39,7 +39,7 @@ export default async function StoreLayout({
           navItems={navItems}
           siteName={settings.site_name}
           ctaLabel={settings.header_cta_label || "Get Started"}
-          ctaHref={settings.header_cta_link || "/assessment"}
+          ctaHref={settings.header_cta_link || "/plans"}
           transparentOnHero={false}
           trailing={
             <span className="flex items-center gap-1">

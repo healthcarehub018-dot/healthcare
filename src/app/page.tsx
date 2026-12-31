@@ -243,8 +243,8 @@ export default async function HomePage() {
       <HomeHeader
         siteName={wordmark}
         navItems={navItems.length > 0 ? navItems : undefined}
-        ctaLabel={settings.header_cta_label || "Start Free Assessment"}
-        ctaHref={settings.header_cta_link || "/assessment"}
+        ctaLabel={settings.header_cta_label || "Start Your Plan"}
+        ctaHref={settings.header_cta_link || "/plans"}
       />
 
       <main>

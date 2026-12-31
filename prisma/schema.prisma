@@ -12,23 +12,23 @@ datasource db {
 }
 
 model AdminUser {
-  id                 String         @id @default(cuid())
+  id                 String           @id @default(cuid())
   name               String
-  email              String         @unique
+  email              String           @unique
   passwordHash       String
   // SUPER_ADMIN, ADMIN, EDITOR, SUPPORT, DOCTOR.
   // ADMIN/EDITOR/SUPPORT use the admin panel only; DOCTOR uses /doctor only;
   // SUPER_ADMIN may use both.
-  role               String         @default("SUPER_ADMIN")
-  active             Boolean        @default(true)
+  role               String           @default("SUPER_ADMIN")
+  active             Boolean          @default(true)
   sessions           AdminSession[]
   doctorProfile      DoctorProfile?
-  doctorAppointments Appointment[]  @relation("AppointmentDoctor")
+  doctorAppointments Appointment[]    @relation("AppointmentDoctor")
   doctorSchedules    DoctorSchedule[] @relation("DoctorScheduleDoctor")
   doctorTimeOffs     DoctorTimeOff[]  @relation("DoctorTimeOffDoctor")
   clinicalNotes      ClinicalNote[]
-  createdAt          DateTime       @default(now())
-  updatedAt          DateTime       @updatedAt
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
 
   @@index([email, active])
   @@index([role, active])
@@ -144,49 +144,51 @@ model AdminSession {
 }
 
 model Service {
-  id          String    @id @default(cuid())
-  slug        String    @unique
-  title       String
-  eyebrow     String?
-  summary     String
-  description String
-  heroImage   String?
-  status      String    @default("ACTIVE") // ACTIVE, COMING_SOON, DRAFT
-  featured    Boolean   @default(false)
-  sortOrder   Int       @default(0)
-  benefits    String? // JSON string of benefits
-  ctaText     String?   @default("Learn More")
-  ctaUrl      String?
+  id                   String            @id @default(cuid())
+  slug                 String            @unique
+  title                String
+  eyebrow              String?
+  summary              String
+  description          String
+  heroImage            String?
+  status               String            @default("ACTIVE") // ACTIVE, COMING_SOON, DRAFT
+  featured             Boolean           @default(false)
+  sortOrder            Int               @default(0)
+  benefits             String? // JSON string of benefits
+  ctaText              String?           @default("Learn More")
+  ctaUrl               String?
   // Optional booking configuration. NULL means "not configured" — the
   // booking UI never displays a fee or duration that was not set here.
   consultationFeePaise Int?
   durationMinutes      Int?
-  programs    Program[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  programs             Program[]
+  aiConfigs            AIServiceConfig[]
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
 
   @@index([status, sortOrder])
 }
 
 model Program {
-  id             String   @id @default(cuid())
+  id             String            @id @default(cuid())
   serviceId      String?
-  service        Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
-  slug           String   @unique
+  service        Service?          @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  slug           String            @unique
   title          String
   description    String
   priceDisplay   String? // e.g., "$199/mo", "From $249", or empty
   priceNote      String?
-  currency       String   @default("USD")
+  currency       String            @default("USD")
   image          String?
   features       String? // JSON string array of features
-  availability   String   @default("AVAILABLE") // AVAILABLE, WAITLIST, COMING_SOON
-  active         Boolean  @default(true)
-  sortOrder      Int      @default(0)
-  ctaLabel       String?  @default("Get Started")
-  ctaDestination String?  @default("/assessment")
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  availability   String            @default("AVAILABLE") // AVAILABLE, WAITLIST, COMING_SOON
+  active         Boolean           @default(true)
+  sortOrder      Int               @default(0)
+  ctaLabel       String?           @default("Get Started")
+  ctaDestination String?           @default("/assessment")
+  aiConfigs      AIServiceConfig[]
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
 
   @@index([serviceId])
   @@index([active, sortOrder])
@@ -280,41 +282,41 @@ model Lead {
 }
 
 model Appointment {
-  id            String          @id @default(cuid())
+  id                String          @id @default(cuid())
   // Public booking reference shown to patients (e.g. APT-4KQ7X2M9).
-  reference     String?         @unique
-  name          String
-  email         String
-  phone         String
-  service       String?
-  preferredDate String
-  preferredTime String
-  status        String          @default("REQUESTED") // REQUESTED, CONFIRMED, RESCHEDULE_REQUESTED, REJECTED, CANCELLED, COMPLETED, NO_SHOW
-  internalNotes String?
+  reference         String?         @unique
+  name              String
+  email             String
+  phone             String
+  service           String?
+  preferredDate     String
+  preferredTime     String
+  status            String          @default("REQUESTED") // REQUESTED, CONFIRMED, RESCHEDULE_REQUESTED, REJECTED, CANCELLED, COMPLETED, NO_SHOW
+  internalNotes     String?
   // Structured slot (UTC) used for availability and double-booking
   // protection. Legacy records created before booking keep these NULL and
   // continue to display through preferredDate/preferredTime.
   startAt           DateTime?
   endAt             DateTime?
   durationMinutes   Int?
-  appointmentType   String    @default("IN_PERSON") // IN_PERSON (video consultation not offered)
+  appointmentType   String          @default("IN_PERSON") // IN_PERSON (video consultation not offered)
   // Reason attached to REJECTED / CANCELLED status changes.
   statusReason      String?
   // Free-text reschedule request from the patient (requested date/time + note).
   rescheduleRequest String?
   // Client-supplied key so a retried submission never creates a second
   // appointment (see src/lib/booking/create.ts).
-  idempotencyKey    String?   @unique
+  idempotencyKey    String?         @unique
   cancelledAt       DateTime?
   // Where the booking came from: STAFF (admin/doctor panel) or BOOKING_WIDGET.
-  source            String    @default("STAFF")
-  doctorId      String?
-  doctor        AdminUser?      @relation("AppointmentDoctor", fields: [doctorId], references: [id], onDelete: SetNull)
-  patientId     String?
-  patient       PatientProfile? @relation(fields: [patientId], references: [id], onDelete: SetNull)
-  notes         ClinicalNote[]
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
+  source            String          @default("STAFF")
+  doctorId          String?
+  doctor            AdminUser?      @relation("AppointmentDoctor", fields: [doctorId], references: [id], onDelete: SetNull)
+  patientId         String?
+  patient           PatientProfile? @relation(fields: [patientId], references: [id], onDelete: SetNull)
+  notes             ClinicalNote[]
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
 
   @@index([status, createdAt])
   @@index([doctorId, preferredDate])
@@ -420,28 +422,32 @@ model VerifiedMetric {
 // ===========================================================================
 
 model Customer {
-  id String @id @default(cuid())
-  name String
-  email           String            @unique
-  phone           String?
+  id                String            @id @default(cuid())
+  name              String
+  email             String            @unique
+  phone             String?
   // Nullable: accounts created through Google sign-in have no password.
-  passwordHash String?
+  passwordHash      String?
   // Null = email address not yet verified. Checkout requires a verified email.
-  emailVerified   DateTime?
+  emailVerified     DateTime?
   // "local" (email + password) or "google" (created via Google OAuth).
-  provider        String            @default("local")
+  provider          String            @default("local")
   // Google subject (sub) id when a Google account is linked to this customer.
   providerAccountId String?
-  active          Boolean           @default(true)
-  sessions        CustomerSession[]
-  authTokens      AuthToken[]
-  addresses       DeliveryAddress[]
-  orders          Order[]
-  prescriptions   Prescription[]
-  supportRequests SupportRequest[]
-  patientProfiles PatientProfile[]
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
+  active            Boolean           @default(true)
+  sessions          CustomerSession[]
+  authTokens        AuthToken[]
+  addresses         DeliveryAddress[]
+  orders            Order[]
+  prescriptions     Prescription[]
+  supportRequests   SupportRequest[]
+  patientProfiles   PatientProfile[]
+  aiEntitlements    AIEntitlement[]
+  aiConsents        AIConsent[]
+  aiGenerations     AIGeneration[]
+  aiResults         AIResult[]
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
 
   @@index([email, active])
   @@index([provider, providerAccountId])
@@ -661,10 +667,10 @@ model CartItem {
 // --- Orders -----------------------------------------------------------------
 
 model Order {
-  id               String         @id @default(cuid())
-  orderNumber      String         @unique // e.g. "SZ-2026-000123"
+  id               String          @id @default(cuid())
+  orderNumber      String          @unique // e.g. "SZ-2026-000123"
   customerId       String?
-  customer         Customer?      @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  customer         Customer?       @relation(fields: [customerId], references: [id], onDelete: SetNull)
   // Contact snapshot (guest checkout allowed)
   contactName      String
   contactEmail     String
@@ -679,30 +685,31 @@ model Order {
   landmark         String?
   // Money (all server-computed, integer paise)
   subtotalPaise    Int
-  deliveryFeePaise Int            @default(0)
-  discountPaise    Int            @default(0)
+  deliveryFeePaise Int             @default(0)
+  discountPaise    Int             @default(0)
   totalPaise       Int
   discountCode     String?
   // Status machine (only applicable transitions allowed per order type)
-  status           String         @default("payment_pending")
+  status           String          @default("payment_pending")
   // pending, pending_confirmation, payment_pending, payment_verification,
   // prescription_pending, prescription_approved, prescription_rejected,
   // confirmed, preparing, packed, shipped, out_for_delivery, delivered,
   // cancelled, refund_pending, refunded
   paymentMethod    String? // UPI_QR, UPI_ID, BANK_TRANSFER, WHATSAPP
-  paymentStatus    String         @default("PENDING") // PENDING, SUBMITTED, VERIFIED, REJECTED
+  paymentStatus    String          @default("PENDING") // PENDING, SUBMITTED, VERIFIED, REJECTED
   internalNotes    String?
   cancelReason     String?
   // Client-generated checkout key: a repeated submission resolves to this
   // same order instead of creating a duplicate. Nullable (legacy orders).
-  idempotencyKey   String?        @unique
+  idempotencyKey   String?         @unique
   confirmedAt      DateTime?
   deliveredAt      DateTime?
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
   items            OrderItem[]
   payment          Payment?
   prescriptions    Prescription[]
+  aiEntitlements   AIEntitlement[]
 
   @@index([status, createdAt])
   @@index([customerId])
@@ -868,4 +875,201 @@ model Notification {
 
   @@index([status, createdAt])
   @@index([orderId])
+}
+
+// ===========================================================================
+// AI CARE DELIVERY — mapped guidance for existing services and programs
+// ---------------------------------------------------------------------------
+// Conventions match the rest of the schema: no DB enums (documented String
+// statuses), IDs are cuid(), money/cost is integer micro-USD, and results are
+// immutable versioned snapshots. Purchase records (Order/Payment) are never
+// duplicated: AIEntitlement points at the existing verified Order.
+// ===========================================================================
+
+model AIServiceConfig {
+  id                   String   @id @default(cuid())
+  scopeKey             String   @unique // "service:<id>" or "program:<id>"
+  serviceId            String?
+  service              Service? @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  programId            String?
+  program              Program? @relation(fields: [programId], references: [id], onDelete: Cascade)
+  deliverable          String
+  enabled              Boolean  @default(false)
+  requiresProfessional Boolean  @default(false)
+  // STANDARD | STRICT — STRICT applies tighter topic limits for clinical services.
+  safetyMode           String   @default("STANDARD")
+  safetyRestrictions   String   @default("")
+  systemInstructions   String   @default("")
+  promptVersion        String   @default("v1")
+  generalTemplateJson  String   @default("{}")
+  maxGenerationsPerDay Int      @default(3)
+  // Comma-separated OrderItem.itemType values that auto-grant on payment
+  // verification. Empty = admin grant only.
+  autoGrantItemTypes   String   @default("")
+  // Goal catalogue price, controlled ONLY by the admin (integer paise).
+  // 0 = the plan is included and needs no separate payment. Never derived
+  // from Service.consultationFeePaise or Program.priceDisplay.
+  pricePaise           Int      @default(0)
+  priceNote            String   @default("")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  questionnaire AIQuestionnaire?
+  entitlements  AIEntitlement[]
+  generations   AIGeneration[]
+
+  @@index([serviceId])
+  @@index([programId])
+  @@index([enabled])
+}
+
+model AIQuestionnaire {
+  id            String          @id @default(cuid())
+  configId      String          @unique
+  config        AIServiceConfig @relation(fields: [configId], references: [id], onDelete: Cascade)
+  title         String
+  description   String          @default("")
+  questionsJson String          @default("[]")
+  consentText   String
+  version       Int             @default(1)
+  active        Boolean         @default(true)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+}
+
+model AIEntitlement {
+  id               String           @id @default(cuid())
+  customerId       String
+  customer         Customer         @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  orderId          String?
+  order            Order?           @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  configId         String?
+  config           AIServiceConfig? @relation(fields: [configId], references: [id], onDelete: SetNull)
+  serviceTitle     String
+  programTitle     String?
+  deliverable      String
+  // PAYMENT_VERIFIED | ADMIN_GRANT | PLAN_REQUEST
+  source           String           @default("PAYMENT_VERIFIED")
+  idempotencyKey   String           @unique
+  grantedByAdminId String?
+  grantedAt        DateTime         @default(now())
+  revokedAt        DateTime?
+  // Goal-first journey: draft questionnaire progress (saved before submit).
+  answersJson      String?
+  consentAt        DateTime?
+  // Set ONLY when payment for this plan is verified (or the plan is free).
+  // A null value means the full result must never leave the server.
+  unlockedAt       DateTime?
+  generations      AIGeneration[]
+  consents         AIConsent[]
+
+  @@index([customerId, grantedAt])
+  @@index([orderId])
+  @@index([configId])
+}
+
+model AIConsent {
+  id                   String         @id @default(cuid())
+  customerId           String
+  customer             Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  entitlementId        String?
+  entitlement          AIEntitlement? @relation(fields: [entitlementId], references: [id], onDelete: SetNull)
+  scope                String         @default("AI_GUIDANCE")
+  consentText          String
+  questionnaireVersion String
+  grantedAt            DateTime       @default(now())
+  revokedAt            DateTime?
+
+  @@index([customerId])
+  @@index([entitlementId])
+}
+
+model AIGeneration {
+  id                   String           @id @default(cuid())
+  customerId           String
+  customer             Customer         @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  orderId              String?
+  entitlementId        String?
+  entitlement          AIEntitlement?   @relation(fields: [entitlementId], references: [id], onDelete: Cascade)
+  configId             String?
+  config               AIServiceConfig? @relation(fields: [configId], references: [id], onDelete: SetNull)
+  idempotencyKey       String           @unique
+  // NOT_STARTED | READY | GENERATING | COMPLETED | FAILED | RETRYABLE |
+  // SAFETY_REVIEW_REQUIRED | REFERRED
+  status               String           @default("NOT_STARTED")
+  // AI | GENERAL | REFERRAL
+  mode                 String?
+  serviceTitle         String
+  programTitle         String?
+  promptVersion        String?
+  provider             String?
+  model                String?
+  questionnaireVersion Int?
+  consentId            String?
+  answersJson          String?
+  attempts             Int              @default(0)
+  errorCode            String?
+  errorMessage         String?
+  safetyFlagsJson      String?
+  referralReason       String?
+  inputTokens          Int?
+  outputTokens         Int?
+  estimatedCostMicros  Int?
+  latencyMs            Int?
+  startedAt            DateTime?
+  completedAt          DateTime?
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  results              AIResult[]
+  usageLogs            AIUsageLog[]
+
+  @@index([customerId, createdAt])
+  @@index([entitlementId])
+  @@index([status, createdAt])
+}
+
+model AIResult {
+  id            String       @id @default(cuid())
+  generationId  String
+  generation    AIGeneration @relation(fields: [generationId], references: [id], onDelete: Cascade)
+  customerId    String
+  customer      Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  version       Int          @default(1)
+  isCurrent     Boolean      @default(true)
+  // AI_GENERATED | GENERAL_GUIDANCE | SAFETY_REFERRAL
+  kind          String
+  label         String       @default("General Guidance")
+  title         String
+  summary       String
+  contentJson   String
+  disclaimer    String
+  provider      String?
+  model         String?
+  promptVersion String?
+  createdAt     DateTime     @default(now())
+
+  @@unique([generationId, version])
+  @@index([customerId, createdAt])
+}
+
+model AIUsageLog {
+  id                  String        @id @default(cuid())
+  generationId        String?
+  generation          AIGeneration? @relation(fields: [generationId], references: [id], onDelete: SetNull)
+  customerId          String?
+  provider            String
+  model               String?
+  promptVersion       String?
+  // SUCCESS | ERROR
+  status              String
+  errorCode           String?
+  inputTokens         Int?
+  outputTokens        Int?
+  latencyMs           Int?
+  estimatedCostMicros Int?
+  createdAt           DateTime      @default(now())
+
+  @@index([createdAt])
+  @@index([generationId])
+  @@index([status, createdAt])
 }

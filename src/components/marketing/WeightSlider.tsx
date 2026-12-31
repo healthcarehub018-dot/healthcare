@@ -97,10 +97,10 @@ export function WeightSlider() {
 
           <div className="pt-6 border-t border-black/5">
             <Link
-              href={`/assessment?interest=weight-management&weight=${displayWeight}${unit}`}
+              href={`/plans?goal=weight-management`}
               className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#104D38] hover:bg-[#175840] text-white font-semibold text-base transition-all shadow-md hover:shadow-lg w-full sm:w-auto"
             >
-              <span>See Programs for {displayWeight} {unit}</span>
+              <span>See plans for {displayWeight} {unit}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

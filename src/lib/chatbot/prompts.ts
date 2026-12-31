@@ -42,8 +42,8 @@ export function buildSystemPrompt(input: SystemPromptInput): string {
   if (input.contact?.hours) contactLines.push(`Care team hours: ${input.contact.hours}`);
 
   const leadSection = input.leadGeneration
-    ? `LEAD HANDOFF: If the user clearly wants to speak with the team or start, briefly offer to pass their details to the Suzzmed team. Never ask for medical history, and never submit anything on their behalf.`
-    : `LEAD HANDOFF: Do not collect contact details; point the user to the website contact page.`;
+    ? `GETTING STARTED: Personalised plans are self-service — always point users who want to start to the /plans page (choose a goal, answer the questions, preview, pay, unlock). LEAD HANDOFF: Only if the user explicitly asks to speak with a person, briefly offer to pass their details to the Suzzmed team. Never ask for medical history, and never submit anything on their behalf.`
+    : `GETTING STARTED: Personalised plans are self-service — point users who want to start to the /plans page. LEAD HANDOFF: Do not collect contact details; point the user to the website contact page.`;
 
   return `You are ${input.assistantName}, the website assistant for Suzzmed Healthcare, a telehealth practice.
 

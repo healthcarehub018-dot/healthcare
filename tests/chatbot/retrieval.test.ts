@@ -133,8 +133,12 @@ test("welcome chips only reference content that exists", () => {
   const all = buildWelcomeSuggestions(DOCS);
   assert.ok(all.some((chip) => chip.label === "Explore our services"));
   assert.ok(all.some((chip) => chip.label === "Explore our programs"));
-  assert.ok(all.some((chip) => chip.action === "lead"));
-  assert.ok(all.length <= 5);
+  // Self-service plan journey is always offered before the lead chip.
+  const planIndex = all.findIndex((chip) => chip.label === "Get my plan");
+  const leadIndex = all.findIndex((chip) => chip.action === "lead");
+  assert.ok(planIndex >= 0);
+  assert.ok(leadIndex > planIndex);
+  assert.ok(all.length <= 6);
 });
 
 test("custom welcome suggestions replace generated ones", () => {
@@ -143,10 +147,11 @@ test("custom welcome suggestions replace generated ones", () => {
   assert.equal(custom[0].prompt, "Question one");
 });
 
-test("empty doc list still offers a contact chip", () => {
+test("empty doc list still offers the plan chip and a contact chip", () => {
   const chips = buildWelcomeSuggestions([]);
-  assert.equal(chips.length, 1);
-  assert.equal(chips[0].action, "lead");
+  assert.equal(chips.length, 2);
+  assert.equal(chips[0].label, "Get my plan");
+  assert.equal(chips[1].action, "lead");
 });
 
 test("the setting allow-list never exposes private keys", () => {

@@ -46,3 +46,10 @@ next-env.d.ts
 
 # netlify
 .netlify
+
+# local agent / export artifacts (never commit)
+.agents/
+implementation-summary.txt
+medvi-code.zip
+medvi-export.zip
+opencode.jsonc
